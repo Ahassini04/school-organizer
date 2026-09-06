@@ -1,0 +1,352 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import { useSemester } from "@/hooks/use-semester";
+import { usePut } from "@/hooks/use-data";
+import { Chip, Dot, Empty } from "@/components/ui/bits";
+import { ACCENT_VAR, cn, hours } from "@/lib/ui";
+import { atTime, eachDay, fmt, toISODate, weekBounds } from "@/lib/calendar/time";
+import type { ISODate, Task } from "@/lib/types";
+
+const WEEK_OPTIONS = [2, 3, 4] as const;
+/** Above this many planned minutes in one day, the load strip warns. */
+const OVERSUBSCRIBED = 240;
+
+export default function TimelinePage() {
+  const s = useSemester();
+  const putTask = usePut("tasks");
+  const [weeks, setWeeks] = useState<number>(2);
+  const [offset, setOffset] = useState(0);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [preview, setPreview] = useState<{
+    id: string;
+    startIdx: number;
+    endIdx: number;
+  } | null>(null);
+
+  // Anchor on the nearest scheduled work rather than an empty week.
+  const anchor = useMemo(() => {
+    const scheduled = s.tasks
+      .filter((t) => t.startAt || t.dueAt)
+      .map((t) => toISODate(new Date((t.startAt ?? t.dueAt)!)))
+      .sort();
+    const future = scheduled.find((d) => d >= s.today);
+    return weekBounds(future ?? scheduled[0] ?? s.today).start;
+  }, [s.tasks, s.today]);
+
+  const range = useMemo(() => {
+    const start = shiftDays(anchor, offset * 7);
+    const days = eachDay(start, shiftDays(start, weeks * 7 - 1));
+    return { start, days };
+  }, [anchor, offset, weeks]);
+
+  const bars = useMemo(() => {
+    const first = range.days[0];
+    const last = range.days[range.days.length - 1];
+    return s.tasks
+      .filter((t) => t.startAt || t.dueAt)
+      .map((t) => {
+        const startDate = toISODate(new Date((t.startAt ?? t.dueAt)!));
+        const endDate = toISODate(new Date((t.dueAt ?? t.startAt)!));
+        return { task: t, startDate, endDate };
+      })
+      .filter((b) => b.endDate >= first && b.startDate <= last)
+      .map((b) => ({
+        ...b,
+        startIdx: Math.max(range.days.indexOf(b.startDate), 0),
+        endIdx:
+          b.endDate > last
+            ? range.days.length - 1
+            : Math.max(range.days.indexOf(b.endDate), 0),
+      }))
+      .sort((a, b) => a.startIdx - b.startIdx);
+  }, [s.tasks, range]);
+
+  // Estimated minutes spread evenly across each task's span, summed per day.
+  const load = useMemo(() => {
+    const totals = new Array(range.days.length).fill(0);
+    for (const b of bars) {
+      if (b.task.status === "done") continue;
+      const span = b.endIdx - b.startIdx + 1;
+      const per = (b.task.estimatedMinutes ?? 0) / span;
+      for (let i = b.startIdx; i <= b.endIdx; i++) totals[i] += per;
+    }
+    return totals;
+  }, [bars, range.days.length]);
+
+  const maxLoad = Math.max(OVERSUBSCRIBED, ...load);
+
+  if (s.loading) return <p className="label">Loading…</p>;
+
+  function dayWidth() {
+    const el = gridRef.current;
+    if (!el) return 1;
+    return el.getBoundingClientRect().width / range.days.length;
+  }
+
+  function beginDrag(
+    e: React.PointerEvent,
+    bar: { task: Task; startIdx: number; endIdx: number },
+    mode: "move" | "start" | "end",
+  ) {
+    e.preventDefault();
+    e.stopPropagation();
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+    const originX = e.clientX;
+    const w = dayWidth();
+    const base = { startIdx: bar.startIdx, endIdx: bar.endIdx };
+    const last = range.days.length - 1;
+
+    const move = (ev: PointerEvent) => {
+      const delta = Math.round((ev.clientX - originX) / w);
+      let { startIdx, endIdx } = base;
+      if (mode === "move") {
+        const span = endIdx - startIdx;
+        startIdx = clamp(base.startIdx + delta, 0, last - span);
+        endIdx = startIdx + span;
+      } else if (mode === "start") {
+        startIdx = clamp(base.startIdx + delta, 0, base.endIdx);
+      } else {
+        endIdx = clamp(base.endIdx + delta, base.startIdx, last);
+      }
+      setPreview({ id: bar.task.id, startIdx, endIdx });
+    };
+
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      setPreview((p) => {
+        if (p && p.id === bar.task.id) commit(bar.task, p.startIdx, p.endIdx);
+        return null;
+      });
+    };
+
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  }
+
+  function commit(task: Task, startIdx: number, endIdx: number) {
+    const startDate = range.days[startIdx];
+    const endDate = range.days[endIdx];
+    putTask.mutate({
+      ...task,
+      startAt: atTime(startDate, "09:00").toISOString(),
+      dueAt: atTime(endDate, "23:59").toISOString(),
+    });
+  }
+
+  const cols = `repeat(${range.days.length}, minmax(0, 1fr))`;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[26px] font-semibold tracking-tight">Timeline</h1>
+          <p className="num mt-1.5 text-[11px] text-muted">
+            Drag a bar to move it · pull either edge to reschedule
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button onClick={() => setOffset((o) => o - 1)} className="nav-btn">
+            ←
+          </button>
+          <button onClick={() => setOffset(0)} className="nav-btn">
+            today
+          </button>
+          <button onClick={() => setOffset((o) => o + 1)} className="nav-btn">
+            →
+          </button>
+          <span className="mx-1 h-4 w-px bg-line" />
+          {WEEK_OPTIONS.map((w) => (
+            <button
+              key={w}
+              onClick={() => setWeeks(w)}
+              className={cn("nav-btn", weeks === w && "!text-ink !border-line-strong")}
+            >
+              {w}w
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel overflow-x-auto p-3">
+        <div className="min-w-[680px]">
+          {/* ---- day header ---- */}
+          <div className="grid" style={{ gridTemplateColumns: `120px ${cols}` }}>
+            <div />
+            <div ref={gridRef} className="grid" style={{ gridTemplateColumns: cols }}>
+              {range.days.map((d) => {
+                const closed = s.closedDays.has(d);
+                const isToday = d === s.today;
+                return (
+                  <div key={d} className="pb-2 text-center">
+                    <p className="num text-[9px] text-faint">{fmt.dayLetter(d)}</p>
+                    <p
+                      className={cn(
+                        "num text-[11px]",
+                        isToday ? "font-semibold text-[var(--info)]" : "text-ink-dim",
+                        closed && "text-faint",
+                      )}
+                    >
+                      {fmt.dayNum(d)}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* ---- bars ---- */}
+          <div className="relative">
+            {/* shaded closures behind everything */}
+            <div
+              className="pointer-events-none absolute inset-0 grid"
+              style={{ gridTemplateColumns: `120px ${cols}`, zIndex: 0 }}
+              aria-hidden="true"
+            >
+              <div />
+              <div className="grid" style={{ gridTemplateColumns: cols }}>
+                {range.days.map((d) => {
+                  const closed = s.closedDays.has(d);
+                  const weekend = [0, 6].includes(new Date(`${d}T12:00`).getDay());
+                  return (
+                    <div
+                      key={d}
+                      className={cn(
+                        closed
+                          ? "bg-[rgba(201,79,94,0.07)]"
+                          : weekend
+                            ? "bg-[rgba(255,255,255,0.02)]"
+                            : "",
+                        d === s.today && "border-x border-[rgba(61,138,219,0.35)]",
+                      )}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="relative flex flex-col gap-1.5 py-1" style={{ zIndex: 1 }}>
+              {bars.length === 0 ? (
+                <Empty>No scheduled work in this range.</Empty>
+              ) : (
+                bars.map((b) => {
+                  const p = preview?.id === b.task.id ? preview : null;
+                  const startIdx = p?.startIdx ?? b.startIdx;
+                  const endIdx = p?.endIdx ?? b.endIdx;
+                  const course = b.task.courseId
+                    ? s.courseById.get(b.task.courseId)
+                    : undefined;
+                  const color = course ? ACCENT_VAR[course.accent] : "var(--muted)";
+                  const spanDays = endIdx - startIdx + 1;
+                  const crossesBreak = range.days
+                    .slice(startIdx, endIdx + 1)
+                    .some((d) => s.closedDays.has(d));
+                  return (
+                    <div
+                      key={b.task.id}
+                      className="grid items-center"
+                      style={{ gridTemplateColumns: `120px ${cols}` }}
+                    >
+                      <div className="flex items-center gap-2 pr-3">
+                        <Dot color={color} />
+                        <span className="num truncate text-[10.5px] text-muted">
+                          {course?.code ?? "—"}
+                        </span>
+                      </div>
+                      <div className="grid" style={{ gridTemplateColumns: cols }}>
+                        <div
+                          className="group relative flex h-7 cursor-grab items-center gap-2 rounded-[3px] px-2 select-none active:cursor-grabbing"
+                          style={{
+                            gridColumn: `${startIdx + 1} / span ${spanDays}`,
+                            background: color,
+                            opacity: b.task.status === "done" ? 0.45 : 1,
+                          }}
+                          onPointerDown={(e) =>
+                            beginDrag(e, { task: b.task, startIdx, endIdx }, "move")
+                          }
+                          title={`${b.task.title} — ${spanDays}d`}
+                        >
+                          <span
+                            onPointerDown={(e) =>
+                              beginDrag(e, { task: b.task, startIdx, endIdx }, "start")
+                            }
+                            className="absolute top-1 bottom-1 left-0.5 w-1.5 cursor-ew-resize rounded-sm bg-[var(--ground)]/45"
+                            aria-label="Change start date"
+                          />
+                          <span className="truncate text-[11px] font-medium text-[var(--ground)]">
+                            {b.task.title}
+                          </span>
+                          <span className="num ml-auto shrink-0 text-[9.5px] text-[var(--ground)]/80">
+                            {spanDays}d
+                          </span>
+                          <span
+                            onPointerDown={(e) =>
+                              beginDrag(e, { task: b.task, startIdx, endIdx }, "end")
+                            }
+                            className="absolute top-1 right-0.5 bottom-1 w-1.5 cursor-ew-resize rounded-sm bg-[var(--ground)]/45"
+                            aria-label="Change due date"
+                          />
+                        </div>
+                        {crossesBreak && (
+                          <span className="sr-only">Overlaps a period with no classes</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+
+          {/* ---- daily load ---- */}
+          <div
+            className="mt-3 grid border-t border-line pt-2"
+            style={{ gridTemplateColumns: `120px ${cols}` }}
+          >
+            <span className="label pr-3">Daily load</span>
+            <div className="grid items-end gap-px" style={{ gridTemplateColumns: cols }}>
+              {load.map((mins, i) => {
+                const over = mins > OVERSUBSCRIBED;
+                return (
+                  <div
+                    key={range.days[i]}
+                    className="flex h-8 items-end"
+                    title={`${range.days[i]}: ${hours(Math.round(mins))} planned`}
+                  >
+                    <div
+                      className="w-full rounded-t-[2px]"
+                      style={{
+                        height: `${Math.max((mins / maxLoad) * 100, mins > 0 ? 6 : 2)}%`,
+                        background: over ? "var(--warn)" : "var(--track)",
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-4">
+        <Chip color="var(--danger)">no classes</Chip>
+        <Chip color="var(--warn)">over {hours(OVERSUBSCRIBED)}/day</Chip>
+        <p className="text-[11px] text-faint">
+          Reading week and closures are shaded, so a span that quietly eats your
+          break is visible before you commit to it.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function clamp(n: number, lo: number, hi: number) {
+  return Math.min(Math.max(n, lo), hi);
+}
+
+function shiftDays(date: ISODate, n: number): ISODate {
+  const d = new Date(`${date}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return toISODate(d);
+}

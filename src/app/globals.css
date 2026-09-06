@@ -1,26 +1,169 @@
 @import "tailwindcss";
 
+/* ============================================================
+   DEEP FIELD
+   Navy ground, three magnitudes of star, a faint galactic band.
+   No glow, hairline borders, tight type. The sky recedes and
+   lets the work sit in front of it.
+   ============================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* surfaces */
+  --ground: #071426;
+  --ground-deep: #04101f;
+  --panel: rgba(255, 255, 255, 0.035);
+  --panel-solid: #0c1c30;
+  --panel-raised: rgba(255, 255, 255, 0.055);
+  --sunken: rgba(255, 255, 255, 0.018);
+
+  /* ink */
+  --ink: #e4eaf4;
+  --ink-dim: #a8b3c4;
+  --muted: #7a8698;
+  --faint: #55606f;
+
+  /* structure */
+  --line: rgba(200, 215, 240, 0.13);
+  --line-strong: rgba(200, 215, 240, 0.22);
+  --track: rgba(200, 215, 240, 0.1);
+
+  /* course accents — validated for CVD separation on #071426 */
+  --c1: #3d8adb;
+  --c2: #c94f5e;
+  --c3: #b08a1e;
+
+  /* semantic status — deliberately separate from course accents */
+  --ok: #3f9e73;
+  --warn: #c9922a;
+  --danger: #c94f5e;
+  --info: #3d8adb;
+
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-lg: 10px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ground: var(--ground);
+  --color-ground-deep: var(--ground-deep);
+  --color-panel: var(--panel);
+  --color-panel-solid: var(--panel-solid);
+  --color-panel-raised: var(--panel-raised);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-dim: var(--ink-dim);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-track: var(--track);
+  --color-c1: var(--c1);
+  --color-c2: var(--c2);
+  --color-c3: var(--c3);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --radius-card: var(--radius);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---- the sky itself: three magnitudes plus the galactic band ---- */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--ground);
+  background-image:
+    linear-gradient(
+      107deg,
+      transparent 38%,
+      rgba(200, 215, 255, 0.075) 47%,
+      rgba(210, 220, 255, 0.1) 51%,
+      rgba(200, 215, 255, 0.06) 56%,
+      transparent 66%
+    ),
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 1px, transparent 1.1px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.55) 0.75px, transparent 0.85px),
+    radial-gradient(circle, rgba(190, 205, 255, 0.4) 0.55px, transparent 0.65px);
+  background-size: auto, 127px 127px, 71px 71px, 37px 37px;
+  background-position: 0 0, 9px 14px, 45px 33px, 18px 51px;
+}
+
+/* ---- shared primitives ---- */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deep Field has no glow — focus is a hairline ring, nothing more */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: rgba(61, 138, 219, 0.3);
+}
+
+/* thin scrollbars, in keeping with the hairline structure */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* small nav / segmented buttons used by the timeline and calendar */
+.nav-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 9px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-btn:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
 }
