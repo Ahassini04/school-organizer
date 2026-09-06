@@ -4,14 +4,16 @@ import { useState } from "react";
 import { useSemester } from "@/hooks/use-semester";
 import { usePut } from "@/hooks/use-data";
 import { Empty, Meter, Panel, SectionLabel, Stat } from "@/components/ui/bits";
+import { AddButton } from "@/components/ui/form";
+import { AssessmentEditor } from "@/components/editors/assessment-editor";
 import { ACCENT_VAR, cn } from "@/lib/ui";
+import type { Assessment } from "@/lib/types";
 import {
   gpaFrom,
   neededOnRemaining,
   standing,
   toLetter,
 } from "@/lib/grades/projection";
-import type { Assessment } from "@/lib/types";
 
 const TARGETS = [80, 85, 90] as const;
 
@@ -19,6 +21,9 @@ export default function GradesPage() {
   const s = useSemester();
   const putAssessment = usePut("assessments");
   const [target, setTarget] = useState<number>(85);
+  const [editing, setEditing] = useState<{ courseId: string; item?: Assessment } | null>(
+    null,
+  );
 
   if (s.loading) return <p className="label">Loading…</p>;
 
@@ -74,9 +79,14 @@ export default function GradesPage() {
             <section key={course.id}>
               <SectionLabel
                 right={
-                  <span className="num text-[11px] text-muted">
-                    {st.gradedWeight}% of {st.gradedWeight + st.remainingWeight}% graded
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="num text-[11px] text-muted">
+                      {st.gradedWeight}% of {st.gradedWeight + st.remainingWeight}% graded
+                    </span>
+                    <AddButton onClick={() => setEditing({ courseId: course.id })}>
+                      assessment
+                    </AddButton>
+                  </div>
                 }
               >
                 {course.code}
@@ -92,6 +102,7 @@ export default function GradesPage() {
                         color={color}
                         first={i === 0}
                         onChange={(next) => putAssessment.mutate(next)}
+                        onEdit={() => setEditing({ courseId: course.id, item: a })}
                       />
                     ))}
                   </ul>
@@ -140,6 +151,18 @@ export default function GradesPage() {
 
       {perCourse.length === 0 && <Empty>No courses yet.</Empty>}
 
+      {editing && (
+        <AssessmentEditor
+          assessment={editing.item}
+          courseId={editing.courseId}
+          open
+          onClose={() => setEditing(null)}
+          totalWeight={s.assessments
+            .filter((a) => a.courseId === editing.courseId)
+            .reduce((n, a) => n + a.weight, 0)}
+        />
+      )}
+
       <p className="text-[11px] text-faint">
         Letter grades follow the UofT 4.0 scale. GPA here covers this semester
         only and counts each course by its credit weight.
@@ -153,11 +176,13 @@ function AssessmentRow({
   color,
   first,
   onChange,
+  onEdit,
 }: {
   assessment: Assessment;
   color: string;
   first: boolean;
   onChange: (next: Assessment) => void;
+  onEdit: () => void;
 }) {
   const pct =
     assessment.gradeEarned !== undefined && assessment.gradeMax
@@ -171,7 +196,13 @@ function AssessmentRow({
         !first && "border-t border-line",
       )}
     >
-      <span className="min-w-0 flex-1 truncate text-[12.5px]">{assessment.title}</span>
+      <button
+        onClick={onEdit}
+        className="min-w-0 flex-1 truncate text-left text-[12.5px] hover:text-[var(--info)]"
+        title="Edit assessment"
+      >
+        {assessment.title}
+      </button>
       <span className="num w-12 shrink-0 text-right text-[11px] text-muted">
         {assessment.weight}%
       </span>

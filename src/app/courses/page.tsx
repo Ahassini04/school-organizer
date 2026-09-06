@@ -1,10 +1,16 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSemester, courseProgress } from "@/hooks/use-semester";
 import { usePut } from "@/hooks/use-data";
+import { AddButton, Button } from "@/components/ui/form";
+import { CourseEditor } from "@/components/editors/course-editor";
+import { AssessmentEditor } from "@/components/editors/assessment-editor";
+import { ResourceEditor } from "@/components/editors/resource-editor";
+import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
+import type { Assessment } from "@/lib/types";
 import { Chip, Dot, Empty, Meter, SectionLabel } from "@/components/ui/bits";
 import { ACCENT_VAR, MEETING_LABEL, hours, urgency } from "@/lib/ui";
 import { daysUntil, fmt, toISODate } from "@/lib/calendar/time";
@@ -22,6 +28,7 @@ function Courses() {
   const params = useSearchParams();
   const selected = params.get("c");
   const s = useSemester();
+  const [newCourse, setNewCourse] = useState(false);
   if (s.loading) return <p className="label">Loading…</p>;
 
   const course = s.courses.find((c) => c.id === selected);
@@ -29,7 +36,10 @@ function Courses() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-[26px] font-semibold tracking-tight">Courses</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-[26px] font-semibold tracking-tight">Courses</h1>
+        <AddButton onClick={() => setNewCourse(true)}>course</AddButton>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {s.courses.map((c) => {
           const pct = courseProgress(c, s.assessments);
@@ -64,6 +74,13 @@ function Courses() {
           );
         })}
       </div>
+
+      <CourseEditor
+        open={newCourse}
+        onClose={() => setNewCourse(false)}
+        meetings={s.meetings}
+        semesterId={s.semester.id}
+      />
     </div>
   );
 }
@@ -72,6 +89,10 @@ function CourseDetail({ id }: { id: string }) {
   const s = useSemester();
   const router = useRouter();
   const putResource = usePut("resources");
+  const [editCourse, setEditCourse] = useState(false);
+  const [assessment, setAssessment] = useState<{ item?: Assessment } | null>(null);
+  const [resource, setResource] = useState<{ item?: Resource } | null>(null);
+  const [draft, setDraft] = useState<TaskDraft | null>(null);
   const course = s.courses.find((c) => c.id === id);
   if (!course) return <Empty>Course not found.</Empty>;
 
@@ -103,22 +124,38 @@ function CourseDetail({ id }: { id: string }) {
             </h1>
             <p className="mt-2 text-[14px] text-ink-dim">{course.title}</p>
           </div>
-          <div className="min-w-[180px]">
-            <div className="mb-1.5 flex justify-between">
-              <span className="label">graded</span>
-              <span className="num text-[11px]">{pct}%</span>
+          <div className="flex items-end gap-4">
+            <div className="min-w-[180px]">
+              <div className="mb-1.5 flex justify-between">
+                <span className="label">graded</span>
+                <span className="num text-[11px]">{pct}%</span>
+              </div>
+              <Meter value={pct} color={color} height={6} />
             </div>
-            <Meter value={pct} color={color} height={6} />
+            <Button onClick={() => setEditCourse(true)}>Edit course</Button>
           </div>
         </div>
       </div>
 
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section>
-          <SectionLabel>Weekly schedule</SectionLabel>
+          <SectionLabel
+            right={<AddButton onClick={() => setEditCourse(true)}>meeting</AddButton>}
+          >
+            Weekly schedule
+          </SectionLabel>
           <ul className="flex flex-col gap-px overflow-hidden rounded-[6px] border border-line">
+            {meetings.length === 0 && (
+              <li className="bg-panel px-3 py-4 text-center text-[11.5px] text-faint">
+                No meetings yet — add your timetable.
+              </li>
+            )}
             {meetings.map((m) => (
-              <li key={m.id} className="flex items-center gap-3 bg-panel px-3 py-2.5">
+              <li
+                key={m.id}
+                onClick={() => setEditCourse(true)}
+                className="flex cursor-pointer items-center gap-3 bg-panel px-3 py-2.5 hover:bg-panel-raised"
+              >
                 <span className="num w-10 text-[11px] text-muted">
                   {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][m.dayOfWeek]}
                 </span>
@@ -134,13 +171,24 @@ function CourseDetail({ id }: { id: string }) {
 
         <section>
           <SectionLabel
-            right={<span className="num text-[11px] text-muted">{mine.reduce((n, a) => n + a.weight, 0)}% total</span>}
+            right={
+              <div className="flex items-center gap-2">
+                <span className="num text-[11px] text-muted">
+                  {mine.reduce((n, a) => n + a.weight, 0)}% total
+                </span>
+                <AddButton onClick={() => setAssessment({})}>assessment</AddButton>
+              </div>
+            }
           >
             Assessments
           </SectionLabel>
           <ul className="flex flex-col gap-px overflow-hidden rounded-[6px] border border-line">
             {mine.map((a) => (
-              <li key={a.id} className="flex items-center gap-3 bg-panel px-3 py-2.5">
+              <li
+                key={a.id}
+                onClick={() => setAssessment({ item: a })}
+                className="flex cursor-pointer items-center gap-3 bg-panel px-3 py-2.5 hover:bg-panel-raised"
+              >
                 <span className="min-w-0 flex-1 truncate text-[12.5px]">{a.title}</span>
                 <span className="num text-[11px] text-muted">{a.weight}%</span>
                 <span className="num w-14 text-right text-[11px]">
@@ -155,15 +203,26 @@ function CourseDetail({ id }: { id: string }) {
       </div>
 
       <section>
-        <SectionLabel>Materials</SectionLabel>
+        <SectionLabel
+          right={<AddButton onClick={() => setResource({})}>material</AddButton>}
+        >
+          Materials
+        </SectionLabel>
         {resources.length === 0 ? (
           <Empty>No slides, tutorials or readings added yet.</Empty>
         ) : (
           <ul className="flex flex-col gap-px overflow-hidden rounded-[6px] border border-line">
             {resources.map((r) => (
-              <li key={r.id} className="flex items-center gap-3 bg-panel px-3 py-2.5">
+              <li
+                key={r.id}
+                onClick={() => setResource({ item: r })}
+                className="flex cursor-pointer items-center gap-3 bg-panel px-3 py-2.5 hover:bg-panel-raised"
+              >
                 <button
-                  onClick={() => toggle(r)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggle(r);
+                  }}
                   aria-label={r.isDone ? "Mark as not done" : "Mark as done"}
                   className="grid size-4 shrink-0 place-items-center rounded-[3px] border transition-colors"
                   style={{
@@ -190,7 +249,15 @@ function CourseDetail({ id }: { id: string }) {
       </section>
 
       <section>
-        <SectionLabel>Tasks</SectionLabel>
+        <SectionLabel
+          right={
+            <AddButton onClick={() => setDraft({ defaults: { courseId: id } })}>
+              task
+            </AddButton>
+          }
+        >
+          Tasks
+        </SectionLabel>
         {tasks.length === 0 ? (
           <Empty>Nothing on the board for this course.</Empty>
         ) : (
@@ -199,7 +266,11 @@ function CourseDetail({ id }: { id: string }) {
               const d = t.dueAt ? daysUntil(toISODate(new Date(t.dueAt)), s.today) : null;
               const u = urgency(d);
               return (
-                <li key={t.id} className="flex items-center gap-3 bg-panel px-3 py-2.5">
+                <li
+                  key={t.id}
+                  onClick={() => setDraft({ task: t })}
+                  className="flex cursor-pointer items-center gap-3 bg-panel px-3 py-2.5 hover:bg-panel-raised"
+                >
                   <Dot color={t.status === "done" ? "var(--faint)" : color} />
                   <span
                     className={`min-w-0 flex-1 truncate text-[12.5px] ${t.status === "done" ? "text-faint line-through" : ""}`}
@@ -225,6 +296,35 @@ function CourseDetail({ id }: { id: string }) {
         {weeks.filter((w) => !w.isBreak && w.weekNumber > 0).length} teaching weeks in
         this term; reading week 26–30 Oct is excluded from the schedule above.
       </p>
+
+      <CourseEditor
+        course={course}
+        open={editCourse}
+        onClose={() => setEditCourse(false)}
+        meetings={s.meetings}
+        semesterId={s.semester.id}
+      />
+      <AssessmentEditor
+        assessment={assessment?.item}
+        courseId={id}
+        open={assessment !== null}
+        onClose={() => setAssessment(null)}
+        totalWeight={mine.reduce((n, a) => n + a.weight, 0)}
+      />
+      <ResourceEditor
+        resource={resource?.item}
+        courseId={id}
+        open={resource !== null}
+        onClose={() => setResource(null)}
+      />
+      <TaskEditor
+        draft={draft}
+        onClose={() => setDraft(null)}
+        courses={s.courses}
+        labels={s.labels}
+        semesterId={s.semester.id}
+        allTasks={s.tasks}
+      />
     </div>
   );
 }

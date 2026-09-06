@@ -15,6 +15,8 @@ import {
 import { useDroppable, useDraggable } from "@dnd-kit/core";
 import { useSemester } from "@/hooks/use-semester";
 import { usePut } from "@/hooks/use-data";
+import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
+import { AddButton } from "@/components/ui/form";
 import { Chip, Dot, SectionLabel } from "@/components/ui/bits";
 import { ACCENT_VAR, STATUS_LABEL, STATUS_ORDER, cn, hours, urgency } from "@/lib/ui";
 import { daysUntil, toISODate } from "@/lib/calendar/time";
@@ -25,6 +27,7 @@ export default function BoardPage() {
   const putTask = usePut("tasks");
   const [dragging, setDragging] = useState<Task | null>(null);
   const [courseFilter, setCourseFilter] = useState<string | null>(null);
+  const [draft, setDraft] = useState<TaskDraft | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -114,6 +117,10 @@ export default function BoardPage() {
               status={status}
               tasks={columns.get(status) ?? []}
               semester={s}
+              onAdd={() =>
+                setDraft({ defaults: { status, courseId: courseFilter ?? undefined } })
+              }
+              onEdit={(t) => setDraft({ task: t })}
             />
           ))}
         </div>
@@ -125,6 +132,15 @@ export default function BoardPage() {
           ) : null}
         </DragOverlay>
       </DndContext>
+
+      <TaskEditor
+        draft={draft}
+        onClose={() => setDraft(null)}
+        courses={s.courses}
+        labels={s.labels}
+        semesterId={s.semester.id}
+        allTasks={s.tasks}
+      />
     </div>
   );
 }
@@ -135,10 +151,14 @@ function Column({
   status,
   tasks,
   semester,
+  onAdd,
+  onEdit,
 }: {
   status: TaskStatus;
   tasks: Task[];
   semester: Sem;
+  onAdd: () => void;
+  onEdit: (t: Task) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
   const estimate = tasks.reduce((n, t) => n + (t.estimatedMinutes ?? 0), 0);
@@ -162,11 +182,10 @@ function Column({
         {STATUS_LABEL[status]}
       </SectionLabel>
       <div className="flex flex-col gap-2">
-        {tasks.length === 0 ? (
-          <p className="py-4 text-center text-[11px] text-faint">—</p>
-        ) : (
-          tasks.map((t) => <Card key={t.id} task={t} semester={semester} />)
-        )}
+        {tasks.map((t) => (
+          <Card key={t.id} task={t} semester={semester} onEdit={onEdit} />
+        ))}
+        <AddButton onClick={onAdd}>task</AddButton>
       </div>
     </section>
   );
@@ -176,10 +195,12 @@ function Card({
   task,
   semester,
   overlay,
+  onEdit,
 }: {
   task: Task;
   semester: Sem;
   overlay?: boolean;
+  onEdit?: (t: Task) => void;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: task.id,
@@ -196,6 +217,8 @@ function Card({
       ref={setNodeRef}
       {...listeners}
       {...attributes}
+      onClick={() => onEdit?.(task)}
+      title="Click to edit · drag to move"
       className={cn(
         "cursor-grab touch-none rounded-[4px] border border-line bg-panel-raised p-2.5 text-left transition-shadow",
         "focus-visible:outline-2 focus-visible:outline-[var(--info)]",

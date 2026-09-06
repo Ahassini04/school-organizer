@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAdapter, type Db, type StoreName } from "@/lib/data";
+import { markUserTouched } from "@/lib/data/bootstrap";
 
 export function useCollection<K extends StoreName>(store: K) {
   return useQuery({
@@ -14,7 +15,10 @@ export function useCollection<K extends StoreName>(store: K) {
 export function usePut<K extends StoreName>(store: K) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (value: Db[K]) => getAdapter().put(store, value),
+    mutationFn: (value: Db[K]) => {
+      markUserTouched();
+      return getAdapter().put(store, value);
+    },
     onMutate: async (value) => {
       await qc.cancelQueries({ queryKey: [store] });
       const prev = qc.getQueryData<Db[K][]>([store]) ?? [];
@@ -36,7 +40,10 @@ export function usePut<K extends StoreName>(store: K) {
 export function useRemove<K extends StoreName>(store: K) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => getAdapter().remove(store, id),
+    mutationFn: (id: string) => {
+      markUserTouched();
+      return getAdapter().remove(store, id);
+    },
     onMutate: async (id) => {
       await qc.cancelQueries({ queryKey: [store] });
       const prev = qc.getQueryData<Db[K][]>([store]) ?? [];

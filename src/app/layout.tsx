@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
+import { Sky } from "@/components/sky";
 import { Providers } from "@/components/providers";
 
 const plexSans = IBM_Plex_Sans({
@@ -36,7 +37,7 @@ export default function RootLayout({
       className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <div className="sky" aria-hidden="true" />
+        <Sky />
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>

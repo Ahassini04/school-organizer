@@ -83,27 +83,43 @@ body {
   line-height: 1.5;
 }
 
-/* ---- the sky itself: three magnitudes plus the galactic band ---- */
+/* ---- the sky ----
+   A navy gradient ground; the stars themselves are drawn as individual
+   SVG circles in src/components/sky.tsx, because tiling a gradient
+   produces a visible lattice. */
 .sky {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: var(--ground);
-  background-image:
-    linear-gradient(
-      107deg,
-      transparent 38%,
-      rgba(200, 215, 255, 0.075) 47%,
-      rgba(210, 220, 255, 0.1) 51%,
-      rgba(200, 215, 255, 0.06) 56%,
-      transparent 66%
+  background:
+    radial-gradient(
+      120% 78% at 78% 4%,
+      rgba(28, 62, 108, 0.55) 0%,
+      rgba(14, 36, 68, 0.28) 38%,
+      transparent 72%
     ),
-    radial-gradient(circle, rgba(255, 255, 255, 0.95) 1px, transparent 1.1px),
-    radial-gradient(circle, rgba(255, 255, 255, 0.55) 0.75px, transparent 0.85px),
-    radial-gradient(circle, rgba(190, 205, 255, 0.4) 0.55px, transparent 0.65px);
-  background-size: auto, 127px 127px, 71px 71px, 37px 37px;
-  background-position: 0 0, 9px 14px, 45px 33px, 18px 51px;
+    radial-gradient(
+      100% 70% at 12% 96%,
+      rgba(22, 48, 86, 0.42) 0%,
+      transparent 68%
+    ),
+    linear-gradient(
+      168deg,
+      #0d2444 0%,
+      #0a1c35 26%,
+      #071426 58%,
+      #05101f 82%,
+      #040c18 100%
+    );
+}
+
+.sky-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* ---- shared primitives ---- */

@@ -4,6 +4,8 @@ import { useMemo, useRef, useState } from "react";
 import { useSemester } from "@/hooks/use-semester";
 import { usePut } from "@/hooks/use-data";
 import { Chip, Dot, Empty } from "@/components/ui/bits";
+import { AddButton } from "@/components/ui/form";
+import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
 import { ACCENT_VAR, cn, hours } from "@/lib/ui";
 import { atTime, eachDay, fmt, toISODate, weekBounds } from "@/lib/calendar/time";
 import type { ISODate, Task } from "@/lib/types";
@@ -23,6 +25,9 @@ export default function TimelinePage() {
     startIdx: number;
     endIdx: number;
   } | null>(null);
+  const [draft, setDraft] = useState<TaskDraft | null>(null);
+  // Distinguishes a click (open the editor) from a drag (reschedule).
+  const movedRef = useRef(false);
 
   // Anchor on the nearest scheduled work rather than an empty week.
   const anchor = useMemo(() => {
@@ -93,11 +98,13 @@ export default function TimelinePage() {
     e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
     const originX = e.clientX;
+    movedRef.current = false;
     const w = dayWidth();
     const base = { startIdx: bar.startIdx, endIdx: bar.endIdx };
     const last = range.days.length - 1;
 
     const move = (ev: PointerEvent) => {
+      if (Math.abs(ev.clientX - originX) > 3) movedRef.current = true;
       const delta = Math.round((ev.clientX - originX) / w);
       let { startIdx, endIdx } = base;
       if (mode === "move") {
@@ -115,6 +122,11 @@ export default function TimelinePage() {
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      if (!movedRef.current) {
+        setPreview(null);
+        setDraft({ task: bar.task });
+        return;
+      }
       setPreview((p) => {
         if (p && p.id === bar.task.id) commit(bar.task, p.startIdx, p.endIdx);
         return null;
@@ -143,7 +155,7 @@ export default function TimelinePage() {
         <div>
           <h1 className="text-[26px] font-semibold tracking-tight">Timeline</h1>
           <p className="num mt-1.5 text-[11px] text-muted">
-            Drag a bar to move it · pull either edge to reschedule
+            Drag to move · pull an edge to reschedule · click to edit
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -156,6 +168,8 @@ export default function TimelinePage() {
           <button onClick={() => setOffset((o) => o + 1)} className="nav-btn">
             →
           </button>
+          <span className="mx-1 h-4 w-px bg-line" />
+          <AddButton onClick={() => setDraft({ defaults: {} })}>task</AddButton>
           <span className="mx-1 h-4 w-px bg-line" />
           {WEEK_OPTIONS.map((w) => (
             <button
@@ -265,7 +279,7 @@ export default function TimelinePage() {
                           onPointerDown={(e) =>
                             beginDrag(e, { task: b.task, startIdx, endIdx }, "move")
                           }
-                          title={`${b.task.title} — ${spanDays}d`}
+                          title={`${b.task.title} — ${spanDays}d · drag to move, pull an edge to reschedule, click to edit`}
                         >
                           <span
                             onPointerDown={(e) =>
@@ -328,6 +342,15 @@ export default function TimelinePage() {
           </div>
         </div>
       </div>
+
+      <TaskEditor
+        draft={draft}
+        onClose={() => setDraft(null)}
+        courses={s.courses}
+        labels={s.labels}
+        semesterId={s.semester.id}
+        allTasks={s.tasks}
+      />
 
       <div className="flex flex-wrap items-center gap-4">
         <Chip color="var(--danger)">no classes</Chip>

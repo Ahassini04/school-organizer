@@ -3,6 +3,9 @@
 import { useMemo, useState } from "react";
 import { useSemester } from "@/hooks/use-semester";
 import { Chip, Dot } from "@/components/ui/bits";
+import { AddButton } from "@/components/ui/form";
+import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
+import { atTime } from "@/lib/calendar/time";
 import { ACCENT_VAR, MEETING_LABEL, cn } from "@/lib/ui";
 import { expandMeetings } from "@/lib/calendar/occurrences";
 import { eachDay, fmt, toISODate, weekBounds } from "@/lib/calendar/time";
@@ -15,6 +18,7 @@ export default function CalendarPage() {
   const [view, setView] = useState<View>("week");
   const [offset, setOffset] = useState(0);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const [draft, setDraft] = useState<TaskDraft | null>(null);
 
   const range = useMemo(() => {
     if (view === "week") {
@@ -92,6 +96,8 @@ export default function CalendarPage() {
           <button onClick={() => setOffset(0)} className="nav-btn">today</button>
           <button onClick={() => setOffset((o) => o + 1)} className="nav-btn">→</button>
           <span className="mx-1 h-4 w-px bg-line" />
+          <AddButton onClick={() => setDraft({ defaults: {} })}>task</AddButton>
+          <span className="mx-1 h-4 w-px bg-line" />
           {(["week", "month"] as View[]).map((v) => (
             <button
               key={v}
@@ -139,8 +145,12 @@ export default function CalendarPage() {
             return (
               <div
                 key={d}
+                onClick={() =>
+                  setDraft({ defaults: { dueAt: atTime(d, "23:59").toISOString() } })
+                }
+                title={`Add a task due ${d}`}
                 className={cn(
-                  "min-h-[112px] border-r border-b border-line p-1.5 last:border-r-0",
+                  "min-h-[112px] cursor-pointer border-r border-b border-line p-1.5 transition-colors last:border-r-0 hover:bg-[rgba(255,255,255,0.03)]",
                   closed && "bg-[rgba(201,79,94,0.05)]",
                   !inTerm && "opacity-45",
                   d === s.today && "bg-[rgba(61,138,219,0.07)]",
@@ -190,7 +200,11 @@ export default function CalendarPage() {
                   return (
                     <p
                       key={t.id}
-                      className="mt-0.5 truncate rounded-[2px] px-1 py-0.5 text-[9.5px]"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDraft({ task: t });
+                      }}
+                      className="mt-0.5 cursor-pointer truncate rounded-[2px] px-1 py-0.5 text-[9.5px] hover:brightness-125"
                       style={{
                         background: c
                           ? `color-mix(in srgb, ${ACCENT_VAR[c.accent]} 18%, transparent)`
@@ -208,11 +222,20 @@ export default function CalendarPage() {
         </div>
       </div>
 
+      <TaskEditor
+        draft={draft}
+        onClose={() => setDraft(null)}
+        courses={s.courses}
+        labels={s.labels}
+        semesterId={s.semester.id}
+        allTasks={s.tasks}
+      />
+
       <div className="flex flex-wrap items-center gap-3">
         <Chip color="var(--danger)">no classes / closure</Chip>
         <p className="text-[11px] text-faint">
-          Class occurrences stop generating during reading week, on holidays, and
-          after the last day of classes — that rule is unit-tested.
+          Click any day to add a task due then. Class occurrences stop generating
+          during reading week, on holidays, and after the last day of classes.
         </p>
       </div>
     </div>

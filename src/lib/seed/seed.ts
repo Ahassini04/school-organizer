@@ -2,6 +2,7 @@ import type {
   Assessment,
   Course,
   CourseMeeting,
+  FocusSession,
   Label,
   Resource,
   Task,
@@ -14,6 +15,63 @@ const S = FALL_2026_SEMESTER.id;
  * Placeholder courses. Replace the codes, titles and meeting times in
  * Settings once your real timetable is out -- nothing below is load-bearing.
  */
+// ---- tiny builders, declared before use: the `let` counters below are in
+// the temporal dead zone until evaluated, and the arrays call these at
+// module load. ----
+
+let seq = 0;
+function t(
+  title: string,
+  courseId: string | undefined,
+  status: Task["status"],
+  priority: Task["priority"],
+  start: string,
+  due: string,
+  estimate: number,
+  actual: number,
+  labelIds: string[],
+): Task {
+  seq += 1;
+  return {
+    id: `task-${seq}`,
+    semesterId: S,
+    courseId,
+    title,
+    status,
+    priority,
+    startAt: start ? `${start}T13:00:00.000Z` : undefined,
+    dueAt: due ? `${due}T03:59:00.000Z` : undefined,
+    estimatedMinutes: estimate,
+    actualMinutes: actual,
+    labelIds,
+    position: seq * 1000,
+    completedAt: status === "done" && due ? `${due}T02:10:00.000Z` : undefined,
+  };
+}
+
+let rseq = 0;
+function r(
+  courseId: string,
+  kind: Resource["kind"],
+  title: string,
+  isDone: boolean,
+  url?: string,
+): Resource {
+  rseq += 1;
+  return { id: `res-${rseq}`, courseId, kind, title, isDone, url };
+}
+
+let fseq = 0;
+function f(date: string, minutes: number): FocusSession {
+  fseq += 1;
+  return {
+    id: `focus-${fseq}`,
+    startedAt: `${date}T18:00:00.000Z`,
+    endedAt: `${date}T${18 + Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}:00.000Z`,
+    durationSeconds: minutes * 60,
+  };
+}
+
 export const SEED_COURSES: Course[] = [
   {
     id: "course-1",
@@ -61,6 +119,8 @@ export const SEED_LABELS: Label[] = [
   { id: "label-3", semesterId: S, name: "lab", accent: "ember" },
   { id: "label-4", semesterId: S, name: "exam prep", accent: "magenta" },
   { id: "label-5", semesterId: S, name: "admin", accent: "slate" },
+  { id: "label-6", semesterId: S, name: "group work", accent: "citrus" },
+  { id: "label-7", semesterId: S, name: "office hours", accent: "slate" },
 ];
 
 export const SEED_ASSESSMENTS: Assessment[] = [
@@ -78,22 +138,85 @@ export const SEED_ASSESSMENTS: Assessment[] = [
 ];
 
 export const SEED_TASKS: Task[] = [
-  { id: "task-1", semesterId: S, courseId: "course-1", title: "A2 — Lexer + Parser", status: "in_progress", priority: "high", startAt: "2026-10-20T12:00:00.000Z", dueAt: "2026-10-23T23:59:00.000Z", estimatedMinutes: 480, actualMinutes: 195, labelIds: ["label-1"], position: 1000 },
-  { id: "task-2", semesterId: S, courseId: "course-2", title: "Lab 2 — Scheduler", status: "in_progress", priority: "high", startAt: "2026-10-21T12:00:00.000Z", dueAt: "2026-10-28T23:59:00.000Z", estimatedMinutes: 360, actualMinutes: 90, labelIds: ["label-3"], position: 2000 },
-  { id: "task-3", semesterId: S, courseId: "course-3", title: "Problem Set 4", status: "todo", priority: "medium", startAt: "2026-10-26T12:00:00.000Z", dueAt: "2026-10-30T23:59:00.000Z", estimatedMinutes: 180, actualMinutes: 0, labelIds: ["label-1"], position: 3000 },
-  { id: "task-4", semesterId: S, courseId: "course-1", title: "Read Dragon Book ch. 4", status: "todo", priority: "low", dueAt: "2026-10-22T23:59:00.000Z", estimatedMinutes: 120, actualMinutes: 0, labelIds: ["label-2"], position: 4000 },
-  { id: "task-5", semesterId: S, courseId: "course-2", title: "Review scheduling lecture notes", status: "backlog", priority: "low", estimatedMinutes: 60, actualMinutes: 0, labelIds: ["label-4"], position: 5000 },
-  { id: "task-6", semesterId: S, courseId: "course-3", title: "Term test — revision", status: "todo", priority: "high", startAt: "2026-10-15T12:00:00.000Z", dueAt: "2026-10-20T18:00:00.000Z", estimatedMinutes: 300, actualMinutes: 45, labelIds: ["label-4"], position: 6000 },
-  { id: "task-7", semesterId: S, courseId: "course-2", title: "Lab 1 — System calls", status: "done", priority: "medium", dueAt: "2026-09-30T23:59:00.000Z", estimatedMinutes: 300, actualMinutes: 320, labelIds: ["label-3"], position: 7000, completedAt: "2026-09-30T20:10:00.000Z" },
-  { id: "task-8", semesterId: S, courseId: "course-1", title: "A1 — Scanner", status: "done", priority: "high", dueAt: "2026-09-25T23:59:00.000Z", estimatedMinutes: 420, actualMinutes: 455, labelIds: ["label-1"], position: 8000, completedAt: "2026-09-25T22:40:00.000Z" },
-  { id: "task-9", semesterId: S, title: "Book TA office hours for A2", status: "backlog", priority: "medium", estimatedMinutes: 15, actualMinutes: 0, labelIds: ["label-5"], position: 9000 },
+  // ---- done: weeks 1-6, so progress charts and focus history have shape ----
+  t("A1 — Scanner", "course-1", "done", "high", "2026-09-14", "2026-09-25", 420, 455, ["label-1"]),
+  t("Read Dragon Book ch. 1–3", "course-1", "done", "medium", "2026-09-08", "2026-09-18", 180, 150, ["label-2"]),
+  t("Lab 1 — System calls", "course-2", "done", "medium", "2026-09-21", "2026-09-30", 300, 320, ["label-3"]),
+  t("Set up xv6 toolchain", "course-2", "done", "low", "2026-09-09", "2026-09-11", 60, 95, ["label-5"]),
+  t("Problem Set 1", "course-3", "done", "medium", "2026-09-14", "2026-09-18", 150, 130, ["label-1"]),
+  t("Problem Set 2", "course-3", "done", "medium", "2026-09-21", "2026-09-25", 150, 165, ["label-1"]),
+  t("Problem Set 3", "course-3", "done", "medium", "2026-09-28", "2026-10-02", 150, 140, ["label-1"]),
+  t("Quiz 1 revision", "course-3", "done", "low", "2026-09-30", "2026-10-02", 90, 75, ["label-4"]),
+
+  // ---- in flight ----
+  t("A2 — Lexer + Parser", "course-1", "in_progress", "high", "2026-10-13", "2026-10-23", 480, 195, ["label-1"]),
+  t("Lab 2 — Scheduler", "course-2", "in_progress", "high", "2026-10-19", "2026-10-28", 360, 90, ["label-3"]),
+  t("Term test revision", "course-3", "in_progress", "high", "2026-10-14", "2026-10-20", 300, 45, ["label-4"]),
+
+  // ---- queued, spread across the middle of term ----
+  t("Problem Set 4", "course-3", "todo", "medium", "2026-10-26", "2026-10-30", 180, 0, ["label-1"]),
+  t("Read Dragon Book ch. 4", "course-1", "todo", "low", "2026-10-16", "2026-10-22", 120, 0, ["label-2"]),
+  t("Midterm revision — compilers", "course-1", "todo", "high", "2026-10-29", "2026-11-05", 420, 0, ["label-4"]),
+  t("Midterm revision — OS", "course-2", "todo", "high", "2026-10-27", "2026-11-03", 400, 0, ["label-4"]),
+  t("Lab 3 — Virtual memory", "course-2", "todo", "medium", "2026-11-09", "2026-11-18", 360, 0, ["label-3"]),
+  t("A3 — Code generation", "course-1", "todo", "high", "2026-11-09", "2026-11-20", 540, 0, ["label-1"]),
+  t("Problem Set 5", "course-3", "todo", "medium", "2026-11-02", "2026-11-06", 180, 0, ["label-1"]),
+  t("Problem Set 6", "course-3", "todo", "medium", "2026-11-16", "2026-11-20", 180, 0, ["label-1"]),
+  t("Ahlfors ch. 4 — residues", "course-3", "todo", "low", "2026-11-09", "2026-11-15", 150, 0, ["label-2"]),
+
+  // ---- blocked, so the column isn't empty ----
+  t("A2 — waiting on TA clarification", "course-1", "blocked", "medium", "2026-10-19", "2026-10-21", 30, 0, ["label-7"]),
+  t("Group project — pick a topic", "course-2", "blocked", "medium", "2026-11-02", "2026-11-09", 90, 0, ["label-6"]),
+
+  // ---- backlog: undated, so the board has depth without cluttering dates ----
+  { ...t("Review scheduling lecture notes", "course-2", "backlog", "low", "", "", 60, 0, ["label-4"]) },
+  { ...t("Book TA office hours for A3", undefined, "backlog", "medium", "", "", 15, 0, ["label-5", "label-7"]) },
+  { ...t("Skim past final papers", "course-1", "backlog", "low", "", "", 120, 0, ["label-4"]) },
+  { ...t("Ask about Q4 on PS5", "course-3", "backlog", "low", "", "", 20, 0, ["label-7"]) },
+
+  // ---- end of term ----
+  t("Final revision — compilers", "course-1", "todo", "high", "2026-12-01", "2026-12-14", 720, 0, ["label-4"]),
+  t("Final revision — OS", "course-2", "todo", "high", "2026-12-01", "2026-12-11", 720, 0, ["label-4"]),
+  t("Final revision — complex analysis", "course-3", "todo", "high", "2026-12-03", "2026-12-17", 600, 0, ["label-4"]),
 ];
 
 export const SEED_RESOURCES: Resource[] = [
-  { id: "res-1", courseId: "course-1", kind: "slides", title: "Week 1 — Lexical analysis", isDone: true },
-  { id: "res-2", courseId: "course-1", kind: "reading", title: "Dragon Book ch. 3", isDone: true },
-  { id: "res-3", courseId: "course-1", kind: "tutorial", title: "Tutorial 1 — regex to NFA", isDone: true },
-  { id: "res-4", courseId: "course-2", kind: "slides", title: "Week 1 — Processes", isDone: true },
-  { id: "res-5", courseId: "course-2", kind: "recording", title: "Lecture 1 recording", isDone: false },
-  { id: "res-6", courseId: "course-3", kind: "reading", title: "Ahlfors ch. 2", isDone: false },
+  r("course-1", "slides", "Week 1 — Lexical analysis", true),
+  r("course-1", "slides", "Week 2 — Regular languages", true),
+  r("course-1", "slides", "Week 3 — Context-free grammars", true),
+  r("course-1", "slides", "Week 4 — LR parsing", true),
+  r("course-1", "slides", "Week 5 — Semantic analysis", false),
+  r("course-1", "reading", "Dragon Book ch. 3", true),
+  r("course-1", "reading", "Dragon Book ch. 4", false),
+  r("course-1", "tutorial", "Tutorial 1 — regex to NFA", true),
+  r("course-1", "tutorial", "Tutorial 2 — building a parse table", true),
+  r("course-1", "tutorial", "Tutorial 3 — AST construction", false),
+  r("course-1", "recording", "Lecture 8 recording", false),
+  r("course-1", "link", "Course Quercus page", true, "https://q.utoronto.ca"),
+
+  r("course-2", "slides", "Week 1 — Processes", true),
+  r("course-2", "slides", "Week 2 — Threads & concurrency", true),
+  r("course-2", "slides", "Week 3 — Synchronisation", true),
+  r("course-2", "slides", "Week 4 — CPU scheduling", false),
+  r("course-2", "reading", "OSTEP ch. 4–6", true),
+  r("course-2", "reading", "OSTEP ch. 26–28", false),
+  r("course-2", "recording", "Lecture 1 recording", true),
+  r("course-2", "recording", "Lecture 7 recording", false),
+  r("course-2", "link", "xv6 source", true, "https://github.com/mit-pdos/xv6-riscv"),
+
+  r("course-3", "reading", "Ahlfors ch. 2", true),
+  r("course-3", "reading", "Ahlfors ch. 3", true),
+  r("course-3", "reading", "Ahlfors ch. 4", false),
+  r("course-3", "slides", "Week 4 — Cauchy's theorem", true),
+  r("course-3", "slides", "Week 5 — Residue calculus", false),
+  r("course-3", "tutorial", "Tutorial — contour integration", false),
+];
+
+/** A few weeks of logged focus, so the hours charts aren't flat. */
+export const SEED_FOCUS: FocusSession[] = [
+  f("2026-09-16", 95), f("2026-09-17", 60), f("2026-09-22", 120),
+  f("2026-09-24", 75), f("2026-09-25", 140), f("2026-09-29", 90),
+  f("2026-10-01", 110), f("2026-10-06", 80), f("2026-10-08", 55),
+  f("2026-10-14", 130), f("2026-10-15", 70), f("2026-10-16", 45),
+  f("2026-10-19", 95), f("2026-10-20", 60),
 ];

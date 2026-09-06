@@ -1,0 +1,272 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSemester } from "@/hooks/use-semester";
+import { usePut, useRemove } from "@/hooks/use-data";
+import { Chip, Empty, Panel, SectionLabel } from "@/components/ui/bits";
+import { AddButton, Button, Field, Input } from "@/components/ui/form";
+import { EventEditor } from "@/components/editors/event-editor";
+import { CourseEditor } from "@/components/editors/course-editor";
+import { getAdapter, STORES } from "@/lib/data";
+import { reseed } from "@/lib/data/bootstrap";
+import { newId } from "@/lib/id";
+import { fmt } from "@/lib/calendar/time";
+import { ACCENT_VAR } from "@/lib/ui";
+import type { AcademicEvent, Course, Label } from "@/lib/types";
+
+export default function SettingsPage() {
+  const s = useSemester();
+  const qc = useQueryClient();
+  const putSemester = usePut("semesters");
+  const putLabel = usePut("labels");
+  const removeLabel = useRemove("labels");
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const [event, setEvent] = useState<{ item?: AcademicEvent } | null>(null);
+  const [course, setCourse] = useState<{ item?: Course } | null>(null);
+  const [newLabel, setNewLabel] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+
+  if (s.loading) return <p className="label">Loading…</p>;
+
+  const refreshAll = () =>
+    Promise.all(STORES.map((k) => qc.invalidateQueries({ queryKey: [k] })));
+
+  async function exportJson() {
+    const data = await getAdapter().dump();
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `deep-field-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  async function importJson(file: File) {
+    setBusy("Importing…");
+    try {
+      const parsed = JSON.parse(await file.text());
+      await getAdapter().restore(parsed);
+      await refreshAll();
+    } catch {
+      setBusy("That file could not be read as a Deep Field backup.");
+      setTimeout(() => setBusy(null), 4000);
+      return;
+    }
+    setBusy(null);
+  }
+
+  return (
+    <div className="flex flex-col gap-9">
+      <div>
+        <h1 className="text-[26px] font-semibold tracking-tight">Settings</h1>
+        <p className="num mt-1.5 text-[11px] text-muted">
+          Everything here is editable — nothing is hard-coded into the app.
+        </p>
+      </div>
+
+      {/* ---- term ---- */}
+      <section>
+        <SectionLabel>Semester</SectionLabel>
+        <Panel className="grid gap-3 sm:grid-cols-3">
+          <Field label="Name">
+            <Input
+              value={s.semester.name}
+              onChange={(e) =>
+                putSemester.mutate({ ...s.semester, name: e.target.value })
+              }
+            />
+          </Field>
+          <Field label="First day of classes">
+            <Input
+              type="date"
+              value={s.semester.startDate}
+              onChange={(e) =>
+                putSemester.mutate({ ...s.semester, startDate: e.target.value })
+              }
+            />
+          </Field>
+          <Field label="Last day of term">
+            <Input
+              type="date"
+              value={s.semester.endDate}
+              onChange={(e) =>
+                putSemester.mutate({ ...s.semester, endDate: e.target.value })
+              }
+            />
+          </Field>
+        </Panel>
+      </section>
+
+      {/* ---- term dates ---- */}
+      <section>
+        <SectionLabel right={<AddButton onClick={() => setEvent({})}>date</AddButton>}>
+          Term dates &amp; closures
+        </SectionLabel>
+        <p className="mb-2.5 text-[11px] text-faint">
+          Seeded from UofT&rsquo;s published sessional calendar. <strong>Check these
+          against your own faculty</strong> — UTM and UTSC observe a different fall
+          reading week.
+        </p>
+        <ul className="flex flex-col gap-px overflow-hidden rounded-[6px] border border-line">
+          {[...s.events]
+            .sort((a, b) => a.startDate.localeCompare(b.startDate))
+            .map((e) => (
+              <li
+                key={e.id}
+                onClick={() => setEvent({ item: e })}
+                className="flex cursor-pointer items-center gap-3 bg-panel px-3 py-2.5 hover:bg-panel-raised"
+              >
+                <span className="num w-32 shrink-0 text-[11px] text-muted">
+                  {fmt.full(e.startDate)}
+                  {e.endDate !== e.startDate && ` – ${fmt.full(e.endDate)}`}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-[12.5px]">{e.title}</span>
+                {e.cancelsClasses && <Chip color="var(--danger)">no classes</Chip>}
+                <Chip>{e.source}</Chip>
+              </li>
+            ))}
+        </ul>
+      </section>
+
+      {/* ---- courses ---- */}
+      <section>
+        <SectionLabel
+          right={<AddButton onClick={() => setCourse({})}>course</AddButton>}
+        >
+          Courses &amp; schedule
+        </SectionLabel>
+        <ul className="flex flex-col gap-px overflow-hidden rounded-[6px] border border-line">
+          {s.courses.map((c) => (
+            <li
+              key={c.id}
+              onClick={() => setCourse({ item: c })}
+              className="flex cursor-pointer items-center gap-3 bg-panel px-3 py-2.5 hover:bg-panel-raised"
+            >
+              <span
+                className="num w-20 shrink-0 text-[12px] font-semibold"
+                style={{ color: ACCENT_VAR[c.accent] }}
+              >
+                {c.code}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[12.5px]">{c.title}</span>
+              <span className="num text-[10.5px] text-faint">
+                {s.meetings.filter((m) => m.courseId === c.id).length} meetings/wk
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* ---- labels ---- */}
+      <section>
+        <SectionLabel>Labels</SectionLabel>
+        <div className="flex flex-wrap items-center gap-2">
+          {s.labels.map((l: Label) => (
+            <span
+              key={l.id}
+              className="num flex items-center gap-2 rounded-full border border-line px-2.5 py-1 text-[11px] text-ink-dim"
+            >
+              {l.name}
+              <button
+                onClick={() => removeLabel.mutate(l.id)}
+                aria-label={`Remove ${l.name}`}
+                className="text-faint hover:text-[var(--danger)]"
+              >
+                ×
+              </button>
+            </span>
+          ))}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!newLabel.trim()) return;
+              putLabel.mutate({
+                id: newId("label"),
+                semesterId: s.semester.id,
+                name: newLabel.trim(),
+                accent: "slate",
+              });
+              setNewLabel("");
+            }}
+          >
+            <Input
+              value={newLabel}
+              placeholder="+ new label"
+              onChange={(e) => setNewLabel(e.target.value)}
+              className="!w-36 !py-1 !text-[11px]"
+            />
+          </form>
+        </div>
+      </section>
+
+      {/* ---- data ---- */}
+      <section>
+        <SectionLabel>Your data</SectionLabel>
+        <Panel className="flex flex-col gap-3">
+          <p className="text-[12px] text-ink-dim">
+            Everything lives in this browser. Export regularly, or connect Supabase
+            to sync across devices.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={exportJson}>Export JSON</Button>
+            <Button onClick={() => fileRef.current?.click()}>Import JSON</Button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) importJson(f);
+                e.target.value = "";
+              }}
+            />
+            <Button
+              variant="danger"
+              className="ml-auto"
+              onClick={async () => {
+                if (
+                  !confirm(
+                    "Replace everything with a fresh set of sample data? Your current data will be deleted.",
+                  )
+                )
+                  return;
+                setBusy("Reseeding…");
+                await reseed();
+                await refreshAll();
+                setBusy(null);
+              }}
+            >
+              Reset to sample data
+            </Button>
+          </div>
+          {busy && <p className="num text-[11px] text-[var(--warn)]">{busy}</p>}
+        </Panel>
+      </section>
+
+      {s.events.length === 0 && <Empty>No term dates yet.</Empty>}
+
+      {event && (
+        <EventEditor
+          event={event.item}
+          open
+          onClose={() => setEvent(null)}
+          semesterId={s.semester.id}
+        />
+      )}
+      {course && (
+        <CourseEditor
+          course={course.item}
+          open
+          onClose={() => setCourse(null)}
+          meetings={s.meetings}
+          semesterId={s.semester.id}
+        />
+      )}
+    </div>
+  );
+}
