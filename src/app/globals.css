@@ -114,6 +114,25 @@ body {
     );
 }
 
+/* Scintillation, on the brighter stars only. Slow and shallow — a starfield
+   that pulses hard reads as decoration rather than sky. */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+.twinkle {
+  animation-name: twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: opacity;
+}
+
 .sky-svg {
   position: absolute;
   inset: 0;
