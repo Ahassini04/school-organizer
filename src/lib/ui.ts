@@ -50,10 +50,17 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
   high: "High",
 };
 
+/**
+ * Durations for display. Two decimal places on an estimate is false
+ * precision — nobody plans "6.67h" of work — so sub-hour values read in
+ * minutes and everything else rounds to a single decimal.
+ */
 export function hours(minutes: number | undefined): string {
   if (!minutes) return "—";
+  if (minutes < 60) return `${Math.round(minutes)}m`;
   const h = minutes / 60;
-  return `${h % 1 === 0 ? h : h.toFixed(2).replace(/0$/, "")}h`;
+  const rounded = Math.round(h * 10) / 10;
+  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}h`;
 }
 
 /** Urgency drives semantic colour, which is kept separate from course hue. */

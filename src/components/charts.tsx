@@ -45,7 +45,7 @@ export function WorkloadChart({
   return (
     <div className="h-[190px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data} margin={{ top: 6, right: 4, bottom: 0, left: -22 }}>
+        <ComposedChart data={data} margin={{ top: 6, right: 4, bottom: 0, left: -4 }}>
           <CartesianGrid stroke="var(--line)" strokeDasharray="2 4" vertical={false} />
           <XAxis
             dataKey="label"

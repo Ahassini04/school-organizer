@@ -1,5 +1,5 @@
 import type { Course, FocusSession, ISODate, Task } from "@/lib/types";
-import { toISODate } from "@/lib/calendar/time";
+import { fmt, toISODate } from "@/lib/calendar/time";
 
 export interface Week {
   weekNumber: number;
@@ -9,7 +9,11 @@ export interface Week {
 }
 
 export interface WeekLoad {
-  /** "W1", or "RW" for a reading week — short enough for an axis tick. */
+  /**
+   * "W1" for a teaching week; a date for a week with no classes. Labelling
+   * every non-teaching week "RW" put three identical ticks on the axis —
+   * reading week and the December closures are not the same thing.
+   */
   label: string;
   start: ISODate;
   isBreak: boolean;
@@ -35,7 +39,9 @@ export function workloadByWeek(
   sessions: FocusSession[] = [],
 ): WeekLoad[] {
   const rows: WeekLoad[] = weeks.map((w) => ({
-    label: w.isBreak ? "RW" : w.weekNumber ? `W${w.weekNumber}` : "—",
+    label: w.weekNumber
+      ? `W${w.weekNumber}`
+      : `${fmt.dayNum(w.start)} ${fmt.monthShort(w.start)}`,
     start: w.start,
     isBreak: w.isBreak,
     byCourse: {},

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo, useState } from "react";
 import { useSemester, courseProgress } from "@/hooks/use-semester";
 import {
   Chip,
@@ -12,22 +13,37 @@ import {
   Stat,
   ToneText,
 } from "@/components/ui/bits";
-import { ACCENT_VAR, MEETING_LABEL, hours, urgency } from "@/lib/ui";
-import { daysUntil, fmt, toISODate } from "@/lib/calendar/time";
-import { StatusDonut, WorkloadChart } from "@/components/charts";
-import { estimateAccuracy, workloadByWeek } from "@/lib/workload";
+import { ACCENT_VAR, MEETING_LABEL, cn, hours, urgency } from "@/lib/ui";
+import { CalendarGrid } from "@/components/calendar-grid";
+import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
+import { calendarRange, type CalendarView } from "@/lib/calendar/range";
+import { atTime, daysUntil, fmt, toISODate } from "@/lib/calendar/time";
 
 export default function Overview() {
   const s = useSemester();
+  const [view, setView] = useState<CalendarView>("month");
+  const [offset, setOffset] = useState(0);
+  const [draft, setDraft] = useState<TaskDraft | null>(null);
+
+  const range = useMemo(
+    () => calendarRange(view, offset, s.today),
+    [view, offset, s.today],
+  );
+
   if (s.loading) return <p className="label">Loading…</p>;
 
   const weekNo = s.currentWeek?.weekNumber ?? 0;
   const onBreak = s.currentWeek?.isBreak;
   const termPct = s.teachingTotal ? Math.round((weekNo / s.teachingTotal) * 100) : 0;
-  const todayMeetings = s.thisWeek.filter((m) => m.date === s.today);
-  const load = workloadByWeek(s.weeks, s.tasks, s.focusSessions);
-  const accuracy = estimateAccuracy(s.tasks);
-  const peak = load.reduce((a, b) => (b.total > a.total ? b : a), load[0]);
+  const todayMeetings = s.next14.filter((m) => m.date === s.today);
+  // On a holiday, a weekend, or the week before term there is nothing today —
+  // showing the next day that *does* have classes is more use than an empty box.
+  const nextClassDay = todayMeetings.length
+    ? null
+    : (s.next14.find((m) => m.date > s.today)?.date ?? null);
+  const shown = nextClassDay
+    ? s.next14.filter((m) => m.date === nextClassDay)
+    : todayMeetings;
 
   return (
     <div className="flex flex-col gap-9">
@@ -74,62 +90,73 @@ export default function Overview() {
         </div>
       </section>
 
-      {/* ---- where the work actually falls ---- */}
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <section>
-          <SectionLabel
-            right={
-              <span className="num text-muted text-[11px]">
-                {peak && peak.total > 0 ? `peak ${peak.label} · ${peak.total}h` : "—"}
-              </span>
-            }
-          >
-            Workload by week
-          </SectionLabel>
-          <WorkloadChart data={load} courses={s.courses} />
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-            {s.courses.map((c) => (
-              <span key={c.id} className="flex items-center gap-1.5">
-                <Dot color={ACCENT_VAR[c.accent]} />
-                <span className="num text-muted text-[10px]">{c.code}</span>
-              </span>
-            ))}
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block h-px w-4 border-t border-dashed border-[var(--ink-dim)]" />
-              <span className="num text-muted text-[10px]">logged</span>
-            </span>
-          </div>
-        </section>
+      {/* ---- the calendar, in place of the charts ---- */}
+      <section>
+        <SectionLabel
+          right={
+            <div className="flex items-center gap-1.5">
+              <button onClick={() => setOffset((o) => o - 1)} className="nav-btn">
+                ←
+              </button>
+              <button onClick={() => setOffset(0)} className="nav-btn">
+                today
+              </button>
+              <button onClick={() => setOffset((o) => o + 1)} className="nav-btn">
+                →
+              </button>
+              <span className="bg-line mx-1 h-4 w-px" />
+              {(["week", "month"] as CalendarView[]).map((v) => (
+                <button
+                  key={v}
+                  onClick={() => {
+                    setView(v);
+                    setOffset(0);
+                  }}
+                  className={cn("nav-btn", view === v && "!text-ink !border-line-strong")}
+                >
+                  {v}
+                </button>
+              ))}
+              <Link
+                href="/calendar"
+                className="num text-muted hover:text-ink ml-1 text-[11px]"
+              >
+                full →
+              </Link>
+            </div>
+          }
+        >
+          {fmt.full(range.start)} — {fmt.full(range.end)}
+        </SectionLabel>
+        <CalendarGrid
+          range={range}
+          compact
+          onDayClick={(d) =>
+            setDraft({ defaults: { dueAt: atTime(d, "23:59").toISOString() } })
+          }
+          onTaskClick={(task) => setDraft({ task })}
+        />
+      </section>
 
+      <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        {/* ---- today ---- */}
         <section>
           <SectionLabel
             right={
-              accuracy.ratio ? (
+              nextClassDay ? (
                 <span className="num text-muted text-[11px]">
-                  est. &times;{accuracy.ratio}
+                  nothing today · next {fmt.full(nextClassDay)}
                 </span>
               ) : undefined
             }
           >
-            Task status
+            {nextClassDay ? "Next teaching day" : "Today"}
           </SectionLabel>
-          {s.tasks.length === 0 ? (
-            <Empty>No tasks yet.</Empty>
-          ) : (
-            <StatusDonut tasks={s.tasks} />
-          )}
-        </section>
-      </div>
-
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        {/* ---- today ---- */}
-        <section>
-          <SectionLabel>Today</SectionLabel>
-          {todayMeetings.length === 0 ? (
-            <Empty>No classes scheduled today.</Empty>
+          {shown.length === 0 ? (
+            <Empty>No classes scheduled in the next two weeks.</Empty>
           ) : (
             <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
-              {todayMeetings.map((m) => (
+              {shown.map((m) => (
                 <li key={m.id} className="bg-panel flex items-center gap-3 px-3 py-2.5">
                   <span className="num text-muted w-24 shrink-0 text-[11px]">
                     {m.startTime}–{m.endTime}
@@ -229,6 +256,15 @@ export default function Overview() {
           })}
         </div>
       </section>
+
+      <TaskEditor
+        draft={draft}
+        onClose={() => setDraft(null)}
+        courses={s.courses}
+        labels={s.labels}
+        semesterId={s.semester.id}
+        allTasks={s.tasks}
+      />
 
       {/* ---- at risk ---- */}
       {s.atRisk.length > 0 && (

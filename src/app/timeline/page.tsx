@@ -7,7 +7,14 @@ import { Chip, Dot, Empty } from "@/components/ui/bits";
 import { AddButton } from "@/components/ui/form";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
 import { ACCENT_VAR, cn, hours } from "@/lib/ui";
-import { atTime, eachDay, fmt, toISODate, weekBounds } from "@/lib/calendar/time";
+import {
+  atTime,
+  dayOfWeek,
+  eachDay,
+  fmt,
+  toISODate,
+  weekBounds,
+} from "@/lib/calendar/time";
 import type { ISODate, Task } from "@/lib/types";
 
 const WEEK_OPTIONS = [2, 3, 4] as const;
@@ -79,7 +86,11 @@ export default function TimelinePage() {
     return totals;
   }, [bars, range.days.length]);
 
-  const maxLoad = Math.max(OVERSUBSCRIBED, ...load);
+  // Scale to the actual peak, not to the 4h threshold: anchoring to a fixed
+  // ceiling flattened a light fortnight into invisible slivers. The threshold
+  // is drawn as a reference line instead, so the absolute reading survives.
+  const peakLoad = Math.max(0, ...load);
+  const maxLoad = Math.max(peakLoad * 1.15, 60);
 
   if (s.loading) return <p className="label">Loading…</p>;
 
@@ -186,7 +197,7 @@ export default function TimelinePage() {
       <div className="panel overflow-x-auto p-3">
         <div className="min-w-[680px]">
           {/* ---- day header ---- */}
-          <div className="grid" style={{ gridTemplateColumns: `120px ${cols}` }}>
+          <div className="grid" style={{ gridTemplateColumns: "120px 1fr" }}>
             <div />
             <div ref={gridRef} className="grid" style={{ gridTemplateColumns: cols }}>
               {range.days.map((d) => {
@@ -215,14 +226,14 @@ export default function TimelinePage() {
             {/* shaded closures behind everything */}
             <div
               className="pointer-events-none absolute inset-0 grid"
-              style={{ gridTemplateColumns: `120px ${cols}`, zIndex: 0 }}
+              style={{ gridTemplateColumns: "120px 1fr", zIndex: 0 }}
               aria-hidden="true"
             >
               <div />
               <div className="grid" style={{ gridTemplateColumns: cols }}>
                 {range.days.map((d) => {
                   const closed = s.closedDays.has(d);
-                  const weekend = [0, 6].includes(new Date(`${d}T12:00`).getDay());
+                  const weekend = [0, 6].includes(dayOfWeek(d));
                   return (
                     <div
                       key={d}
@@ -260,7 +271,7 @@ export default function TimelinePage() {
                     <div
                       key={b.task.id}
                       className="grid items-center"
-                      style={{ gridTemplateColumns: `120px ${cols}` }}
+                      style={{ gridTemplateColumns: "120px 1fr" }}
                     >
                       <div className="flex items-center gap-2 pr-3">
                         <Dot color={color} />
@@ -318,23 +329,42 @@ export default function TimelinePage() {
           {/* ---- daily load ---- */}
           <div
             className="border-line mt-3 grid border-t pt-2"
-            style={{ gridTemplateColumns: `120px ${cols}` }}
+            style={{ gridTemplateColumns: "120px 1fr" }}
           >
-            <span className="label pr-3">Daily load</span>
-            <div className="grid items-end gap-px" style={{ gridTemplateColumns: cols }}>
+            <span className="label pr-3">
+              Daily load
+              <span className="num text-faint mt-1 block text-[10px] normal-case">
+                {peakLoad > 0
+                  ? `peak ${hours(Math.round(peakLoad))}`
+                  : "nothing outstanding"}
+              </span>
+            </span>
+            <div
+              className="relative grid items-end gap-px"
+              style={{ gridTemplateColumns: cols }}
+            >
+              {OVERSUBSCRIBED <= maxLoad && (
+                <div
+                  className="pointer-events-none absolute inset-x-0 border-t border-dashed border-[var(--warn)] opacity-40"
+                  style={{ bottom: `${(OVERSUBSCRIBED / maxLoad) * 100}%` }}
+                  aria-hidden="true"
+                />
+              )}
               {load.map((mins, i) => {
                 const over = mins > OVERSUBSCRIBED;
                 return (
                   <div
                     key={range.days[i]}
-                    className="flex h-8 items-end"
+                    className="border-line flex h-10 items-end border-b"
                     title={`${range.days[i]}: ${hours(Math.round(mins))} planned`}
                   >
                     <div
                       className="w-full rounded-t-[2px]"
                       style={{
                         height: `${Math.max((mins / maxLoad) * 100, mins > 0 ? 6 : 2)}%`,
-                        background: over ? "var(--warn)" : "var(--track)",
+                        // --track is a meter *background*; using it for the
+                        // bar itself made a light day invisible.
+                        background: over ? "var(--warn)" : "var(--muted)",
                       }}
                     />
                   </div>

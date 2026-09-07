@@ -1,10 +1,13 @@
 import { TZDate } from "@date-fns/tz";
 import {
   addDays,
+  addMonths,
   differenceInCalendarDays,
+  endOfMonth,
   endOfWeek,
   format,
   parseISO,
+  startOfMonth,
   startOfWeek,
 } from "date-fns";
 import type { ISODate, ISOInstant } from "@/lib/types";
@@ -76,4 +79,14 @@ export const fmt = {
 /** Shift a whole-day value by n days, staying on Toronto's calendar. */
 export function addDaysISO(date: ISODate, n: number): ISODate {
   return toISODate(addDays(fromISODate(date), n));
+}
+
+/** Shift by whole months, clamping to the end of a shorter month. */
+export function addMonthsISO(date: ISODate, n: number): ISODate {
+  return toISODate(addMonths(fromISODate(date), n));
+}
+
+export function monthBounds(anchor: ISODate): { start: ISODate; end: ISODate } {
+  const d = fromISODate(anchor);
+  return { start: toISODate(startOfMonth(d)), end: toISODate(endOfMonth(d)) };
 }

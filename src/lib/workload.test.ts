@@ -54,8 +54,10 @@ describe("workloadByWeek", () => {
     expect(rows[0].total).toBe(0);
   });
 
-  it("labels a reading week as RW so the axis shows the gap", () => {
-    expect(workloadByWeek(WEEKS, []).map((r) => r.label)).toEqual(["W1", "W2", "RW"]);
+  it("labels a non-teaching week by date rather than reusing one tick", () => {
+    // Every break used to render as "RW", so reading week and the December
+    // closures were indistinguishable on the axis.
+    expect(workloadByWeek(WEEKS, []).map((r) => r.label)).toEqual(["W1", "W2", "26 Oct"]);
   });
 
   it("ignores tasks with no due date or no estimate", () => {

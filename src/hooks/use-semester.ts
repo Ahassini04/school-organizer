@@ -3,7 +3,13 @@
 import { useMemo } from "react";
 import { useCollection } from "./use-data";
 import { expandMeetings, cancelledDays, teachingWeeks } from "@/lib/calendar/occurrences";
-import { daysUntil, nowInToronto, toISODate, weekBounds } from "@/lib/calendar/time";
+import {
+  addDaysISO,
+  daysUntil,
+  nowInToronto,
+  toISODate,
+  weekBounds,
+} from "@/lib/calendar/time";
 import { FALL_2026_SEMESTER } from "@/lib/seed/uoft-fall-2026";
 import type { Course, Task } from "@/lib/types";
 
@@ -38,6 +44,18 @@ export function useSemester() {
       events: eventList,
       from: weekStart,
       to: weekEnd,
+      termStart: semester.startDate,
+      termEnd: semester.endDate,
+    });
+
+    // A fortnight ahead, so a view can fall back to the next teaching day when
+    // today has no classes (a holiday, a weekend, or the week before term).
+    const next14 = expandMeetings({
+      meetings: meetingList,
+      courses: courseList,
+      events: eventList,
+      from: today,
+      to: addDaysISO(today, 14),
       termStart: semester.startDate,
       termEnd: semester.endDate,
     });
@@ -77,6 +95,7 @@ export function useSemester() {
       weekStart,
       weekEnd,
       thisWeek,
+      next14,
       open,
       upcoming,
       dueThisWeek,
