@@ -202,3 +202,43 @@ body {
   color: var(--ink);
   border-color: var(--line-strong);
 }
+
+/* ---- focus timer + command palette ----
+   Both float above the app, so they sit on the one solid surface in the
+   design (#0a1729) rather than the translucent panel fill. */
+.focus-btn {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  padding: 0.35rem 0.5rem;
+  font-size: 12px;
+  color: var(--muted);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.focus-btn:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.focus-btn-primary {
+  border-color: rgba(61, 138, 219, 0.45);
+  background: rgba(61, 138, 219, 0.14);
+  color: var(--ink);
+}
+
+.pal-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.65rem;
+  font-size: 13px;
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+.pal-item[data-selected="true"] {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ink);
+}
+.pal-item[data-disabled="true"] {
+  color: var(--faint);
+  cursor: not-allowed;
+}

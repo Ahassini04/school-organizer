@@ -63,7 +63,7 @@ export default function SettingsPage() {
     <div className="flex flex-col gap-9">
       <div>
         <h1 className="text-[26px] font-semibold tracking-tight">Settings</h1>
-        <p className="num mt-1.5 text-[11px] text-muted">
+        <p className="num text-muted mt-1.5 text-[11px]">
           Everything here is editable — nothing is hard-coded into the app.
         </p>
       </div>
@@ -106,21 +106,21 @@ export default function SettingsPage() {
         <SectionLabel right={<AddButton onClick={() => setEvent({})}>date</AddButton>}>
           Term dates &amp; closures
         </SectionLabel>
-        <p className="mb-2.5 text-[11px] text-faint">
-          Seeded from UofT&rsquo;s published sessional calendar. <strong>Check these
-          against your own faculty</strong> — UTM and UTSC observe a different fall
-          reading week.
+        <p className="text-faint mb-2.5 text-[11px]">
+          Seeded from UofT&rsquo;s published sessional calendar.{" "}
+          <strong>Check these against your own faculty</strong> — UTM and UTSC observe a
+          different fall reading week.
         </p>
-        <ul className="flex flex-col gap-px overflow-hidden rounded-[6px] border border-line">
+        <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
           {[...s.events]
             .sort((a, b) => a.startDate.localeCompare(b.startDate))
             .map((e) => (
               <li
                 key={e.id}
                 onClick={() => setEvent({ item: e })}
-                className="flex cursor-pointer items-center gap-3 bg-panel px-3 py-2.5 hover:bg-panel-raised"
+                className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
               >
-                <span className="num w-32 shrink-0 text-[11px] text-muted">
+                <span className="num text-muted w-32 shrink-0 text-[11px]">
                   {fmt.full(e.startDate)}
                   {e.endDate !== e.startDate && ` – ${fmt.full(e.endDate)}`}
                 </span>
@@ -134,17 +134,15 @@ export default function SettingsPage() {
 
       {/* ---- courses ---- */}
       <section>
-        <SectionLabel
-          right={<AddButton onClick={() => setCourse({})}>course</AddButton>}
-        >
+        <SectionLabel right={<AddButton onClick={() => setCourse({})}>course</AddButton>}>
           Courses &amp; schedule
         </SectionLabel>
-        <ul className="flex flex-col gap-px overflow-hidden rounded-[6px] border border-line">
+        <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
           {s.courses.map((c) => (
             <li
               key={c.id}
               onClick={() => setCourse({ item: c })}
-              className="flex cursor-pointer items-center gap-3 bg-panel px-3 py-2.5 hover:bg-panel-raised"
+              className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
             >
               <span
                 className="num w-20 shrink-0 text-[12px] font-semibold"
@@ -153,7 +151,7 @@ export default function SettingsPage() {
                 {c.code}
               </span>
               <span className="min-w-0 flex-1 truncate text-[12.5px]">{c.title}</span>
-              <span className="num text-[10.5px] text-faint">
+              <span className="num text-faint text-[10.5px]">
                 {s.meetings.filter((m) => m.courseId === c.id).length} meetings/wk
               </span>
             </li>
@@ -168,7 +166,7 @@ export default function SettingsPage() {
           {s.labels.map((l: Label) => (
             <span
               key={l.id}
-              className="num flex items-center gap-2 rounded-full border border-line px-2.5 py-1 text-[11px] text-ink-dim"
+              className="num border-line text-ink-dim flex items-center gap-2 rounded-full border px-2.5 py-1 text-[11px]"
             >
               {l.name}
               <button
@@ -207,9 +205,9 @@ export default function SettingsPage() {
       <section>
         <SectionLabel>Your data</SectionLabel>
         <Panel className="flex flex-col gap-3">
-          <p className="text-[12px] text-ink-dim">
-            Everything lives in this browser. Export regularly, or connect Supabase
-            to sync across devices.
+          <p className="text-ink-dim text-[12px]">
+            Everything lives in this browser. Export regularly, or connect Supabase to
+            sync across devices.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={exportJson}>Export JSON</Button>

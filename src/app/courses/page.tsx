@@ -51,25 +51,21 @@ function Courses() {
             <Link
               key={c.id}
               href={`/courses?c=${c.id}`}
-              className="panel flex flex-col gap-3 p-4 transition-colors hover:border-line-strong"
+              className="panel hover:border-line-strong flex flex-col gap-3 p-4 transition-colors"
             >
               <div className="flex items-baseline justify-between">
                 <span className="num text-[16px] font-semibold" style={{ color }}>
                   {c.code}
                 </span>
-                <span className="num text-[11px] text-muted">{pct}%</span>
+                <span className="num text-muted text-[11px]">{pct}%</span>
               </div>
-              <p className="text-[12.5px] leading-snug text-ink-dim">{c.title}</p>
+              <p className="text-ink-dim text-[12.5px] leading-snug">{c.title}</p>
               <Meter value={pct} color={color} />
               <div className="flex flex-wrap gap-1.5">
                 <Chip>{open.length} open</Chip>
                 <Chip>{mtgs.length} meetings/wk</Chip>
               </div>
-              {next && (
-                <p className="num text-[10.5px] text-faint">
-                  Next: {next.title}
-                </p>
-              )}
+              {next && <p className="num text-faint text-[10.5px]">Next: {next.title}</p>}
             </Link>
           );
         })}
@@ -105,15 +101,14 @@ function CourseDetail({ id }: { id: string }) {
 
   const weeks = s.weeks.filter((w) => w.start <= s.semester.endDate);
 
-  const toggle = (r: Resource) =>
-    putResource.mutate({ ...r, isDone: !r.isDone });
+  const toggle = (r: Resource) => putResource.mutate({ ...r, isDone: !r.isDone });
 
   return (
     <div className="flex flex-col gap-8">
       <div>
         <button
           onClick={() => router.push("/courses")}
-          className="num mb-4 text-[11px] text-muted hover:text-ink"
+          className="num text-muted hover:text-ink mb-4 text-[11px]"
         >
           ← all courses
         </button>
@@ -122,7 +117,7 @@ function CourseDetail({ id }: { id: string }) {
             <h1 className="num text-[30px] leading-none font-semibold" style={{ color }}>
               {course.code}
             </h1>
-            <p className="mt-2 text-[14px] text-ink-dim">{course.title}</p>
+            <p className="text-ink-dim mt-2 text-[14px]">{course.title}</p>
           </div>
           <div className="flex items-end gap-4">
             <div className="min-w-[180px]">
@@ -144,9 +139,9 @@ function CourseDetail({ id }: { id: string }) {
           >
             Weekly schedule
           </SectionLabel>
-          <ul className="flex flex-col gap-px overflow-hidden rounded-[6px] border border-line">
+          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
             {meetings.length === 0 && (
-              <li className="bg-panel px-3 py-4 text-center text-[11.5px] text-faint">
+              <li className="bg-panel text-faint px-3 py-4 text-center text-[11.5px]">
                 No meetings yet — add your timetable.
               </li>
             )}
@@ -154,16 +149,16 @@ function CourseDetail({ id }: { id: string }) {
               <li
                 key={m.id}
                 onClick={() => setEditCourse(true)}
-                className="flex cursor-pointer items-center gap-3 bg-panel px-3 py-2.5 hover:bg-panel-raised"
+                className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
               >
-                <span className="num w-10 text-[11px] text-muted">
+                <span className="num text-muted w-10 text-[11px]">
                   {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][m.dayOfWeek]}
                 </span>
                 <span className="num w-24 text-[11px]">
                   {m.startTime}–{m.endTime}
                 </span>
-                <span className="text-[12px] text-ink-dim">{MEETING_LABEL[m.kind]}</span>
-                <span className="num ml-auto text-[11px] text-faint">{m.location}</span>
+                <span className="text-ink-dim text-[12px]">{MEETING_LABEL[m.kind]}</span>
+                <span className="num text-faint ml-auto text-[11px]">{m.location}</span>
               </li>
             ))}
           </ul>
@@ -173,7 +168,7 @@ function CourseDetail({ id }: { id: string }) {
           <SectionLabel
             right={
               <div className="flex items-center gap-2">
-                <span className="num text-[11px] text-muted">
+                <span className="num text-muted text-[11px]">
                   {mine.reduce((n, a) => n + a.weight, 0)}% total
                 </span>
                 <AddButton onClick={() => setAssessment({})}>assessment</AddButton>
@@ -182,15 +177,15 @@ function CourseDetail({ id }: { id: string }) {
           >
             Assessments
           </SectionLabel>
-          <ul className="flex flex-col gap-px overflow-hidden rounded-[6px] border border-line">
+          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
             {mine.map((a) => (
               <li
                 key={a.id}
                 onClick={() => setAssessment({ item: a })}
-                className="flex cursor-pointer items-center gap-3 bg-panel px-3 py-2.5 hover:bg-panel-raised"
+                className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
               >
                 <span className="min-w-0 flex-1 truncate text-[12.5px]">{a.title}</span>
-                <span className="num text-[11px] text-muted">{a.weight}%</span>
+                <span className="num text-muted text-[11px]">{a.weight}%</span>
                 <span className="num w-14 text-right text-[11px]">
                   {a.gradeEarned !== undefined && a.gradeMax
                     ? `${Math.round((a.gradeEarned / a.gradeMax) * 100)}%`
@@ -211,12 +206,12 @@ function CourseDetail({ id }: { id: string }) {
         {resources.length === 0 ? (
           <Empty>No slides, tutorials or readings added yet.</Empty>
         ) : (
-          <ul className="flex flex-col gap-px overflow-hidden rounded-[6px] border border-line">
+          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
             {resources.map((r) => (
               <li
                 key={r.id}
                 onClick={() => setResource({ item: r })}
-                className="flex cursor-pointer items-center gap-3 bg-panel px-3 py-2.5 hover:bg-panel-raised"
+                className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
               >
                 <button
                   onClick={(e) => {
@@ -232,7 +227,12 @@ function CourseDetail({ id }: { id: string }) {
                 >
                   {r.isDone && (
                     <svg viewBox="0 0 10 8" className="size-2.5" aria-hidden="true">
-                      <path d="M1 4l2.5 2.5L9 1" fill="none" stroke="var(--ground)" strokeWidth="2" />
+                      <path
+                        d="M1 4l2.5 2.5L9 1"
+                        fill="none"
+                        stroke="var(--ground)"
+                        strokeWidth="2"
+                      />
                     </svg>
                   )}
                 </button>
@@ -261,7 +261,7 @@ function CourseDetail({ id }: { id: string }) {
         {tasks.length === 0 ? (
           <Empty>Nothing on the board for this course.</Empty>
         ) : (
-          <ul className="flex flex-col gap-px overflow-hidden rounded-[6px] border border-line">
+          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
             {tasks.map((t) => {
               const d = t.dueAt ? daysUntil(toISODate(new Date(t.dueAt)), s.today) : null;
               const u = urgency(d);
@@ -269,7 +269,7 @@ function CourseDetail({ id }: { id: string }) {
                 <li
                   key={t.id}
                   onClick={() => setDraft({ task: t })}
-                  className="flex cursor-pointer items-center gap-3 bg-panel px-3 py-2.5 hover:bg-panel-raised"
+                  className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
                 >
                   <Dot color={t.status === "done" ? "var(--faint)" : color} />
                   <span
@@ -277,11 +277,14 @@ function CourseDetail({ id }: { id: string }) {
                   >
                     {t.title}
                   </span>
-                  <span className="num text-[10.5px] text-faint">
+                  <span className="num text-faint text-[10.5px]">
                     {hours(t.estimatedMinutes)}
                   </span>
                   {t.dueAt && t.status !== "done" && (
-                    <span className="num text-[11px]" style={{ color: `var(--${u.tone === "none" ? "muted" : u.tone})` }}>
+                    <span
+                      className="num text-[11px]"
+                      style={{ color: `var(--${u.tone === "none" ? "muted" : u.tone})` }}
+                    >
                       {fmt.full(toISODate(new Date(t.dueAt)))}
                     </span>
                   )}
@@ -292,7 +295,7 @@ function CourseDetail({ id }: { id: string }) {
         )}
       </section>
 
-      <p className="text-[11px] text-faint">
+      <p className="text-faint text-[11px]">
         {weeks.filter((w) => !w.isBreak && w.weekNumber > 0).length} teaching weeks in
         this term; reading week 26–30 Oct is excluded from the schedule above.
       </p>

@@ -8,12 +8,7 @@ import { AddButton } from "@/components/ui/form";
 import { AssessmentEditor } from "@/components/editors/assessment-editor";
 import { ACCENT_VAR, cn } from "@/lib/ui";
 import type { Assessment } from "@/lib/types";
-import {
-  gpaFrom,
-  neededOnRemaining,
-  standing,
-  toLetter,
-} from "@/lib/grades/projection";
+import { gpaFrom, neededOnRemaining, standing, toLetter } from "@/lib/grades/projection";
 
 const TARGETS = [80, 85, 90] as const;
 
@@ -41,7 +36,7 @@ export default function GradesPage() {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h1 className="text-[26px] font-semibold tracking-tight">Grades</h1>
-          <p className="num mt-1.5 text-[11px] text-muted">
+          <p className="num text-muted mt-1.5 text-[11px]">
             Standing is calculated across graded weight only
           </p>
         </div>
@@ -57,7 +52,10 @@ export default function GradesPage() {
                 <button
                   key={t}
                   onClick={() => setTarget(t)}
-                  className={cn("nav-btn", target === t && "!text-ink !border-line-strong")}
+                  className={cn(
+                    "nav-btn",
+                    target === t && "!text-ink !border-line-strong",
+                  )}
                 >
                   {t}
                 </button>
@@ -80,7 +78,7 @@ export default function GradesPage() {
               <SectionLabel
                 right={
                   <div className="flex items-center gap-2">
-                    <span className="num text-[11px] text-muted">
+                    <span className="num text-muted text-[11px]">
                       {st.gradedWeight}% of {st.gradedWeight + st.remainingWeight}% graded
                     </span>
                     <AddButton onClick={() => setEditing({ courseId: course.id })}>
@@ -111,27 +109,32 @@ export default function GradesPage() {
                 <Panel className="flex flex-col justify-center gap-4">
                   <div>
                     <p className="label mb-1.5">Standing</p>
-                    <p className="num text-[24px] leading-none font-semibold" style={{ color }}>
+                    <p
+                      className="num text-[24px] leading-none font-semibold"
+                      style={{ color }}
+                    >
                       {st.currentPct === null ? "—" : `${st.currentPct.toFixed(1)}%`}
                       {letter && (
-                        <span className="ml-2 text-[13px] text-muted">{letter.letter}</span>
+                        <span className="text-muted ml-2 text-[13px]">
+                          {letter.letter}
+                        </span>
                       )}
                     </p>
                     <div className="mt-2.5">
                       <Meter value={st.currentPct ?? 0} color={color} />
                     </div>
                   </div>
-                  <div className="border-t border-line pt-3">
+                  <div className="border-line border-t pt-3">
                     <p className="label mb-1">To finish at {target}%</p>
                     {need === null ? (
-                      <p className="text-[12px] text-muted">All work is graded.</p>
+                      <p className="text-muted text-[12px]">All work is graded.</p>
                     ) : (
                       <p
                         className="num text-[16px] font-semibold"
                         style={{ color: impossible ? "var(--danger)" : "var(--ok)" }}
                       >
                         {need.toFixed(1)}%
-                        <span className="ml-1.5 text-[11px] font-normal text-muted">
+                        <span className="text-muted ml-1.5 text-[11px] font-normal">
                           on the remaining {st.remainingWeight}%
                         </span>
                       </p>
@@ -163,9 +166,9 @@ export default function GradesPage() {
         />
       )}
 
-      <p className="text-[11px] text-faint">
-        Letter grades follow the UofT 4.0 scale. GPA here covers this semester
-        only and counts each course by its credit weight.
+      <p className="text-faint text-[11px]">
+        Letter grades follow the UofT 4.0 scale. GPA here covers this semester only and
+        counts each course by its credit weight.
       </p>
     </div>
   );
@@ -193,7 +196,7 @@ function AssessmentRow({
     <li
       className={cn(
         "flex items-center gap-3 px-3 py-2.5",
-        !first && "border-t border-line",
+        !first && "border-line border-t",
       )}
     >
       <button
@@ -203,7 +206,7 @@ function AssessmentRow({
       >
         {assessment.title}
       </button>
-      <span className="num w-12 shrink-0 text-right text-[11px] text-muted">
+      <span className="num text-muted w-12 shrink-0 text-right text-[11px]">
         {assessment.weight}%
       </span>
       <input
@@ -222,9 +225,12 @@ function AssessmentRow({
             gradeMax: assessment.gradeMax ?? 100,
           });
         }}
-        className="num w-16 shrink-0 rounded-[3px] border border-line bg-sunken px-2 py-1 text-right text-[11px] text-ink placeholder:text-faint"
+        className="num border-line bg-sunken text-ink placeholder:text-faint w-16 shrink-0 rounded-[3px] border px-2 py-1 text-right text-[11px]"
       />
-      <span className="num w-12 shrink-0 text-right text-[11px]" style={{ color: pct === null ? "var(--faint)" : color }}>
+      <span
+        className="num w-12 shrink-0 text-right text-[11px]"
+        style={{ color: pct === null ? "var(--faint)" : color }}
+      >
         {pct === null ? "—" : `${Math.round(pct)}%`}
       </span>
     </li>

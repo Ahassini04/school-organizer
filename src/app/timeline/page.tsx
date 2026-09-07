@@ -154,7 +154,7 @@ export default function TimelinePage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[26px] font-semibold tracking-tight">Timeline</h1>
-          <p className="num mt-1.5 text-[11px] text-muted">
+          <p className="num text-muted mt-1.5 text-[11px]">
             Drag to move · pull an edge to reschedule · click to edit
           </p>
         </div>
@@ -168,9 +168,9 @@ export default function TimelinePage() {
           <button onClick={() => setOffset((o) => o + 1)} className="nav-btn">
             →
           </button>
-          <span className="mx-1 h-4 w-px bg-line" />
+          <span className="bg-line mx-1 h-4 w-px" />
           <AddButton onClick={() => setDraft({ defaults: {} })}>task</AddButton>
-          <span className="mx-1 h-4 w-px bg-line" />
+          <span className="bg-line mx-1 h-4 w-px" />
           {WEEK_OPTIONS.map((w) => (
             <button
               key={w}
@@ -194,7 +194,7 @@ export default function TimelinePage() {
                 const isToday = d === s.today;
                 return (
                   <div key={d} className="pb-2 text-center">
-                    <p className="num text-[9px] text-faint">{fmt.dayLetter(d)}</p>
+                    <p className="num text-faint text-[9px]">{fmt.dayLetter(d)}</p>
                     <p
                       className={cn(
                         "num text-[11px]",
@@ -264,7 +264,7 @@ export default function TimelinePage() {
                     >
                       <div className="flex items-center gap-2 pr-3">
                         <Dot color={color} />
-                        <span className="num truncate text-[10.5px] text-muted">
+                        <span className="num text-muted truncate text-[10.5px]">
                           {course?.code ?? "—"}
                         </span>
                       </div>
@@ -303,7 +303,9 @@ export default function TimelinePage() {
                           />
                         </div>
                         {crossesBreak && (
-                          <span className="sr-only">Overlaps a period with no classes</span>
+                          <span className="sr-only">
+                            Overlaps a period with no classes
+                          </span>
                         )}
                       </div>
                     </div>
@@ -315,7 +317,7 @@ export default function TimelinePage() {
 
           {/* ---- daily load ---- */}
           <div
-            className="mt-3 grid border-t border-line pt-2"
+            className="border-line mt-3 grid border-t pt-2"
             style={{ gridTemplateColumns: `120px ${cols}` }}
           >
             <span className="label pr-3">Daily load</span>
@@ -355,9 +357,9 @@ export default function TimelinePage() {
       <div className="flex flex-wrap items-center gap-4">
         <Chip color="var(--danger)">no classes</Chip>
         <Chip color="var(--warn)">over {hours(OVERSUBSCRIBED)}/day</Chip>
-        <p className="text-[11px] text-faint">
-          Reading week and closures are shaded, so a span that quietly eats your
-          break is visible before you commit to it.
+        <p className="text-faint text-[11px]">
+          Reading week and closures are shaded, so a span that quietly eats your break is
+          visible before you commit to it.
         </p>
       </div>
     </div>

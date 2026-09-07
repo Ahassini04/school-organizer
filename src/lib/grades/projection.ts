@@ -33,9 +33,7 @@ export interface CourseStanding {
 }
 
 export function standing(assessments: Assessment[]): CourseStanding {
-  const graded = assessments.filter(
-    (a) => a.gradeEarned !== undefined && a.gradeMax,
-  );
+  const graded = assessments.filter((a) => a.gradeEarned !== undefined && a.gradeMax);
   const gradedWeight = graded.reduce((n, a) => n + a.weight, 0);
   const totalWeight = assessments.reduce((n, a) => n + a.weight, 0);
 
@@ -86,9 +84,6 @@ export function gpaFrom(
   if (!graded.length) return null;
   const credits = graded.reduce((n, c) => n + c.credits, 0);
   if (!credits) return null;
-  const points = graded.reduce(
-    (n, c) => n + toLetter(c.pct!).points * c.credits,
-    0,
-  );
+  const points = graded.reduce((n, c) => n + toLetter(c.pct!).points * c.credits, 0);
   return points / credits;
 }

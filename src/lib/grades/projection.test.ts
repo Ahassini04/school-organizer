@@ -2,12 +2,7 @@ import { describe, expect, it } from "vitest";
 import { gpaFrom, neededOnRemaining, standing, toLetter } from "./projection";
 import type { Assessment } from "@/lib/types";
 
-const a = (
-  id: string,
-  weight: number,
-  earned?: number,
-  max?: number,
-): Assessment => ({
+const a = (id: string, weight: number, earned?: number, max?: number): Assessment => ({
   id,
   courseId: "c",
   title: id,
@@ -61,11 +56,26 @@ describe("neededOnRemaining", () => {
 
 describe("gpaFrom", () => {
   it("weights by credit", () => {
-    expect(gpaFrom([{ pct: 85, credits: 0.5 }, { pct: 85, credits: 0.5 }])).toBeCloseTo(4.0);
-    expect(gpaFrom([{ pct: 85, credits: 0.5 }, { pct: 73, credits: 0.5 }])).toBeCloseTo(3.5);
+    expect(
+      gpaFrom([
+        { pct: 85, credits: 0.5 },
+        { pct: 85, credits: 0.5 },
+      ]),
+    ).toBeCloseTo(4.0);
+    expect(
+      gpaFrom([
+        { pct: 85, credits: 0.5 },
+        { pct: 73, credits: 0.5 },
+      ]),
+    ).toBeCloseTo(3.5);
   });
 
   it("ignores ungraded courses", () => {
-    expect(gpaFrom([{ pct: 80, credits: 0.5 }, { pct: null, credits: 0.5 }])).toBeCloseTo(3.7);
+    expect(
+      gpaFrom([
+        { pct: 80, credits: 0.5 },
+        { pct: null, credits: 0.5 },
+      ]),
+    ).toBeCloseTo(3.7);
   });
 });

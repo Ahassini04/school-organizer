@@ -74,7 +74,8 @@ function TaskForm({
       priority,
       startAt: start ? atTime(start, "09:00").toISOString() : undefined,
       dueAt: due ? atTime(due, "23:59").toISOString() : undefined,
-      estimatedMinutes: Number.isFinite(hours) && hours > 0 ? Math.round(hours * 60) : undefined,
+      estimatedMinutes:
+        Number.isFinite(hours) && hours > 0 ? Math.round(hours * 60) : undefined,
       actualMinutes: editing?.actualMinutes ?? 0,
       labelIds,
       position: editing?.position ?? positionAfter(allTasks.map((t) => t.position)),
@@ -195,7 +196,7 @@ function TaskForm({
                 }
                 className={`num rounded-full border px-2.5 py-1 text-[10.5px] transition-colors ${
                   on
-                    ? "border-[var(--info)] text-ink"
+                    ? "text-ink border-[var(--info)]"
                     : "border-line text-muted hover:text-ink-dim"
                 }`}
               >

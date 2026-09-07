@@ -22,7 +22,9 @@ export function usePut<K extends StoreName>(store: K) {
     onMutate: async (value) => {
       await qc.cancelQueries({ queryKey: [store] });
       const prev = qc.getQueryData<Db[K][]>([store]) ?? [];
-      const next = prev.some((r) => (r as { id: string }).id === (value as { id: string }).id)
+      const next = prev.some(
+        (r) => (r as { id: string }).id === (value as { id: string }).id,
+      )
         ? prev.map((r) =>
             (r as { id: string }).id === (value as { id: string }).id ? value : r,
           )

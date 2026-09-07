@@ -12,7 +12,7 @@ export function SectionLabel({
   return (
     <div className="mb-3 flex items-center gap-3">
       <h2 className="label whitespace-nowrap">{children}</h2>
-      <span className="h-px flex-1 bg-line" />
+      <span className="bg-line h-px flex-1" />
       {right}
     </div>
   );
@@ -42,7 +42,7 @@ export function Meter({
 }) {
   return (
     <div
-      className="w-full overflow-hidden rounded-full bg-track"
+      className="bg-track w-full overflow-hidden rounded-full"
       style={{ height }}
       role="presentation"
     >
@@ -80,7 +80,9 @@ export function Chip({
         className,
       )}
       style={{
-        borderColor: color ? `color-mix(in srgb, ${color} 40%, transparent)` : "var(--line)",
+        borderColor: color
+          ? `color-mix(in srgb, ${color} 40%, transparent)`
+          : "var(--line)",
         color: color ?? "var(--muted)",
       }}
     >
@@ -105,7 +107,7 @@ export function ToneText({
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-[6px] border border-dashed border-line px-4 py-6 text-center text-[12px] text-faint">
+    <p className="border-line text-faint rounded-[6px] border border-dashed px-4 py-6 text-center text-[12px]">
       {children}
     </p>
   );

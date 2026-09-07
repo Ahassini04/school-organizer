@@ -72,3 +72,8 @@ export const fmt = {
   time: (iso: ISOInstant) => format(new TZDate(parseISO(iso), TZ), "HH:mm"),
   timeOfDay: (t: string) => t,
 };
+
+/** Shift a whole-day value by n days, staying on Toronto's calendar. */
+export function addDaysISO(date: ISODate, n: number): ISODate {
+  return toISODate(addDays(fromISODate(date), n));
+}

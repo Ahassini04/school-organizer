@@ -20,7 +20,7 @@ export function Field({
     <label className={cn("flex flex-col gap-1.5", className)}>
       <span className="label">{label}</span>
       {children}
-      {hint && <span className="text-[10.5px] text-faint">{hint}</span>}
+      {hint && <span className="text-faint text-[10.5px]">{hint}</span>}
     </label>
   );
 }
@@ -33,9 +33,7 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(control, props.className)} />;
 }
 
-export function TextArea(
-  props: React.TextareaHTMLAttributes<HTMLTextAreaElement>,
-) {
+export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea {...props} rows={3} className={cn(control, "resize-y", props.className)} />
   );
@@ -71,7 +69,7 @@ export function Button({
       className={cn(
         "rounded-[4px] border px-3 py-1.5 text-[12.5px] transition-colors disabled:opacity-40",
         variant === "primary" &&
-          "border-[var(--info)] bg-[rgba(61,138,219,0.16)] text-ink hover:bg-[rgba(61,138,219,0.26)]",
+          "text-ink border-[var(--info)] bg-[rgba(61,138,219,0.16)] hover:bg-[rgba(61,138,219,0.26)]",
         variant === "ghost" &&
           "border-line text-muted hover:border-line-strong hover:text-ink",
         variant === "danger" &&
@@ -90,7 +88,7 @@ export function AddButton({
   return (
     <button
       {...props}
-      className="num rounded-[4px] border border-dashed border-line px-2.5 py-1 text-[11px] text-muted transition-colors hover:border-line-strong hover:text-ink"
+      className="num border-line text-muted hover:border-line-strong hover:text-ink rounded-[4px] border border-dashed px-2.5 py-1 text-[11px] transition-colors"
     >
       + {children}
     </button>
@@ -123,7 +121,5 @@ export function TimeInput({
   value: string;
   onChange: (v: string) => void;
 }) {
-  return (
-    <Input type="time" value={value} onChange={(e) => onChange(e.target.value)} />
-  );
+  return <Input type="time" value={value} onChange={(e) => onChange(e.target.value)} />;
 }

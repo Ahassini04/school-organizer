@@ -36,12 +36,7 @@ export interface Course {
   quercusUrl?: string;
 }
 
-export type MeetingKind =
-  | "lecture"
-  | "tutorial"
-  | "lab"
-  | "ta_hours"
-  | "office_hours";
+export type MeetingKind = "lecture" | "tutorial" | "lab" | "ta_hours" | "office_hours";
 
 export interface CourseMeeting {
   id: string;
@@ -55,11 +50,7 @@ export interface CourseMeeting {
 }
 
 export type AcademicEventKind =
-  | "holiday"
-  | "reading_week"
-  | "exam_period"
-  | "deadline"
-  | "term_boundary";
+  "holiday" | "reading_week" | "exam_period" | "deadline" | "term_boundary";
 
 export interface AcademicEvent {
   id: string;
@@ -75,12 +66,7 @@ export interface AcademicEvent {
   note?: string;
 }
 
-export type TaskStatus =
-  | "backlog"
-  | "todo"
-  | "in_progress"
-  | "blocked"
-  | "done";
+export type TaskStatus = "backlog" | "todo" | "in_progress" | "blocked" | "done";
 
 export type Priority = "low" | "medium" | "high";
 
@@ -112,13 +98,7 @@ export interface Label {
 }
 
 export type AssessmentKind =
-  | "assignment"
-  | "midterm"
-  | "final"
-  | "quiz"
-  | "lab"
-  | "project"
-  | "participation";
+  "assignment" | "midterm" | "final" | "quiz" | "lab" | "project" | "participation";
 
 export interface Assessment {
   id: string;
@@ -140,12 +120,7 @@ export interface CourseWeek {
   topic?: string;
 }
 
-export type ResourceKind =
-  | "slides"
-  | "tutorial"
-  | "reading"
-  | "recording"
-  | "link";
+export type ResourceKind = "slides" | "tutorial" | "reading" | "recording" | "link";
 
 export interface Resource {
   id: string;

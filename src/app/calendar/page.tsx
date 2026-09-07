@@ -87,17 +87,23 @@ export default function CalendarPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[26px] font-semibold tracking-tight">Calendar</h1>
-          <p className="num mt-1.5 text-[11px] text-muted">
+          <p className="num text-muted mt-1.5 text-[11px]">
             {fmt.full(range.start)} — {fmt.full(range.end)}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setOffset((o) => o - 1)} className="nav-btn">←</button>
-          <button onClick={() => setOffset(0)} className="nav-btn">today</button>
-          <button onClick={() => setOffset((o) => o + 1)} className="nav-btn">→</button>
-          <span className="mx-1 h-4 w-px bg-line" />
+          <button onClick={() => setOffset((o) => o - 1)} className="nav-btn">
+            ←
+          </button>
+          <button onClick={() => setOffset(0)} className="nav-btn">
+            today
+          </button>
+          <button onClick={() => setOffset((o) => o + 1)} className="nav-btn">
+            →
+          </button>
+          <span className="bg-line mx-1 h-4 w-px" />
           <AddButton onClick={() => setDraft({ defaults: {} })}>task</AddButton>
-          <span className="mx-1 h-4 w-px bg-line" />
+          <span className="bg-line mx-1 h-4 w-px" />
           {(["week", "month"] as View[]).map((v) => (
             <button
               key={v}
@@ -120,7 +126,9 @@ export default function CalendarPage() {
             onClick={() => toggle(c.id)}
             className={cn(
               "num flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-opacity",
-              hidden.has(c.id) ? "border-line text-faint opacity-50" : "border-line text-ink-dim",
+              hidden.has(c.id)
+                ? "border-line text-faint opacity-50"
+                : "border-line text-ink-dim",
             )}
           >
             <Dot color={ACCENT_VAR[c.accent]} />
@@ -130,9 +138,11 @@ export default function CalendarPage() {
       </div>
 
       <div className="panel overflow-hidden p-0">
-        <div className="grid grid-cols-7 border-b border-line">
+        <div className="border-line grid grid-cols-7 border-b">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-            <div key={d} className="label px-2 py-2 text-center">{d}</div>
+            <div key={d} className="label px-2 py-2 text-center">
+              {d}
+            </div>
           ))}
         </div>
         <div className="grid grid-cols-7">
@@ -150,7 +160,7 @@ export default function CalendarPage() {
                 }
                 title={`Add a task due ${d}`}
                 className={cn(
-                  "min-h-[112px] cursor-pointer border-r border-b border-line p-1.5 transition-colors last:border-r-0 hover:bg-[rgba(255,255,255,0.03)]",
+                  "border-line min-h-[112px] cursor-pointer border-r border-b p-1.5 transition-colors last:border-r-0 hover:bg-[rgba(255,255,255,0.03)]",
                   closed && "bg-[rgba(201,79,94,0.05)]",
                   !inTerm && "opacity-45",
                   d === s.today && "bg-[rgba(61,138,219,0.07)]",
@@ -166,7 +176,7 @@ export default function CalendarPage() {
                     {fmt.dayNum(d)}
                   </span>
                   {fmt.dayNum(d) === "1" && (
-                    <span className="num text-[9px] text-faint">{fmt.monthShort(d)}</span>
+                    <span className="num text-faint text-[9px]">{fmt.monthShort(d)}</span>
                   )}
                 </div>
 
@@ -183,14 +193,14 @@ export default function CalendarPage() {
                 {dayMeetings.map((m) => (
                   <p
                     key={m.id}
-                    className="mb-0.5 flex items-center gap-1 truncate text-[10px] text-ink-dim"
+                    className="text-ink-dim mb-0.5 flex items-center gap-1 truncate text-[10px]"
                     title={`${m.course.code} ${MEETING_LABEL[m.meeting.kind]} · ${m.startTime} · ${m.meeting.location ?? ""}`}
                   >
                     <span
                       className="inline-block h-2.5 w-0.5 shrink-0 rounded-full"
                       style={{ background: ACCENT_VAR[m.course.accent] }}
                     />
-                    <span className="num shrink-0 text-faint">{m.startTime}</span>
+                    <span className="num text-faint shrink-0">{m.startTime}</span>
                     <span className="truncate">{m.course.code}</span>
                   </p>
                 ))}
@@ -233,9 +243,9 @@ export default function CalendarPage() {
 
       <div className="flex flex-wrap items-center gap-3">
         <Chip color="var(--danger)">no classes / closure</Chip>
-        <p className="text-[11px] text-faint">
-          Click any day to add a task due then. Class occurrences stop generating
-          during reading week, on holidays, and after the last day of classes.
+        <p className="text-faint text-[11px]">
+          Click any day to add a task due then. Class occurrences stop generating during
+          reading week, on holidays, and after the last day of classes.
         </p>
       </div>
     </div>

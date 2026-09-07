@@ -15,6 +15,7 @@ export function useSemester() {
   const assessments = useCollection("assessments");
   const labels = useCollection("labels");
   const resources = useCollection("resources");
+  const focusSessions = useCollection("focusSessions");
 
   const today = toISODate(nowInToronto());
   const semester = FALL_2026_SEMESTER;
@@ -68,6 +69,7 @@ export function useSemester() {
       assessments: assessments.data ?? [],
       labels: labels.data ?? [],
       resources: resources.data ?? [],
+      focusSessions: focusSessions.data ?? [],
       closedDays: cancelledDays(eventList),
       weeks,
       currentWeek,
@@ -82,12 +84,20 @@ export function useSemester() {
       loggedMinutes,
     };
   }, [
-    courses.data, courses.isLoading,
-    tasks.data, tasks.isLoading,
-    events.data, events.isLoading,
-    meetings.data, meetings.isLoading,
-    assessments.data, labels.data, resources.data,
-    today, semester,
+    courses.data,
+    courses.isLoading,
+    tasks.data,
+    tasks.isLoading,
+    events.data,
+    events.isLoading,
+    meetings.data,
+    meetings.isLoading,
+    assessments.data,
+    labels.data,
+    resources.data,
+    focusSessions.data,
+    today,
+    semester,
   ]);
 }
 

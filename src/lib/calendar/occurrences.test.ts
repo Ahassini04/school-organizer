@@ -37,7 +37,13 @@ function expand(from: string, to: string) {
 describe("cancelledDays", () => {
   it("covers every day of a multi-day closure", () => {
     const days = cancelledDays(FALL_2026_EVENTS);
-    for (const d of ["2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30"]) {
+    for (const d of [
+      "2026-10-26",
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+    ]) {
       expect(days.has(d)).toBe(true);
     }
   });
@@ -85,7 +91,9 @@ describe("teachingWeeks", () => {
       FALL_2026_SEMESTER.endDate,
       FALL_2026_EVENTS,
     );
-    const readingWeek = weeks.find((w) => w.start <= "2026-10-26" && w.end >= "2026-10-30");
+    const readingWeek = weeks.find(
+      (w) => w.start <= "2026-10-26" && w.end >= "2026-10-30",
+    );
     expect(readingWeek?.isBreak).toBe(true);
     expect(readingWeek?.weekNumber).toBe(0);
   });

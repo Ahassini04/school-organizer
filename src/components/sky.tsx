@@ -199,11 +199,7 @@ export function Sky() {
           >
             <g opacity={s.o}>
               {s.spike > 0 && (
-                <path
-                  d={spikePath(s.spike, s.core)}
-                  fill={TINTS[s.tint]}
-                  opacity={0.3}
-                />
+                <path d={spikePath(s.spike, s.core)} fill={TINTS[s.tint]} opacity={0.3} />
               )}
               <circle r={s.halo} fill={`url(#psf${s.tint})`} />
               <circle r={s.core} fill={TINTS[s.tint]} />

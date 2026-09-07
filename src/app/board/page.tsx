@@ -92,9 +92,7 @@ export default function BoardPage() {
                   : "border-line text-muted hover:text-ink-dim",
               )}
               style={
-                courseFilter === c.id
-                  ? { borderColor: ACCENT_VAR[c.accent] }
-                  : undefined
+                courseFilter === c.id ? { borderColor: ACCENT_VAR[c.accent] } : undefined
               }
             >
               <Dot color={ACCENT_VAR[c.accent]} />
@@ -124,9 +122,11 @@ export default function BoardPage() {
             />
           ))}
         </div>
-        <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(.2,.8,.3,1)" }}>
+        <DragOverlay
+          dropAnimation={{ duration: 180, easing: "cubic-bezier(.2,.8,.3,1)" }}
+        >
           {dragging ? (
-            <div className="rotate-[-1.5deg] scale-[1.02]">
+            <div className="scale-[1.02] rotate-[-1.5deg]">
               <Card task={dragging} semester={s} overlay />
             </div>
           ) : null}
@@ -168,12 +168,14 @@ function Column({
       ref={setNodeRef}
       className={cn(
         "flex min-h-[220px] flex-col gap-2 rounded-[6px] border p-2.5 transition-colors",
-        isOver ? "border-[var(--info)] bg-[rgba(61,138,219,0.06)]" : "border-line bg-sunken",
+        isOver
+          ? "border-[var(--info)] bg-[rgba(61,138,219,0.06)]"
+          : "border-line bg-sunken",
       )}
     >
       <SectionLabel
         right={
-          <span className="num text-[10px] text-faint">
+          <span className="num text-faint text-[10px]">
             {tasks.length}
             {estimate > 0 && ` · ${hours(estimate)}`}
           </span>
@@ -208,7 +210,9 @@ function Card({
   });
   const course = task.courseId ? semester.courseById.get(task.courseId) : undefined;
   const color = course ? ACCENT_VAR[course.accent] : "var(--faint)";
-  const d = task.dueAt ? daysUntil(toISODate(new Date(task.dueAt)), semester.today) : null;
+  const d = task.dueAt
+    ? daysUntil(toISODate(new Date(task.dueAt)), semester.today)
+    : null;
   const u = urgency(d);
   const done = task.status === "done";
 
@@ -220,7 +224,7 @@ function Card({
       onClick={() => onEdit?.(task)}
       title="Click to edit · drag to move"
       className={cn(
-        "cursor-grab touch-none rounded-[4px] border border-line bg-panel-raised p-2.5 text-left transition-shadow",
+        "border-line bg-panel-raised cursor-grab touch-none rounded-[4px] border p-2.5 text-left transition-shadow",
         "focus-visible:outline-2 focus-visible:outline-[var(--info)]",
         isDragging && !overlay && "opacity-30",
         overlay && "border-line-strong shadow-[0_18px_36px_-14px_rgba(0,0,0,0.8)]",
@@ -233,7 +237,9 @@ function Card({
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {course && <Chip color={color}>{course.code}</Chip>}
         {task.estimatedMinutes ? (
-          <span className="num text-[10px] text-faint">{hours(task.estimatedMinutes)}</span>
+          <span className="num text-faint text-[10px]">
+            {hours(task.estimatedMinutes)}
+          </span>
         ) : null}
         {task.dueAt && !done && (
           <span

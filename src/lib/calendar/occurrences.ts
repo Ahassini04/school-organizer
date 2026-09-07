@@ -1,10 +1,5 @@
-import type {
-  AcademicEvent,
-  Course,
-  CourseMeeting,
-  ISODate,
-} from "@/lib/types";
-import { dayOfWeek, eachDay, isWithin, weekBounds, toISODate, fromISODate } from "./time";
+import type { AcademicEvent, Course, CourseMeeting, ISODate } from "@/lib/types";
+import { addDaysISO, dayOfWeek, eachDay, isWithin, weekBounds } from "./time";
 
 export interface MeetingOccurrence {
   id: string;
@@ -96,13 +91,7 @@ export function teachingWeeks(
     const teaching = weekdays.length > 0 && !isBreak;
     if (teaching) n += 1;
     weeks.push({ weekNumber: teaching ? n : 0, start, end, isBreak });
-    cursor = eachDay(end, end).length ? addDaysISO(end, 1) : end;
+    cursor = addDaysISO(end, 1);
   }
   return weeks;
-}
-
-function addDaysISO(date: ISODate, n: number): ISODate {
-  const d = fromISODate(date);
-  d.setDate(d.getDate() + n);
-  return toISODate(d);
 }

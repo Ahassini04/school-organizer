@@ -154,7 +154,7 @@ function Form({ course, meetings, onClose, semesterId }: Props) {
         />
       </Field>
 
-      <div className="border-t border-line pt-3.5">
+      <div className="border-line border-t pt-3.5">
         <div className="mb-2 flex items-center justify-between">
           <span className="label">Weekly schedule</span>
           <AddButton
@@ -178,7 +178,7 @@ function Form({ course, meetings, onClose, semesterId }: Props) {
         </div>
 
         {rows.length === 0 ? (
-          <p className="rounded-[4px] border border-dashed border-line px-3 py-4 text-center text-[11.5px] text-faint">
+          <p className="border-line text-faint rounded-[4px] border border-dashed px-3 py-4 text-center text-[11.5px]">
             No meetings yet.
           </p>
         ) : (
@@ -186,7 +186,7 @@ function Form({ course, meetings, onClose, semesterId }: Props) {
             {rows.map((r) => (
               <div key={r.id} className="flex flex-wrap items-center gap-1.5">
                 <Select
-                  className="!w-auto flex-1 min-w-[104px]"
+                  className="!w-auto min-w-[104px] flex-1"
                   value={r.kind}
                   onChange={(e) => update(r.id, { kind: e.target.value as MeetingKind })}
                   options={KINDS.map((k) => ({ value: k, label: MEETING_LABEL[k] }))}
