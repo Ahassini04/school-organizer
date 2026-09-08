@@ -264,57 +264,47 @@ function Card({
 
   const body = (
     <>
-      {/* The accent as a spine rather than a left border: a straight 2px edge
-          fought the corner radius once the cards got rounder. */}
-      <span
-        aria-hidden
-        className="absolute top-3 bottom-3 left-0 w-[3px] rounded-full"
-        style={{ background: color, opacity: done ? 0.4 : 1 }}
-      />
-      <p
-        className={cn(
-          "text-body pl-3 leading-snug font-medium",
-          done && "text-faint font-normal line-through",
-        )}
-      >
-        {task.title}
-      </p>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-3">
-        {course && (
-          <span
-            className="num text-micro rounded-full px-2 py-0.5"
-            style={{
-              color,
-              background: `color-mix(in srgb, ${color} 16%, transparent)`,
-            }}
-          >
-            {course.code}
-          </span>
-        )}
-        {task.priority === "high" && !done && (
-          <span className="num text-micro text-warn rounded-full bg-[color-mix(in_srgb,var(--warn)_16%,transparent)] px-2 py-0.5">
-            high
-          </span>
-        )}
-        {task.dueAt && !done && (
-          <span
-            className="num text-micro ml-auto rounded-full px-2 py-0.5"
-            style={{
-              color: `var(--${tone})`,
-              background: `color-mix(in srgb, var(--${tone}) 14%, transparent)`,
-            }}
-          >
-            {u.text}
-          </span>
-        )}
+      {/* Dot, title, then a quiet meta line — the same shape as the Next-up
+          list. The course accent used to be a straight bar pinned to the left
+          edge, which collided with the corner radius and read as a mistake;
+          a dot carries the same colour without fighting the geometry, and
+          matching the list means the two places you scan for work look alike. */}
+      <div className="flex items-start gap-2.5">
+        {/* A box exactly one line tall, so the dot centres on the *first* line
+            of the title whether it wraps or not. `margin-top` on the inline
+            span it used to be did nothing at all. */}
+        <span className="flex h-[22px] shrink-0 items-center">
+          <Dot color={color} />
+        </span>
+        <p
+          className={cn(
+            "text-body min-w-0 flex-1 leading-snug font-medium",
+            done && "text-faint font-normal line-through",
+          )}
+        >
+          {task.title}
+        </p>
       </div>
+      {(course || (task.dueAt && !done) || (task.priority === "high" && !done)) && (
+        <div className="mt-1.5 flex items-center gap-2 pl-[18px]">
+          {course && <span className="num text-faint text-micro">{course.code}</span>}
+          {task.priority === "high" && !done && (
+            <span className="num text-warn text-micro">high</span>
+          )}
+          {task.dueAt && !done && (
+            <span className="num text-micro ml-auto" style={{ color: `var(--${tone})` }}>
+              {u.text}
+            </span>
+          )}
+        </div>
+      )}
     </>
   );
 
   if (overlay) {
     return (
       <article
-        className="card !border-line-strong relative cursor-grabbing p-3 text-left shadow-[0_28px_56px_-18px_rgba(0,0,0,0.85)] transition-none"
+        className="card !border-line-strong cursor-grabbing p-3 text-left shadow-[0_24px_48px_-16px_rgba(0,0,0,0.8)] transition-none"
         title={task.title}
       >
         {body}
@@ -340,7 +330,7 @@ function Card({
       onClick={() => onEdit?.(task)}
       title="Click to edit · drag to move"
       className={cn(
-        "card relative cursor-grab touch-none p-3 text-left",
+        "card cursor-grab touch-none p-3 text-left",
         "focus-visible:outline-2 focus-visible:outline-[var(--info)]",
         dragging && "opacity-30",
       )}
