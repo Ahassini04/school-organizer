@@ -99,7 +99,7 @@ export function FocusTimer() {
               className={cn(
                 "label rounded-[3px] px-1.5 py-0.5 transition-colors",
                 focus.mode === m
-                  ? "text-ink bg-[rgba(255,255,255,0.08)]"
+                  ? "text-ink bg-[rgba(127,178,255,0.16)]"
                   : "text-faint hover:text-muted",
               )}
             >

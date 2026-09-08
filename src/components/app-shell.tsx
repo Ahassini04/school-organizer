@@ -50,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {active && (
                     <motion.span
                       layoutId="nav-active"
-                      className="absolute inset-0 rounded-[7px] bg-[rgba(255,255,255,0.11)] shadow-[inset_0_1px_0_rgba(214,232,255,0.18)]"
+                      className="absolute inset-0 rounded-[7px] bg-[rgba(127,178,255,0.18)] shadow-[inset_0_1px_0_rgba(200,228,255,0.25)]"
                       transition={{
                         type: "spring",
                         stiffness: 480,

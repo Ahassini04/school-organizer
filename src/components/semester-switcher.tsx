@@ -25,7 +25,7 @@ export function SemesterSwitcher() {
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <button
-            className="group flex items-center gap-2 rounded-[8px] border border-transparent px-2.5 py-1.5 transition-colors hover:border-[rgba(190,216,255,0.16)] hover:bg-[rgba(255,255,255,0.07)] data-[state=open]:border-[rgba(190,216,255,0.2)] data-[state=open]:bg-[rgba(255,255,255,0.1)]"
+            className="group flex items-center gap-2 rounded-[8px] border border-transparent px-2.5 py-1.5 transition-colors hover:border-[rgba(190,216,255,0.16)] hover:bg-[rgba(127,178,255,0.14)] data-[state=open]:border-[rgba(190,216,255,0.2)] data-[state=open]:bg-[rgba(127,178,255,0.18)]"
             aria-label={`Semester: ${s.semester.name}. Switch or add a semester.`}
             title="Switch semester"
           >
@@ -58,7 +58,7 @@ export function SemesterSwitcher() {
                   onSelect={() => setActive(sem.id)}
                   className={cn(
                     "flex cursor-pointer items-center gap-2.5 rounded-[6px] px-2.5 py-2 outline-none",
-                    "data-[highlighted]:bg-[rgba(255,255,255,0.09)]",
+                    "data-[highlighted]:bg-[rgba(127,178,255,0.16)]",
                   )}
                 >
                   <Check
@@ -88,7 +88,7 @@ export function SemesterSwitcher() {
                       e.stopPropagation();
                       setEditing({ semester: sem });
                     }}
-                    className="text-faint hover:text-ink shrink-0 rounded-[4px] p-1.5 transition-colors hover:bg-[rgba(255,255,255,0.08)]"
+                    className="text-faint hover:text-ink shrink-0 rounded-[4px] p-1.5 transition-colors hover:bg-[rgba(127,178,255,0.16)]"
                     aria-label={`Edit ${sem.name}`}
                     title={`Edit ${sem.name}`}
                   >
@@ -102,7 +102,7 @@ export function SemesterSwitcher() {
 
             <DropdownMenu.Item
               onSelect={() => setEditing({})}
-              className="text-body text-muted data-[highlighted]:text-ink flex cursor-pointer items-center gap-2 rounded-[6px] px-2.5 py-2 outline-none data-[highlighted]:bg-[rgba(255,255,255,0.09)]"
+              className="text-body text-muted data-[highlighted]:text-ink flex cursor-pointer items-center gap-2 rounded-[6px] px-2.5 py-2 outline-none data-[highlighted]:bg-[rgba(127,178,255,0.16)]"
             >
               <Plus className="size-3.5 shrink-0" aria-hidden="true" />
               New semester…

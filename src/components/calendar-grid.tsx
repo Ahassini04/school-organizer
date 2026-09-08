@@ -108,7 +108,7 @@ export function CalendarGrid({
               title={onDayClick ? `Add a task due ${d}` : undefined}
               className={cn(
                 "border-line flex min-h-[128px] flex-col gap-1 border-r border-b p-2 transition-colors last:border-r-0",
-                onDayClick && "cursor-pointer hover:bg-[rgba(255,255,255,0.04)]",
+                onDayClick && "cursor-pointer hover:bg-[rgba(127,178,255,0.09)]",
                 weekend && "bg-[rgba(0,0,0,0.16)]",
                 closed && "bg-[rgba(201,79,94,0.07)]",
                 !inMonth && "opacity-40",

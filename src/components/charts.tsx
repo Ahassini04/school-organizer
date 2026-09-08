@@ -48,7 +48,7 @@ function CompletionBars({
             width={78}
           />
           <Tooltip
-            cursor={{ fill: "rgba(255,255,255,0.05)" }}
+            cursor={{ fill: "rgba(127,178,255,0.09)" }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
               const d = payload[0].payload as CourseCompletion;
@@ -71,7 +71,7 @@ function CompletionBars({
             radius={7}
             barSize={14}
             isAnimationActive={false}
-            background={{ fill: "rgba(255,255,255,0.07)", radius: 7 }}
+            background={{ fill: "rgba(127,178,255,0.12)", radius: 7 }}
           >
             {data.map((d) => (
               <Cell key={d.code} fill={d.color} />
