@@ -15,25 +15,26 @@
   --panel-solid: #11243e;
   --panel-raised: rgba(127, 178, 255, 0.13);
   --sunken: rgba(6, 18, 40, 0.42);
-  /* The barrier: a solid low-opacity fill *under* the glass tint. Blur alone
-     does not guarantee separation, so this is what puts a floor under the
-     contrast ratio no matter what the sky is doing behind it.
+  /* The barrier: a solid low-opacity fill *under* the sheen. It is what stops
+     the contrast ratio depending on whatever the sky happens to be doing
+     behind a given panel.
 
-     Do not reach for this knob to make the glass more transparent — it barely
-     moves the composite (0.30 to 0.14 shifts the surface by two units, because
-     the barrier colour is already close to the sky behind it). The *veil* is
-     what makes a panel look opaque, and thinning the veil raises contrast
-     instead of lowering it. Transparency and legibility pull the same way
-     there, which is why the veils below are so much thinner than they were. */
-  --barrier: rgba(44, 72, 112, 0.13);
+     Which way this knob cuts depends on whether the fill is lighter or darker
+     than the sky it sits on, and it has been both. While it was a deep navy
+     (10,30,62) — darker than the composite — thinning it barely moved
+     anything: 0.30 to 0.14 shifted the surface by two units. Now that it is a
+     lighter blue-grey than the sky, thinning it pulls the surface *down*
+     toward the sky, so more transparency and more contrast come together and
+     0.13 to 0.05 gained about 0.2 of ratio. Re-measure after changing the
+     colour; do not assume the sign. */
+  --barrier: rgba(44, 72, 112, 0.05);
 
   /* ink */
-  /* Two ratios per step: against a typical blurred sky, and against the
-     brightest patch a blurred star cluster realistically produces. The second
-     is the one that matters — a translucent panel's contrast is only as good
-     as its worst backdrop — and all four clear 4.5:1 there. Lightening this
-     ramp is what paid for the thinner barrier below: the limit on how
-     transparent the glass can be was the *text*, not the fill. */
+  /* Measured on rendered pixels by scratchpad/surface.mjs, worst case across
+     every glass class: ink 8.8, ink-dim 7.2, muted 6.0, faint 5.4 — against a
+     floor of 4.5. Lightening this ramp is what paid for dropping the blur to
+     5px and lightening the fill at the same time; on a dark surface, lighter
+     type gains contrast, so it funds transparency elsewhere. */
   --ink: #f4f8ff;
   --ink-dim: #d7e1f4;
   --muted: #c3d0e6;
@@ -43,8 +44,8 @@
   /* With the fills this thin, the rim is doing most of the work of saying
      "this is a pane of something" — so it is brighter than the fill it
      borders, the way a real edge catches light. */
-  --line: rgba(172, 212, 255, 0.4);
-  --line-strong: rgba(198, 228, 255, 0.62);
+  --line: rgba(176, 214, 255, 0.46);
+  --line-strong: rgba(206, 232, 255, 0.68);
   --track: rgba(127, 178, 255, 0.14);
 
   /* course accents — validated for CVD separation on #071426 */
@@ -248,12 +249,12 @@ h1 {
   box-shadow:
     /* thickness: a wide, soft ring just inside the border — this is the glass
        having an edge rather than a stroke */
-    inset 0 0 2px 4px rgba(190, 224, 255, 0.1),
+    inset 0 0 2px 4px rgba(190, 224, 255, 0.13),
     /* the underside catching light. Light entering the top of a slab leaves
        through the bottom inner edge, so the bright bevel belongs at the
        *bottom* — the inverse of the top-lit bevel this had before, and the
        single detail that most says "Apple glass". */
-    inset 0 -3px 4px -1px rgba(205, 232, 255, 0.3),
+    inset 0 -3px 4px -1px rgba(205, 232, 255, 0.36),
     /* ...and the top inner edge falls into shade */ inset 0 3px 4px -1px
       rgba(0, 0, 0, 0.22),
     0 10px 30px -8px rgba(0, 0, 0, 0.45);
@@ -276,12 +277,12 @@ h1 {
       rgba(165, 212, 255, 0.11) 40%,
       rgba(150, 200, 255, 0.02) 66%
     ),
-    rgba(44, 72, 112, 0.14);
-  border: 1px solid rgba(172, 212, 255, 0.34);
+    rgba(44, 72, 112, 0.06);
+  border: 1px solid rgba(176, 214, 255, 0.4);
   border-radius: var(--radius);
   box-shadow:
-    inset 0 0 1px 3px rgba(190, 224, 255, 0.08),
-    inset 0 -2px 3px -1px rgba(205, 232, 255, 0.26),
+    inset 0 0 1px 3px rgba(190, 224, 255, 0.11),
+    inset 0 -2px 3px -1px rgba(205, 232, 255, 0.32),
     inset 0 2px 3px -1px rgba(0, 0, 0, 0.2),
     0 4px 14px -4px rgba(0, 0, 0, 0.4);
   /* Deliberately no `transform` here. dnd-kit drives transform during a drag
@@ -304,7 +305,7 @@ h1 {
       rgba(175, 218, 255, 0.14) 40%,
       rgba(150, 200, 255, 0.03) 66%
     ),
-    rgba(44, 72, 112, 0.14);
+    rgba(44, 72, 112, 0.06);
   border-color: var(--line-strong);
   box-shadow:
     inset 0 0 1px 3px rgba(190, 224, 255, 0.14),
@@ -337,7 +338,7 @@ h1 {
       rgba(165, 212, 255, 0.12) 36%,
       rgba(150, 200, 255, 0.02) 62%
     ),
-    rgba(8, 22, 46, 0.08);
+    rgba(8, 22, 46, 0.05);
   backdrop-filter: blur(8px) saturate(185%);
   border: 1px solid var(--line);
   box-shadow:
