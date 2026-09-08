@@ -22,6 +22,15 @@
   toolchain prefix it. Verify by grepping the built CSS, not by eye: an
   unblurred low-alpha fill looks plausible until you compare it to the real
   thing.
+- **Never set `position` in a class in globals.css.** This file is unlayered,
+  and unlayered CSS beats Tailwind's layered utilities — a `position: relative`
+  on `.glass-menu` silently overrode `fixed` and threw dialogs, the palette and
+  the focus pill out of position. If a surface needs a decorative layer, use an
+  extra `background` layer rather than an absolutely-positioned pseudo-element.
+- **Barrier under the glass.** Every surface that carries text is a solid
+  low-opacity fill (`--barrier`) with the white veil and blur on top. Blur is
+  not separation on its own: over a bright patch of star field, pure
+  translucency drops below 4.5:1 and you cannot predict when.
 - **Blur is what buys legibility, not opacity.** At 24px the star field behind
   a panel collapses into a smooth wash with no high-frequency detail left to
   fight the type, so a 0.07 fill reads fine. An earlier pass needed a

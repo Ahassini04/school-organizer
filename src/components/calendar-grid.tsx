@@ -8,8 +8,6 @@ import { ACCENT_VAR, MEETING_LABEL, cn } from "@/lib/ui";
 import type { ISODate, Task } from "@/lib/types";
 
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-/** Two letters in compact mode: one letter makes Saturday and Sunday identical. */
-const DOW_SHORT = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
 /**
  * The month/week grid, shared by the Calendar page and the Overview.
@@ -22,15 +20,12 @@ const DOW_SHORT = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 export function CalendarGrid({
   range,
   hidden,
-  compact = false,
   focusMonth,
   onDayClick,
   onTaskClick,
 }: {
   range: { start: ISODate; end: ISODate };
   hidden?: Set<string>;
-  /** Overview mode: same cell size, just fewer rows before "+n more". */
-  compact?: boolean;
   /** `YYYY-MM` of the month being shown, so padding days can be dimmed. */
   focusMonth?: string;
   onDayClick?: (day: ISODate) => void;
@@ -83,9 +78,9 @@ export function CalendarGrid({
   return (
     <div className="panel overflow-hidden p-0">
       <div className="border-line grid grid-cols-7 border-b">
-        {DOW.map((d, i) => (
+        {DOW.map((d) => (
           <div key={d} className="label px-2 py-2 text-center">
-            {compact ? DOW_SHORT[i] : d}
+            {d}
           </div>
         ))}
       </div>
@@ -100,8 +95,8 @@ export function CalendarGrid({
           const isToday = d === s.today;
           const weekend = [0, 6].includes(dayOfWeek(d));
 
-          const maxMeetings = compact ? 3 : 6;
-          const maxTasks = compact ? 3 : 8;
+          const maxMeetings = 6;
+          const maxTasks = 8;
           const hiddenCount =
             Math.max(0, dayMeetings.length - maxMeetings) +
             Math.max(0, dayTasks.length - maxTasks);

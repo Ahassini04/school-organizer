@@ -7,11 +7,16 @@ import { cn } from "@/lib/ui";
 import type { AcademicEvent, ISODate, Resource, ResourceKind } from "@/lib/types";
 
 /** Columns of the matrix. Order runs the way a week is actually worked. */
+const COLUMN_KINDS = new Set<ResourceKind>(["slides", "tutorial", "reading", "link"]);
+
+function columnFor(kind: ResourceKind): ResourceKind {
+  return COLUMN_KINDS.has(kind) ? kind : "link";
+}
+
 export const KIND_COLUMNS: { kind: ResourceKind; label: string }[] = [
   { kind: "slides", label: "Lecture slides" },
   { kind: "tutorial", label: "Tutorial" },
   { kind: "reading", label: "Readings" },
-  { kind: "recording", label: "Recordings" },
   { kind: "link", label: "Other" },
 ];
 
@@ -156,7 +161,7 @@ export function CourseWeeks({
                 >
                   <div className="flex flex-col gap-1">
                     {unfiled
-                      .filter((r) => r.kind === c.kind)
+                      .filter((r) => columnFor(r.kind) === c.kind)
                       .map((r) => (
                         <ResourceCell
                           key={r.id}

@@ -11,9 +11,7 @@ import { fmt, nowInToronto, toISODate } from "@/lib/calendar/time";
 
 const NAV = [
   { href: "/", label: "Overview" },
-  { href: "/calendar", label: "Calendar" },
   { href: "/board", label: "Board" },
-  { href: "/timeline", label: "Timeline" },
   { href: "/courses", label: "Courses" },
   { href: "/grades", label: "Grades" },
   { href: "/settings", label: "Settings" },

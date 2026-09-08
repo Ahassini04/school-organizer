@@ -21,9 +21,7 @@ export function openPalette() {
 
 const ROUTES = [
   { href: "/", label: "Overview" },
-  { href: "/calendar", label: "Calendar" },
   { href: "/board", label: "Board" },
-  { href: "/timeline", label: "Timeline" },
   { href: "/courses", label: "Courses" },
   { href: "/grades", label: "Grades" },
   { href: "/settings", label: "Settings" },
@@ -107,7 +105,7 @@ export function CommandPalette() {
       label="Command palette"
       shouldFilter
       overlayClassName="fixed inset-0 z-50 bg-[rgba(2,7,14,0.72)] backdrop-blur-[2px]"
-      contentClassName="glass-menu fixed top-[15vh] left-1/2 z-50 w-[calc(100vw-2rem)] max-w-[560px] -translate-x-1/2 overflow-hidden rounded-[12px] data-[state=open]:animate-[pop_.16s_cubic-bezier(.2,.9,.3,1)]"
+      contentClassName="glass-menu fixed top-1/2 left-1/2 z-50 flex max-h-[80vh] w-[calc(100vw-2rem)] max-w-[560px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[var(--radius-lg)] data-[state=open]:animate-[pop_.16s_cubic-bezier(.2,.9,.3,1)]"
     >
       <Command.Input
         value={query}

@@ -80,7 +80,7 @@ export function FocusTimer() {
     return (
       <button
         onClick={() => focus.setOpen(true)}
-        className="glass glass-sheen num text-muted hover:text-ink text-meta fixed right-5 bottom-5 z-40 rounded-full px-3.5 py-2 tracking-wide transition-colors"
+        className="glass num text-muted hover:text-ink text-meta fixed right-5 bottom-5 z-40 rounded-full px-3.5 py-2 tracking-wide transition-colors"
         aria-label="Open focus timer"
       >
         ◷ Focus

@@ -123,10 +123,10 @@ export default function BoardPage() {
           ))}
         </div>
         <DragOverlay
-          dropAnimation={{ duration: 180, easing: "cubic-bezier(.2,.8,.3,1)" }}
+          dropAnimation={{ duration: 220, easing: "cubic-bezier(.18,.89,.32,1.05)" }}
         >
           {dragging ? (
-            <div className="scale-[1.02] rotate-[-1.5deg]">
+            <div className="scale-[1.03] rotate-[-1.5deg]">
               <Card task={dragging} semester={s} overlay />
             </div>
           ) : null}
@@ -225,8 +225,10 @@ function Card({
         "card cursor-grab touch-none p-3 text-left",
         "focus-visible:outline-2 focus-visible:outline-[var(--info)]",
         isDragging && !overlay && "opacity-30",
+        // No transition on the overlay: it mounts already scaled, and letting
+        // it animate in was the pop that read as jank.
         overlay &&
-          "!border-line-strong scale-[1.02] shadow-[0_22px_44px_-16px_rgba(0,0,0,0.85)]",
+          "!border-line-strong cursor-grabbing shadow-[0_28px_56px_-18px_rgba(0,0,0,0.85)] transition-none",
       )}
       style={{ borderLeft: `2px solid ${color}` }}
     >

@@ -6,8 +6,8 @@ import { usePut } from "@/hooks/use-data";
 import { Empty, Meter, Panel, SectionLabel, Stat } from "@/components/ui/bits";
 import { AddButton } from "@/components/ui/form";
 import { AssessmentEditor } from "@/components/editors/assessment-editor";
-import { StatusDonut, WorkloadChart } from "@/components/charts";
-import { estimateAccuracy, workloadByWeek } from "@/lib/workload";
+import { AssessmentCompletion, WorkCompletion } from "@/components/charts";
+import { completionByCourse } from "@/lib/completion";
 import { ACCENT_VAR, cn } from "@/lib/ui";
 import type { Assessment } from "@/lib/types";
 import { gpaFrom, neededOnRemaining, standing, toLetter } from "@/lib/grades/projection";
@@ -33,9 +33,11 @@ export default function GradesPage() {
     perCourse.map((p) => ({ pct: p.standing.currentPct, credits: p.course.credits })),
   );
 
-  const load = workloadByWeek(s.weeks, s.tasks, s.focusSessions);
-  const accuracy = estimateAccuracy(s.tasks);
-  const peak = load.reduce((a, b) => (b.total > a.total ? b : a), load[0]);
+  const completion = completionByCourse(s.courses, s.assessments, s.tasks);
+  const gradedNow = completion.reduce((n, c) => n + c.gradedWeight, 0);
+  const gradedTotal = completion.reduce((n, c) => n + c.totalWeight, 0);
+  const tasksDone = completion.reduce((n, c) => n + c.done, 0);
+  const tasksAll = completion.reduce((n, c) => n + c.tasks, 0);
 
   return (
     <div className="flex flex-col gap-8">
@@ -72,52 +74,40 @@ export default function GradesPage() {
         </div>
       </div>
 
-      {/* ---- how the term is actually loaded ---- */}
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      {/* ---- completion ---- */}
+      <div className="grid gap-7 lg:grid-cols-2">
         <section>
           <SectionLabel
             right={
               <span className="num text-muted text-meta">
-                {peak && peak.total > 0 ? `peak ${peak.label} · ${peak.total}h` : "—"}
+                {gradedTotal ? Math.round((gradedNow / gradedTotal) * 100) : 0}% of the
+                grade settled
               </span>
             }
           >
-            Workload by week
+            Assessments graded
           </SectionLabel>
-          <WorkloadChart data={load} courses={s.courses} />
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-            {s.courses.map((c) => (
-              <span key={c.id} className="flex items-center gap-1.5">
-                <span
-                  className="inline-block size-2 rounded-full"
-                  style={{ background: ACCENT_VAR[c.accent] }}
-                />
-                <span className="num text-muted text-micro">{c.code}</span>
-              </span>
-            ))}
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block h-px w-4 border-t border-dashed border-[var(--ink-dim)]" />
-              <span className="num text-muted text-micro">logged</span>
-            </span>
-          </div>
+          {s.courses.length === 0 ? (
+            <Empty>No courses yet.</Empty>
+          ) : (
+            <AssessmentCompletion data={completion} />
+          )}
         </section>
 
         <section>
           <SectionLabel
             right={
-              accuracy.ratio ? (
-                <span className="num text-muted text-meta">
-                  est. &times;{accuracy.ratio}
-                </span>
-              ) : undefined
+              <span className="num text-muted text-meta">
+                {tasksDone}/{tasksAll} finished
+              </span>
             }
           >
-            Task status
+            Work completed
           </SectionLabel>
-          {s.tasks.length === 0 ? (
-            <Empty>No tasks yet.</Empty>
+          {s.courses.length === 0 ? (
+            <Empty>No courses yet.</Empty>
           ) : (
-            <StatusDonut tasks={s.tasks} />
+            <WorkCompletion data={completion} />
           )}
         </section>
       </div>

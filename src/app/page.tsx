@@ -13,7 +13,7 @@ import {
   Stat,
   ToneText,
 } from "@/components/ui/bits";
-import { ACCENT_VAR, MEETING_LABEL, cn, hours, urgency } from "@/lib/ui";
+import { ACCENT_VAR, MEETING_LABEL, cn, urgency } from "@/lib/ui";
 import { CalendarGrid } from "@/components/calendar-grid";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
 import { calendarRange, type CalendarView } from "@/lib/calendar/range";
@@ -24,6 +24,15 @@ export default function Overview() {
   const [view, setView] = useState<CalendarView>("month");
   const [offset, setOffset] = useState(0);
   const [draft, setDraft] = useState<TaskDraft | null>(null);
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
+
+  const toggleCourse = (id: string) =>
+    setHidden((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   const range = useMemo(
     () => calendarRange(view, offset, s.today),
@@ -71,7 +80,6 @@ export default function Overview() {
             label="at risk"
             tone={s.atRisk.length ? "var(--danger)" : undefined}
           />
-          <Stat value={hours(s.loggedMinutes)} label="logged" />
         </div>
       </section>
 
@@ -117,23 +125,34 @@ export default function Overview() {
                   {v}
                 </button>
               ))}
-              <Link
-                href="/calendar"
-                className="num text-muted hover:text-ink text-meta ml-1"
-              >
-                full →
-              </Link>
             </div>
           }
         >
           {fmt.full(range.start)} — {fmt.full(range.end)}
         </SectionLabel>
+        <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+          {s.courses.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => toggleCourse(c.id)}
+              className={cn(
+                "num text-micro flex items-center gap-1.5 rounded-full border px-2.5 py-1 transition-opacity",
+                hidden.has(c.id)
+                  ? "border-line text-faint opacity-50"
+                  : "border-line text-ink-dim",
+              )}
+            >
+              <Dot color={ACCENT_VAR[c.accent]} />
+              {c.code}
+            </button>
+          ))}
+        </div>
         <CalendarGrid
           range={range}
           focusMonth={
             view === "month" ? addMonthsISO(s.today, offset).slice(0, 7) : undefined
           }
-          compact
+          hidden={hidden}
           onDayClick={(d) =>
             setDraft({ defaults: { dueAt: atTime(d, "23:59").toISOString() } })
           }
