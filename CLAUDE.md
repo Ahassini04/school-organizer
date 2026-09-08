@@ -17,7 +17,17 @@
   The bevel is *lit along the bottom inner edge and shaded along the top*:
   light entering the top of a slab leaves through the bottom, and getting this
   backwards is what made the old panels read as plain rectangles. The rim is a
-  wide, soft inset ring standing in for the thickness of the glass.
+  thin inset ring standing in for the thickness of the glass — keep it thin.
+  A heavy version of these (a 4px ring, a 0.36 bevel) reads as glossy moulded
+  plastic rather than as a pane you see through, and flattening it *raised*
+  measured contrast on every surface, because most of what came off was light
+  being added to the surface.
+- **`.list` is the reference surface.** A list is one pane with hairline rules
+  between rows (`.list > * + *`), never a stack of filled rows with gaps
+  showing the sky between them: one fill instead of one per row is both
+  quieter and far more transparent. `.panel`, `.card` and `.glass` are tuned
+  to sit in the same family — if they start looking heavier than `.list`,
+  they have drifted.
 - **Refraction is not worth it here, and this is measured.** `feDisplacementMap`
   does run inside a `backdrop-filter` in Chrome. It changes nothing: A/B'd on
   the panel it moved the mean pixel by **0.08/255 at scale 18 and 0.28/255 at
