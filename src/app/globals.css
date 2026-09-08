@@ -11,7 +11,7 @@
   /* surfaces */
   --ground: #071426;
   --ground-deep: #04101f;
-  --panel: rgba(16, 34, 60, 0.94);
+  --panel: rgba(18, 37, 64, 0.88);
   --panel-solid: #11243e;
   --panel-raised: rgba(26, 50, 84, 0.96);
   --sunken: rgba(6, 16, 31, 0.85);
@@ -186,59 +186,93 @@ h1 {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  backdrop-filter: blur(8px) saturate(115%);
-  -webkit-backdrop-filter: blur(8px) saturate(115%);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
   box-shadow:
-    inset 0 1px 0 rgba(190, 214, 255, 0.09),
+    inset 0 1px 0 rgba(214, 232, 255, 0.13),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
     0 10px 26px -14px rgba(0, 0, 0, 0.85),
     0 2px 6px -3px rgba(0, 0, 0, 0.5);
 }
 
 /* ---- glass ----
-   Apple's Liquid Glass is translucency + blur + a specular edge + real
-   refraction. The first three are reproducible on the web; refraction is not
-   — no backdrop-filter function displaces a pixel, and the SVG
-   feDisplacementMap workaround only works as a backdrop-filter in Chrome, so
-   it would silently degrade for everyone else. What is here is the honest
-   subset: a saturated blur that picks up the sky's colour, a lit top edge and
-   a dark bottom edge to read as a bevelled slab, and a highlight that sweeps
-   the surface on hover in place of motion-driven speculars. */
+   Apple builds the material from three layers — highlight, shadow, and
+   illumination — over a blurred, saturated backdrop. All three are
+   reproducible. Refraction is not: no backdrop-filter function displaces a
+   pixel, and the SVG feDisplacementMap workaround only works as a
+   backdrop-filter in Chrome, so building on it would silently degrade
+   everywhere else.
+
+   Two variants, and the split is a legibility decision rather than a stylistic
+   one. Apple hit the same wall and answered it the same way, adding frost
+   between betas: translucency over an unknown background gives you a contrast
+   ratio you cannot predict. Behind the bar is only the sky — dark, low
+   contrast, ours — so it can be genuinely clear. Menus land on top of content,
+   so they stay frosted. */
 .glass {
   position: relative;
-  background: linear-gradient(
-    160deg,
-    rgba(34, 62, 104, 0.82) 0%,
-    rgba(19, 39, 68, 0.8) 45%,
-    rgba(13, 28, 50, 0.85) 100%
-  );
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  border: 1px solid rgba(170, 200, 245, 0.16);
+  /* Barely a fill. The colour you see is the sky coming through, which is the
+     whole point of "clear" — a tinted slab is just a grey bar with a blur. */
+  background: rgba(148, 184, 235, 0.05);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(190, 216, 255, 0.14);
   box-shadow:
-    inset 0 1px 0 rgba(214, 232, 255, 0.22),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-    0 12px 32px -16px rgba(0, 0, 0, 0.85);
+    /* highlight: the lit top edge of a bevelled slab */
+    inset 0 1px 0 rgba(226, 240, 255, 0.24),
+    /* shadow: the underside, so it reads as thickness not as a border */ inset 0 -1px 0
+      rgba(0, 0, 0, 0.22),
+    /* the slab casting onto what is behind it */ 0 8px 28px -14px rgba(0, 0, 0, 0.7);
+}
+
+/* illumination: a soft off-centre glare, the way light actually catches a
+   curved edge. Sits under the content, never over it. */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 180% at 18% -40%,
+    rgba(226, 240, 255, 0.16) 0%,
+    rgba(226, 240, 255, 0.05) 38%,
+    transparent 70%
+  );
 }
 
 /* Menus, dialogs and popovers overlap *content*, not just the sky, so their
    base fill has to be readable on its own. backdrop-filter is an enhancement
-   here, never the thing doing the work — it is unsupported in some contexts
-   and simply does not paint under a software renderer, and text over a
-   see-through menu is unreadable in both cases. */
+   here, never the thing doing the work — it does not paint at all under a
+   software renderer, and text over a see-through menu is unreadable. */
 .glass-menu {
+  position: relative;
   background: linear-gradient(
     160deg,
-    rgba(26, 48, 80, 0.97) 0%,
-    rgba(17, 34, 60, 0.97) 55%,
-    rgba(12, 26, 46, 0.98) 100%
+    rgba(30, 54, 90, 0.975) 0%,
+    rgba(19, 38, 66, 0.98) 55%,
+    rgba(13, 28, 50, 0.985) 100%
   );
-  backdrop-filter: blur(22px) saturate(170%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  border: 1px solid rgba(170, 200, 245, 0.2);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(190, 216, 255, 0.18);
   box-shadow:
-    inset 0 1px 0 rgba(214, 232, 255, 0.2),
+    inset 0 1px 0 rgba(226, 240, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
     0 24px 48px -20px rgba(0, 0, 0, 0.9),
-    0 4px 12px -6px rgba(0, 0, 0, 0.6);
+    0 4px 12px -6px rgba(0, 0, 0, 0.55);
+}
+.glass-menu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 160% at 15% -30%,
+    rgba(226, 240, 255, 0.1) 0%,
+    transparent 62%
+  );
 }
 
 /* The specular sweep: a narrow bright band that crosses on hover. Contained
@@ -352,17 +386,21 @@ h1 {
    Both float above the app, so they sit on the one solid surface in the
    design (#0a1729) rather than the translucent panel fill. */
 .focus-btn {
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  padding: 0.35rem 0.5rem;
-  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(190, 216, 255, 0.14);
+  background: rgba(148, 184, 235, 0.06);
+  box-shadow: inset 0 1px 0 rgba(226, 240, 255, 0.09);
+  padding: 0.4rem 0.5rem;
+  font-size: var(--t-meta);
   color: var(--muted);
   transition:
     border-color 0.15s ease,
+    background 0.15s ease,
     color 0.15s ease;
 }
 .focus-btn:hover:not(:disabled) {
-  border-color: var(--line-strong);
+  border-color: rgba(190, 216, 255, 0.26);
+  background: rgba(148, 184, 235, 0.12);
   color: var(--ink);
 }
 .focus-btn-primary {

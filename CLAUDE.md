@@ -10,13 +10,16 @@
   slots or re-validate the whole palette.
 - **Semantic colour is separate from course colour.** `--ok/--warn/--danger`
   signal urgency. Never reuse a course accent to mean "late".
-- **Glass is blur + translucency + a specular edge, and nothing more.** Real
-  Liquid Glass also refracts; the web cannot — no `backdrop-filter` function
-  displaces a pixel, and the SVG `feDisplacementMap` workaround only works as a
-  backdrop-filter in Chrome. Never let `backdrop-filter` do load-bearing work:
-  it does not paint under a software renderer, so a surface's base fill must be
-  opaque enough to read on its own. `.glass` for surfaces over the sky,
-  `.glass-menu` for anything overlapping content.
+- **Glass is highlight + shadow + illumination over a blurred backdrop.** Those
+  are Apple's three layers and all three are reproducible. Refraction is not —
+  no `backdrop-filter` function displaces a pixel, and the SVG
+  `feDisplacementMap` workaround only works as a backdrop-filter in Chrome.
+- **Clear over the sky, frosted over content.** `.glass` is nearly unfilled,
+  because behind it is only our own dark low-contrast sky, so legibility is
+  predictable. `.glass-menu` is near-opaque, because translucency over unknown
+  content gives a contrast ratio you cannot predict — Apple hit this and
+  answered it by adding frost between betas. Never let `backdrop-filter` do
+  load-bearing work either way: it does not paint under a software renderer.
 - **Elevation, not glow.** Panels are raised off the sky with a lit top edge,
   a hairline border and a dark downward shadow. That is depth. What stays
   banned is *bloom*: coloured light leaking outward from an element,

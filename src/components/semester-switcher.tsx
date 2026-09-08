@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { motion } from "motion/react";
+import { Check, ChevronsUpDown, Pencil, Plus } from "lucide-react";
 import { useSemester } from "@/hooks/use-semester";
 import { useActiveSemester } from "@/lib/active-semester";
 import { SemesterEditor } from "@/components/editors/semester-editor";
@@ -25,20 +25,20 @@ export function SemesterSwitcher() {
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <button
-            className="group flex items-center gap-2 rounded-[7px] px-2.5 py-1.5 transition-colors hover:bg-[rgba(255,255,255,0.07)] data-[state=open]:bg-[rgba(255,255,255,0.09)]"
-            aria-label="Switch semester"
+            className="group flex items-center gap-2 rounded-[8px] border border-transparent px-2.5 py-1.5 transition-colors hover:border-[rgba(190,216,255,0.16)] hover:bg-[rgba(255,255,255,0.07)] data-[state=open]:border-[rgba(190,216,255,0.2)] data-[state=open]:bg-[rgba(255,255,255,0.1)]"
+            aria-label={`Semester: ${s.semester.name}. Switch or add a semester.`}
+            title="Switch semester"
           >
             <span className="text-lead font-medium tracking-tight">
               {s.semester.name}
             </span>
-            <motion.span
-              className="text-faint text-micro"
+            {/* Up-and-down chevrons, not a single caret: a caret reads as
+                "expands", this reads as "switches between things". */}
+            <ChevronsUpDown
+              className="text-muted group-hover:text-ink size-3.5 shrink-0 transition-colors"
+              strokeWidth={2.25}
               aria-hidden="true"
-              variants={{ open: { rotate: 180 }, closed: { rotate: 0 } }}
-              transition={{ type: "spring", stiffness: 420, damping: 30 }}
-            >
-              ▾
-            </motion.span>
+            />
           </button>
         </DropdownMenu.Trigger>
 
@@ -61,11 +61,13 @@ export function SemesterSwitcher() {
                     "data-[highlighted]:bg-[rgba(255,255,255,0.09)]",
                   )}
                 >
-                  <span
+                  <Check
                     className={cn(
-                      "size-1.5 shrink-0 rounded-full",
-                      current ? "bg-[var(--info)]" : "bg-transparent",
+                      "size-3.5 shrink-0",
+                      current ? "text-[var(--info)]" : "opacity-0",
                     )}
+                    strokeWidth={2.5}
+                    aria-hidden="true"
                   />
                   <span className="min-w-0 flex-1">
                     <span
@@ -86,10 +88,11 @@ export function SemesterSwitcher() {
                       e.stopPropagation();
                       setEditing({ semester: sem });
                     }}
-                    className="num text-faint text-micro hover:text-ink shrink-0 rounded-[4px] px-1.5 py-1"
+                    className="text-faint hover:text-ink shrink-0 rounded-[4px] p-1.5 transition-colors hover:bg-[rgba(255,255,255,0.08)]"
                     aria-label={`Edit ${sem.name}`}
+                    title={`Edit ${sem.name}`}
                   >
-                    edit
+                    <Pencil className="size-3" aria-hidden="true" />
                   </button>
                 </DropdownMenu.Item>
               );
@@ -101,7 +104,7 @@ export function SemesterSwitcher() {
               onSelect={() => setEditing({})}
               className="text-body text-muted data-[highlighted]:text-ink flex cursor-pointer items-center gap-2 rounded-[6px] px-2.5 py-2 outline-none data-[highlighted]:bg-[rgba(255,255,255,0.09)]"
             >
-              <span className="text-faint w-1.5 text-center">+</span>
+              <Plus className="size-3.5 shrink-0" aria-hidden="true" />
               New semester…
             </DropdownMenu.Item>
           </DropdownMenu.Content>
