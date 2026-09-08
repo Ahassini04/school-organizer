@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSemester } from "@/hooks/use-semester";
 import { usePut } from "@/hooks/use-data";
 import { Chip, Dot, Empty } from "@/components/ui/bits";
@@ -26,25 +26,27 @@ export default function TimelinePage() {
   const putTask = usePut("tasks");
   const [weeks, setWeeks] = useState<number>(2);
   const [offset, setOffset] = useState(0);
-  const gridRef = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<{
     id: string;
     startIdx: number;
     endIdx: number;
   } | null>(null);
   const [draft, setDraft] = useState<TaskDraft | null>(null);
+  const [showDone, setShowDone] = useState(false);
   // Distinguishes a click (open the editor) from a drag (reschedule).
-  const movedRef = useRef(false);
 
   // Anchor on the nearest scheduled work rather than an empty week.
+  // Open on the work the view will actually show. Anchoring on any scheduled
+  // task landed the default view on a fortnight whose only bars were finished,
+  // and the "done" filter then emptied it.
   const anchor = useMemo(() => {
     const scheduled = s.tasks
-      .filter((t) => t.startAt || t.dueAt)
+      .filter((t) => (t.startAt || t.dueAt) && (showDone || t.status !== "done"))
       .map((t) => toISODate(new Date((t.startAt ?? t.dueAt)!)))
       .sort();
     const future = scheduled.find((d) => d >= s.today);
     return weekBounds(future ?? scheduled[0] ?? s.today).start;
-  }, [s.tasks, s.today]);
+  }, [s.tasks, s.today, showDone]);
 
   const range = useMemo(() => {
     const start = shiftDays(anchor, offset * 7);
@@ -89,16 +91,12 @@ export default function TimelinePage() {
   // Scale to the actual peak, not to the 4h threshold: anchoring to a fixed
   // ceiling flattened a light fortnight into invisible slivers. The threshold
   // is drawn as a reference line instead, so the absolute reading survives.
+  const visibleBars = showDone ? bars : bars.filter((b) => b.task.status !== "done");
+
   const peakLoad = Math.max(0, ...load);
   const maxLoad = Math.max(peakLoad * 1.15, 60);
 
   if (s.loading) return <p className="label">Loading…</p>;
-
-  function dayWidth() {
-    const el = gridRef.current;
-    if (!el) return 1;
-    return el.getBoundingClientRect().width / range.days.length;
-  }
 
   function beginDrag(
     e: React.PointerEvent,
@@ -109,13 +107,20 @@ export default function TimelinePage() {
     e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
     const originX = e.clientX;
-    movedRef.current = false;
-    const w = dayWidth();
+    // Whether the pointer actually travelled, so a click still opens the
+    // editor. It lives for one drag, so it is a closure variable rather than
+    // a ref — a ref here also read as a render-time access to the linter.
+    let moved = false;
+    // Measure the day grid this bar actually sits in, found from the event
+    // target. Reading a ref here is the same value but makes the drag look
+    // like a render-time ref access, which it is not.
+    const grid = (e.currentTarget as HTMLElement).closest<HTMLElement>("[data-daygrid]");
+    const w = grid ? grid.getBoundingClientRect().width / range.days.length : 1;
     const base = { startIdx: bar.startIdx, endIdx: bar.endIdx };
     const last = range.days.length - 1;
 
     const move = (ev: PointerEvent) => {
-      if (Math.abs(ev.clientX - originX) > 3) movedRef.current = true;
+      if (Math.abs(ev.clientX - originX) > 3) moved = true;
       const delta = Math.round((ev.clientX - originX) / w);
       let { startIdx, endIdx } = base;
       if (mode === "move") {
@@ -133,7 +138,7 @@ export default function TimelinePage() {
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
-      if (!movedRef.current) {
+      if (!moved) {
         setPreview(null);
         setDraft({ task: bar.task });
         return;
@@ -160,6 +165,37 @@ export default function TimelinePage() {
 
   const cols = `repeat(${range.days.length}, minmax(0, 1fr))`;
 
+  /**
+   * One swimlane per course, so a course code is named once rather than
+   * repeated in the gutter beside every bar. Tasks with no course fall into a
+   * final unassigned lane rather than being dropped.
+   */
+  const lanes = [
+    ...s.courses.map((c) => ({
+      key: c.id,
+      label: c.code,
+      color: ACCENT_VAR[c.accent],
+      bars: visibleBars.filter((b) => b.task.courseId === c.id),
+    })),
+    {
+      key: "none",
+      label: "No course",
+      color: "var(--muted)",
+      bars: visibleBars.filter(
+        (b) => !b.task.courseId || !s.courseById.has(b.task.courseId),
+      ),
+    },
+  ].filter((lane) => lane.bars.length > 0);
+
+  /** The months the visible range spans, for the header strip. */
+  const months = range.days.reduce<{ label: string; span: number }[]>((acc, d) => {
+    const label = fmt.monthShort(d);
+    const last = acc[acc.length - 1];
+    if (last && last.label === label) last.span += 1;
+    else acc.push({ label, span: 1 });
+    return acc;
+  }, []);
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -182,6 +218,14 @@ export default function TimelinePage() {
           <span className="bg-line mx-1 h-4 w-px" />
           <AddButton onClick={() => setDraft({ defaults: {} })}>task</AddButton>
           <span className="bg-line mx-1 h-4 w-px" />
+          <button
+            onClick={() => setShowDone((v) => !v)}
+            className={cn("nav-btn", showDone && "!text-ink !border-line-strong")}
+            aria-pressed={showDone}
+          >
+            done
+          </button>
+          <span className="bg-line mx-1 h-4 w-px" />
           {WEEK_OPTIONS.map((w) => (
             <button
               key={w}
@@ -196,10 +240,26 @@ export default function TimelinePage() {
 
       <div className="panel overflow-x-auto p-3">
         <div className="min-w-[680px]">
-          {/* ---- day header ---- */}
-          <div className="grid" style={{ gridTemplateColumns: "120px 1fr" }}>
+          {/* ---- month strip: at 4w the day numbers alone lose the month ---- */}
+          <div className="grid" style={{ gridTemplateColumns: "150px 1fr" }}>
             <div />
-            <div ref={gridRef} className="grid" style={{ gridTemplateColumns: cols }}>
+            <div className="grid" style={{ gridTemplateColumns: cols }}>
+              {months.map((m, i) => (
+                <div
+                  key={`${m.label}-${i}`}
+                  className="label border-line border-b pb-1"
+                  style={{ gridColumn: `span ${m.span}` }}
+                >
+                  {m.label}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ---- day header ---- */}
+          <div className="mt-1 grid" style={{ gridTemplateColumns: "150px 1fr" }}>
+            <div />
+            <div className="grid" style={{ gridTemplateColumns: cols }}>
               {range.days.map((d) => {
                 const closed = s.closedDays.has(d);
                 const isToday = d === s.today;
@@ -226,7 +286,7 @@ export default function TimelinePage() {
             {/* shaded closures behind everything */}
             <div
               className="pointer-events-none absolute inset-0 grid"
-              style={{ gridTemplateColumns: "120px 1fr", zIndex: 0 }}
+              style={{ gridTemplateColumns: "150px 1fr", zIndex: 0 }}
               aria-hidden="true"
             >
               <div />
@@ -251,77 +311,110 @@ export default function TimelinePage() {
               </div>
             </div>
 
-            <div className="relative flex flex-col gap-1.5 py-1" style={{ zIndex: 1 }}>
-              {bars.length === 0 ? (
-                <Empty>No scheduled work in this range.</Empty>
+            <div className="relative flex flex-col py-1" style={{ zIndex: 1 }}>
+              {lanes.length === 0 ? (
+                <Empty>
+                  {showDone
+                    ? "No scheduled work in this range."
+                    : "No outstanding work in this range."}
+                </Empty>
               ) : (
-                bars.map((b) => {
-                  const p = preview?.id === b.task.id ? preview : null;
-                  const startIdx = p?.startIdx ?? b.startIdx;
-                  const endIdx = p?.endIdx ?? b.endIdx;
-                  const course = b.task.courseId
-                    ? s.courseById.get(b.task.courseId)
-                    : undefined;
-                  const color = course ? ACCENT_VAR[course.accent] : "var(--muted)";
-                  const spanDays = endIdx - startIdx + 1;
-                  const crossesBreak = range.days
-                    .slice(startIdx, endIdx + 1)
-                    .some((d) => s.closedDays.has(d));
-                  return (
+                lanes.map((lane) => (
+                  <div key={lane.key} className="mb-1.5 last:mb-0">
+                    {/* Lane header: the course is named once, not once per bar. */}
                     <div
-                      key={b.task.id}
                       className="grid items-center"
-                      style={{ gridTemplateColumns: "120px 1fr" }}
+                      style={{ gridTemplateColumns: "150px 1fr" }}
                     >
                       <div className="flex items-center gap-2 pr-3">
-                        <Dot color={color} />
-                        <span className="num text-muted truncate text-[10.5px]">
-                          {course?.code ?? "—"}
+                        <Dot color={lane.color} />
+                        <span className="num text-[10.5px]" style={{ color: lane.color }}>
+                          {lane.label}
+                        </span>
+                        <span className="num text-faint text-[10px]">
+                          {lane.bars.length}
                         </span>
                       </div>
-                      <div className="grid" style={{ gridTemplateColumns: cols }}>
+                      <div className="bg-line h-px" />
+                    </div>
+
+                    {lane.bars.map((b) => {
+                      const p = preview?.id === b.task.id ? preview : null;
+                      const startIdx = p?.startIdx ?? b.startIdx;
+                      const endIdx = p?.endIdx ?? b.endIdx;
+                      const spanDays = endIdx - startIdx + 1;
+                      const done = b.task.status === "done";
+                      const crossesBreak = range.days
+                        .slice(startIdx, endIdx + 1)
+                        .some((d) => s.closedDays.has(d));
+                      return (
                         <div
-                          className="group relative flex h-7 cursor-grab items-center gap-2 rounded-[3px] px-2 select-none active:cursor-grabbing"
-                          style={{
-                            gridColumn: `${startIdx + 1} / span ${spanDays}`,
-                            background: color,
-                            opacity: b.task.status === "done" ? 0.45 : 1,
-                          }}
-                          onPointerDown={(e) =>
-                            beginDrag(e, { task: b.task, startIdx, endIdx }, "move")
-                          }
-                          title={`${b.task.title} — ${spanDays}d · drag to move, pull an edge to reschedule, click to edit`}
+                          key={b.task.id}
+                          className="mt-1 grid items-center"
+                          style={{ gridTemplateColumns: "150px 1fr" }}
                         >
                           <span
-                            onPointerDown={(e) =>
-                              beginDrag(e, { task: b.task, startIdx, endIdx }, "start")
-                            }
-                            className="absolute top-1 bottom-1 left-0.5 w-1.5 cursor-ew-resize rounded-sm bg-[var(--ground)]/45"
-                            aria-label="Change start date"
-                          />
-                          <span className="truncate text-[11px] font-medium text-[var(--ground)]">
+                            className={cn(
+                              "truncate pr-3 pl-4 text-[10.5px]",
+                              done ? "text-faint line-through" : "text-muted",
+                            )}
+                            title={b.task.title}
+                          >
                             {b.task.title}
                           </span>
-                          <span className="num ml-auto shrink-0 text-[9.5px] text-[var(--ground)]/80">
-                            {spanDays}d
-                          </span>
-                          <span
-                            onPointerDown={(e) =>
-                              beginDrag(e, { task: b.task, startIdx, endIdx }, "end")
-                            }
-                            className="absolute top-1 right-0.5 bottom-1 w-1.5 cursor-ew-resize rounded-sm bg-[var(--ground)]/45"
-                            aria-label="Change due date"
-                          />
+                          <div
+                            data-daygrid
+                            className="grid"
+                            style={{ gridTemplateColumns: cols }}
+                          >
+                            <div
+                              className="group relative flex h-7 cursor-grab items-center gap-2 rounded-[3px] px-2 select-none active:cursor-grabbing"
+                              style={{
+                                gridColumn: `${startIdx + 1} / span ${spanDays}`,
+                                background: lane.color,
+                                opacity: done ? 0.4 : 1,
+                              }}
+                              onPointerDown={(e) =>
+                                beginDrag(e, { task: b.task, startIdx, endIdx }, "move")
+                              }
+                              title={`${b.task.title} — ${spanDays}d${crossesBreak ? " · overlaps a period with no classes" : ""} · drag to move, pull an edge to reschedule, click to edit`}
+                            >
+                              <span
+                                onPointerDown={(e) =>
+                                  beginDrag(
+                                    e,
+                                    { task: b.task, startIdx, endIdx },
+                                    "start",
+                                  )
+                                }
+                                className="absolute top-1 bottom-1 left-0.5 w-1.5 cursor-ew-resize rounded-sm bg-[var(--ground)]/45"
+                                aria-label="Change start date"
+                              />
+                              <span className="truncate text-[11px] font-medium text-[var(--ground)]">
+                                {b.task.title}
+                              </span>
+                              <span className="num ml-auto shrink-0 text-[9.5px] text-[var(--ground)]/80">
+                                {hours(b.task.estimatedMinutes)} · {spanDays}d
+                              </span>
+                              <span
+                                onPointerDown={(e) =>
+                                  beginDrag(e, { task: b.task, startIdx, endIdx }, "end")
+                                }
+                                className="absolute top-1 right-0.5 bottom-1 w-1.5 cursor-ew-resize rounded-sm bg-[var(--ground)]/45"
+                                aria-label="Change due date"
+                              />
+                            </div>
+                            {crossesBreak && (
+                              <span className="sr-only">
+                                Overlaps a period with no classes
+                              </span>
+                            )}
+                          </div>
                         </div>
-                        {crossesBreak && (
-                          <span className="sr-only">
-                            Overlaps a period with no classes
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
+                      );
+                    })}
+                  </div>
+                ))
               )}
             </div>
           </div>
@@ -329,7 +422,7 @@ export default function TimelinePage() {
           {/* ---- daily load ---- */}
           <div
             className="border-line mt-3 grid border-t pt-2"
-            style={{ gridTemplateColumns: "120px 1fr" }}
+            style={{ gridTemplateColumns: "150px 1fr" }}
           >
             <span className="label pr-3">
               Daily load

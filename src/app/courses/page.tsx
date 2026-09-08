@@ -4,13 +4,13 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSemester, courseProgress } from "@/hooks/use-semester";
-import { usePut } from "@/hooks/use-data";
 import { AddButton, Button } from "@/components/ui/form";
 import { CourseEditor } from "@/components/editors/course-editor";
 import { AssessmentEditor } from "@/components/editors/assessment-editor";
 import { ResourceEditor } from "@/components/editors/resource-editor";
+import { CourseWeeks } from "@/components/course-weeks";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
-import type { Assessment } from "@/lib/types";
+import type { Assessment, ISODate, ResourceKind } from "@/lib/types";
 import { Chip, Dot, Empty, Meter, SectionLabel } from "@/components/ui/bits";
 import { ACCENT_VAR, MEETING_LABEL, hours, urgency } from "@/lib/ui";
 import { daysUntil, fmt, toISODate } from "@/lib/calendar/time";
@@ -51,7 +51,7 @@ function Courses() {
             <Link
               key={c.id}
               href={`/courses?c=${c.id}`}
-              className="panel hover:border-line-strong flex flex-col gap-3 p-4 transition-colors"
+              className="panel panel-lift flex flex-col gap-3 p-4"
             >
               <div className="flex items-baseline justify-between">
                 <span className="num text-[16px] font-semibold" style={{ color }}>
@@ -84,10 +84,13 @@ function Courses() {
 function CourseDetail({ id }: { id: string }) {
   const s = useSemester();
   const router = useRouter();
-  const putResource = usePut("resources");
   const [editCourse, setEditCourse] = useState(false);
   const [assessment, setAssessment] = useState<{ item?: Assessment } | null>(null);
-  const [resource, setResource] = useState<{ item?: Resource } | null>(null);
+  const [resource, setResource] = useState<{
+    item?: Resource;
+    weekId?: ISODate;
+    kind?: ResourceKind;
+  } | null>(null);
   const [draft, setDraft] = useState<TaskDraft | null>(null);
   const course = s.courses.find((c) => c.id === id);
   if (!course) return <Empty>Course not found.</Empty>;
@@ -100,8 +103,10 @@ function CourseDetail({ id }: { id: string }) {
   const resources = s.resources.filter((r) => r.courseId === id);
 
   const weeks = s.weeks.filter((w) => w.start <= s.semester.endDate);
-
-  const toggle = (r: Resource) => putResource.mutate({ ...r, isDone: !r.isDone });
+  // Materials belong to the teaching term. Exam and closure weeks after the
+  // last day of classes were rendering as empty rows with a misleading label.
+  const lastTeaching = weeks.reduce((n, w, i) => (w.weekNumber > 0 ? i : n), -1);
+  const materialWeeks = weeks.slice(0, lastTeaching + 1);
 
   return (
     <div className="flex flex-col gap-8">
@@ -199,53 +204,30 @@ function CourseDetail({ id }: { id: string }) {
 
       <section>
         <SectionLabel
-          right={<AddButton onClick={() => setResource({})}>material</AddButton>}
+          right={
+            <div className="flex items-center gap-3">
+              <span className="num text-muted text-[11px]">
+                {resources.filter((r) => r.isDone).length}/{resources.length} done
+              </span>
+              <AddButton onClick={() => setResource({})}>material</AddButton>
+            </div>
+          }
         >
-          Materials
+          Weekly materials
         </SectionLabel>
-        {resources.length === 0 ? (
-          <Empty>No slides, tutorials or readings added yet.</Empty>
-        ) : (
-          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
-            {resources.map((r) => (
-              <li
-                key={r.id}
-                onClick={() => setResource({ item: r })}
-                className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
-              >
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggle(r);
-                  }}
-                  aria-label={r.isDone ? "Mark as not done" : "Mark as done"}
-                  className="grid size-4 shrink-0 place-items-center rounded-[3px] border transition-colors"
-                  style={{
-                    borderColor: r.isDone ? color : "var(--line-strong)",
-                    background: r.isDone ? color : "transparent",
-                  }}
-                >
-                  {r.isDone && (
-                    <svg viewBox="0 0 10 8" className="size-2.5" aria-hidden="true">
-                      <path
-                        d="M1 4l2.5 2.5L9 1"
-                        fill="none"
-                        stroke="var(--ground)"
-                        strokeWidth="2"
-                      />
-                    </svg>
-                  )}
-                </button>
-                <span
-                  className={`text-[12.5px] ${r.isDone ? "text-faint line-through" : ""}`}
-                >
-                  {r.title}
-                </span>
-                <Chip className="ml-auto">{r.kind}</Chip>
-              </li>
-            ))}
-          </ul>
-        )}
+        <CourseWeeks
+          weeks={materialWeeks}
+          events={s.events}
+          resources={resources}
+          color={color}
+          today={s.today}
+          onAdd={(weekId, kind) => setResource({ weekId, kind })}
+          onEdit={(item) => setResource({ item })}
+        />
+        <p className="text-faint mt-2 text-[11px]">
+          A cell can hold a link, an uploaded file, or both. Files are kept in this
+          browser, so they work offline — and are not part of the JSON backup.
+        </p>
       </section>
 
       <section>
@@ -317,6 +299,8 @@ function CourseDetail({ id }: { id: string }) {
       <ResourceEditor
         resource={resource?.item}
         courseId={id}
+        weekId={resource?.weekId}
+        kind={resource?.kind}
         open={resource !== null}
         onClose={() => setResource(null)}
       />

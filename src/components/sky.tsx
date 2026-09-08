@@ -5,41 +5,98 @@ import { useEffect, useRef } from "react";
 /**
  * The star field.
  *
- * Canvas, not SVG. The previous version drew into a fixed 1600x1200 viewBox
- * and let `preserveAspectRatio: slice` scale it to fit, which meant every
- * star was blown up roughly 2x on a real display — soft blobs whose size
- * changed with the window. Here one canvas pixel is one device pixel, so a
- * faint star is a genuine pinprick at any size or zoom level.
+ * Built on the standard layered-parallax starscape technique: rather than one
+ * flat scatter, stars are split into discrete depth layers, and each layer has
+ * its own count, size, brightness and speed. Far layers are many, tiny, dim and
+ * nearly still; near layers are few, large, bright and visibly moving. That
+ * separation is what reads as depth — it is the shared idea behind the classic
+ * CSS parallax-starfield pens (three box-shadow layers at 1/2/3px with
+ * different durations) and the HTML5 canvas starscape gists (350 stars at
+ * speed 0.025, 100 at 0.1, 50 at 0.2).
  *
- * What makes these read as stars:
+ * Canvas rather than CSS box-shadows, because the CSS version needs a
+ * pre-generated list of hundreds of shadow coordinates, can't vary colour per
+ * star, and repaints the whole layer on every frame. Here one canvas pixel is
+ * one device pixel, so a faint star is a true pinprick at any zoom.
  *
- *  - **A steep magnitude curve.** Overwhelmingly faint points, a handful
- *    genuinely bright. Uniform sizes are what make a field look artificial.
- *  - **Colour by temperature**, following the stellar sequence: hot blue-white
+ * On top of the technique:
+ *
+ *  - **Colour by temperature**, following the stellar sequence — hot blue-white
  *    O/B, white A/F, the Sun's warm G, orange K/M — weighted to the common
- *    classes so the field stays near-white overall.
- *  - **Point spread on the bright ones only.** A halo belongs to a star bright
- *    enough to bloom in the eye. Putting one on every star is what produced
- *    the old haze.
- *  - **Density clustering** toward a galactic plane. The Milky Way is drawn
- *    with *more stars*, not with a blurred grey ellipse over the top — that
- *    smear was the single strangest thing about the old background.
- *
- * Motion is deliberately near-subliminal: a slow scintillation on the bright
- * stars, a drift of well under a pixel per second, and a meteor every twenty
- * seconds or so. A background that competes with the content is a bug.
+ *    classes so the field reads near-white overall.
+ *  - **A soft halo on the brighter layers.** That bloom is what separates a star
+ *    from a dot. Deliberately no diffraction spikes: the four-point cross is an
+ *    artefact of a telescope's mirror vanes, not something the eye sees looking
+ *    up, and it read as a strange cross rather than as a star.
+ *  - **Nebulosity** as a few very low-alpha coloured clouds along the galactic
+ *    plane, drawn at quarter resolution so they are soft by construction.
+ *  - **Density clustering** toward that same plane, so the Milky Way is made of
+ *    stars rather than of grey blur.
+ *  - **Pointer parallax.** The near layer leans a few pixels against the
+ *    cursor, which is what makes the depth legible while the page is still.
  */
 
 const SEED = 0x5eed1e;
 
-/** One star per this many CSS px², clamped — density, not a fixed count. */
-const AREA_PER_STAR = 2600;
-const MIN_STARS = 220;
-const MAX_STARS = 900;
+interface LayerSpec {
+  /** One star per this many CSS px². */
+  area: number;
+  rMin: number;
+  rMax: number;
+  oMin: number;
+  oMax: number;
+  /** px per second. */
+  speed: number;
+  /** Pointer-parallax travel in px. */
+  lean: number;
+  /** Halo radius as a multiple of the core; 0 leaves the star a bare point. */
+  halo: number;
+  /** Halo opacity — the near layer blooms harder than the mid layer. */
+  bloom: number;
+  twinkle: number;
+}
 
-/** px per second. A full field traverse takes about an hour. */
-const DRIFT_X = 0.42;
-const DRIFT_Y = 0.11;
+const LAYERS: LayerSpec[] = [
+  // far: many, tiny, dim, nearly still — the texture of the field
+  {
+    area: 1700,
+    rMin: 0.32,
+    rMax: 0.7,
+    oMin: 0.3,
+    oMax: 0.64,
+    speed: 0.05,
+    lean: 2,
+    halo: 0,
+    bloom: 0,
+    twinkle: 0,
+  },
+  // mid: the working layer, where most of the visible sparkle lives
+  {
+    area: 3600,
+    rMin: 0.55,
+    rMax: 1.15,
+    oMin: 0.5,
+    oMax: 0.9,
+    speed: 0.16,
+    lean: 6,
+    halo: 2.8,
+    bloom: 0.3,
+    twinkle: 0.32,
+  },
+  // near: few, large, bright, visibly moving
+  {
+    area: 13000,
+    rMin: 1,
+    rMax: 2.2,
+    oMin: 0.8,
+    oMax: 1,
+    speed: 0.4,
+    lean: 14,
+    halo: 5.4,
+    bloom: 0.5,
+    twinkle: 0.45,
+  },
+];
 
 const FPS = 30;
 const TAU = Math.PI * 2;
@@ -55,6 +112,14 @@ const TINTS = [
   "#ffd0a0", // M — cool orange-red
 ];
 const TINT_WEIGHTS = [0.04, 0.09, 0.15, 0.24, 0.19, 0.15, 0.09, 0.05];
+
+/** Very low-alpha clouds, tinted so the plane has colour rather than grey. */
+const NEBULAE = [
+  { x: 0.18, y: 0.74, r: 0.46, color: "#2f4a92" },
+  { x: 0.44, y: 0.58, r: 0.38, color: "#3a3070" },
+  { x: 0.72, y: 0.4, r: 0.42, color: "#1f4a63" },
+  { x: 0.9, y: 0.2, r: 0.3, color: "#33306b" },
+];
 
 function mulberry32(a: number) {
   return () => {
@@ -81,55 +146,46 @@ interface Star {
   r: number;
   o: number;
   tint: number;
-  /** Halo radius; 0 for the faint majority, which are bare points. */
   halo: number;
-  /** Diffraction spike arm length; 0 for all but the brightest few. */
-  spike: number;
-  /** Scintillation depth, 0 = steady. */
   amp: number;
   speed: number;
   phase: number;
 }
 
-function buildField(w: number, h: number): Star[] {
-  const rnd = mulberry32(SEED);
-  const count = Math.max(
-    MIN_STARS,
-    Math.min(MAX_STARS, Math.round((w * h) / AREA_PER_STAR)),
-  );
+/** Stars for one depth layer, crowded toward the galactic plane. */
+function buildLayer(spec: LayerSpec, w: number, h: number, rnd: () => number): Star[] {
+  const count = Math.max(12, Math.min(700, Math.round((w * h) / spec.area)));
   const stars: Star[] = [];
-
-  // The galactic plane, as a line across the field that stars crowd toward.
-  const bandAngle = -0.42;
-  const bandY = h * 0.62;
+  const bandY = h * 0.66;
+  const slope = -0.44;
 
   for (let i = 0; i < count; i += 1) {
     let x = rnd() * w;
     let y = rnd() * h;
 
     const place = rnd();
-    if (place < 0.34) {
-      // Crowd the plane, with a soft gaussian-ish falloff either side.
-      const spread = (rnd() + rnd() + rnd() - 1.5) * h * 0.16;
-      y = bandY + Math.tan(bandAngle) * (x - w / 2) + spread;
-    } else if (place < 0.46 && stars.length > 16) {
+    if (place < 0.36) {
+      const spread = (rnd() + rnd() + rnd() - 1.5) * h * 0.17;
+      y = bandY + slope * (x - w / 2) + spread;
+    } else if (place < 0.48 && stars.length > 16) {
       const near = stars[Math.floor(rnd() * stars.length)];
-      x = near.x + (rnd() - 0.5) * 110;
-      y = near.y + (rnd() - 0.5) * 110;
+      x = near.x + (rnd() - 0.5) * 120;
+      y = near.y + (rnd() - 0.5) * 120;
     }
 
-    // Steep magnitude curve — most stars sit near the floor.
-    const m = Math.pow(rnd(), 3.4);
+    // Steep magnitude curve within the layer, so even the far field has
+    // structure rather than one uniform brightness.
+    const m = Math.pow(rnd(), 2.4);
+    const r = spec.rMin + m * (spec.rMax - spec.rMin);
 
     stars.push({
       x,
       y,
-      r: 0.32 + m * 1.35,
-      o: Math.min(1, 0.3 + m * 0.62 + rnd() * 0.16),
+      r,
+      o: spec.oMin + m * (spec.oMax - spec.oMin) + rnd() * 0.08,
       tint: pickTint(rnd()),
-      halo: m > 0.34 ? (0.9 + m * 5.2) * (1.6 + rnd() * 0.8) : 0,
-      spike: m > 0.94 ? 4 + m * 10 + rnd() * 4 : 0,
-      amp: m > 0.28 && rnd() < 0.45 ? 0.2 + rnd() * 0.3 : 0,
+      halo: spec.halo ? r * spec.halo * (0.8 + rnd() * 0.5) : 0,
+      amp: spec.twinkle && rnd() < 0.5 ? spec.twinkle * (0.5 + rnd() * 0.5) : 0,
       speed: TAU / (4 + rnd() * 9),
       phase: rnd() * TAU,
     });
@@ -137,11 +193,6 @@ function buildField(w: number, h: number): Star[] {
   return stars;
 }
 
-/**
- * One pre-rendered point spread per tint. Building a radial gradient per star
- * per frame is what makes a canvas star field expensive; blitting a sprite is
- * effectively free.
- */
 function makeSprites(): HTMLCanvasElement[] {
   return TINTS.map((color) => {
     const size = 64;
@@ -158,14 +209,44 @@ function makeSprites(): HTMLCanvasElement[] {
       size / 2,
     );
     grad.addColorStop(0, color);
-    grad.addColorStop(0.08, `${color}b0`);
-    grad.addColorStop(0.22, `${color}3d`);
-    grad.addColorStop(0.48, `${color}12`);
+    grad.addColorStop(0.08, `${color}a8`);
+    grad.addColorStop(0.24, `${color}38`);
+    grad.addColorStop(0.5, `${color}10`);
     grad.addColorStop(1, `${color}00`);
     g.fillStyle = grad;
     g.fillRect(0, 0, size, size);
     return c;
   });
+}
+
+/**
+ * The clouds, rendered once at quarter scale. Drawing them small and letting
+ * the browser scale them up is what keeps them soft — the previous version
+ * used a 46px Gaussian blur on a hard ellipse, which read as a smudge.
+ */
+function makeNebula(w: number, h: number): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  const scale = 0.25;
+  c.width = Math.max(1, Math.round(w * scale));
+  c.height = Math.max(1, Math.round(h * scale));
+  const g = c.getContext("2d")!;
+  const rnd = mulberry32(SEED ^ 0x9e37);
+
+  for (const n of NEBULAE) {
+    // Three offset blobs per cloud, so no edge reads as a circle.
+    for (let i = 0; i < 3; i += 1) {
+      const cx = (n.x + (rnd() - 0.5) * 0.12) * c.width;
+      const cy = (n.y + (rnd() - 0.5) * 0.1) * c.height;
+      const rad = n.r * (0.6 + rnd() * 0.6) * Math.max(c.width, c.height) * 0.5;
+      const grad = g.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      grad.addColorStop(0, `${n.color}3a`);
+      grad.addColorStop(0.45, `${n.color}14`);
+      grad.addColorStop(1, `${n.color}00`);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, c.width, c.height);
+    }
+  }
+  return c;
 }
 
 interface Meteor {
@@ -190,19 +271,24 @@ export function Sky() {
     const sprites = makeSprites();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let stars: Star[] = [];
+    let layers: Star[][] = [];
+    let nebula: HTMLCanvasElement | null = null;
     let w = 0;
     let h = 0;
     let raf = 0;
     let resizeTimer = 0;
     let last = 0;
     let meteor: Meteor | null = null;
-    let nextMeteor = 9000 + Math.random() * 14000;
+    let nextMeteor = 8000 + Math.random() * 14000;
     const started = performance.now();
 
+    // Pointer parallax, eased toward the target so it never snaps.
+    let px = 0;
+    let py = 0;
+    let tx = 0;
+    let ty = 0;
+
     function resize() {
-      // Cap the ratio: past 2x the extra pixels cost real time and buy nothing
-      // on a field of one-pixel points.
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth;
       h = window.innerHeight;
@@ -211,31 +297,20 @@ export function Sky() {
       canvas!.style.width = `${w}px`;
       canvas!.style.height = `${h}px`;
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      stars = buildField(w, h);
+      const rnd = mulberry32(SEED);
+      layers = LAYERS.map((spec) => buildLayer(spec, w, h, rnd));
+      nebula = makeNebula(w, h);
     }
 
-    function drawStar(s: Star, dx: number, dy: number, alpha: number) {
-      // Wrap with a margin so a star never pops in at the edge.
-      const x = ((((s.x + dx) % (w + 60)) + w + 60) % (w + 60)) - 30;
-      const y = ((((s.y + dy) % (h + 60)) + h + 60) % (h + 60)) - 30;
+    function drawStar(s: Star, dx: number, dy: number, alpha: number, haloAlpha: number) {
+      const pad = 40;
+      const x = ((((s.x + dx) % (w + pad)) + w + pad) % (w + pad)) - pad / 2;
+      const y = ((((s.y + dy) % (h + pad)) + h + pad) % (h + pad)) - pad / 2;
 
       if (s.halo > 0) {
-        ctx!.globalAlpha = alpha * 0.5;
+        ctx!.globalAlpha = alpha * haloAlpha;
         ctx!.drawImage(sprites[s.tint], x - s.halo, y - s.halo, s.halo * 2, s.halo * 2);
       }
-
-      if (s.spike > 0) {
-        ctx!.globalAlpha = alpha * 0.18;
-        ctx!.strokeStyle = TINTS[s.tint];
-        ctx!.lineWidth = 0.7;
-        ctx!.beginPath();
-        ctx!.moveTo(x - s.spike, y);
-        ctx!.lineTo(x + s.spike, y);
-        ctx!.moveTo(x, y - s.spike);
-        ctx!.lineTo(x, y + s.spike);
-        ctx!.stroke();
-      }
-
       ctx!.globalAlpha = alpha;
       ctx!.fillStyle = TINTS[s.tint];
       ctx!.beginPath();
@@ -246,7 +321,6 @@ export function Sky() {
     function drawMeteor(m: Meteor) {
       const tailX = m.x - m.vx * m.len;
       const tailY = m.y - m.vy * m.len;
-      // Fade in over the first fifth of its life, out over the last half.
       const fade = Math.min(1, m.life / (m.ttl * 0.2)) * Math.max(0, 1 - m.life / m.ttl);
       const grad = ctx!.createLinearGradient(tailX, tailY, m.x, m.y);
       grad.addColorStop(0, "rgba(210,226,255,0)");
@@ -261,24 +335,39 @@ export function Sky() {
       ctx!.stroke();
     }
 
+    function paint(t: number, animate: boolean) {
+      ctx!.clearRect(0, 0, w, h);
+
+      if (nebula) {
+        ctx!.globalAlpha = 0.3;
+        ctx!.drawImage(nebula, px * 0.4, py * 0.4, w, h);
+      }
+
+      layers.forEach((stars, i) => {
+        const spec = LAYERS[i];
+        const dx = animate ? t * spec.speed + px * (spec.lean / 14) : 0;
+        const dy = animate ? t * spec.speed * 0.26 + py * (spec.lean / 14) : 0;
+        for (const s of stars) {
+          const alpha =
+            animate && s.amp
+              ? s.o * (1 - s.amp * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase)))
+              : s.o;
+          drawStar(s, dx, dy, alpha, spec.bloom);
+        }
+      });
+      ctx!.globalAlpha = 1;
+    }
+
     function frame(now: number) {
       raf = requestAnimationFrame(frame);
       if (now - last < 1000 / FPS) return;
       const dt = last ? Math.min(now - last, 100) : 16;
       last = now;
 
-      const t = (now - started) / 1000;
-      ctx!.clearRect(0, 0, w, h);
+      px += (tx - px) * 0.06;
+      py += (ty - py) * 0.06;
 
-      const dx = t * DRIFT_X;
-      const dy = t * DRIFT_Y;
-
-      for (const s of stars) {
-        const alpha = s.amp
-          ? s.o * (1 - s.amp * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase)))
-          : s.o;
-        drawStar(s, dx, dy, alpha);
-      }
+      paint((now - started) / 1000, true);
 
       if (meteor) {
         meteor.x += meteor.vx * dt;
@@ -287,7 +376,7 @@ export function Sky() {
         drawMeteor(meteor);
         if (meteor.life > meteor.ttl) {
           meteor = null;
-          nextMeteor = now + 11000 + Math.random() * 17000;
+          nextMeteor = now + 10000 + Math.random() * 16000;
         }
       } else if (now > nextMeteor) {
         const dir = Math.random() < 0.5 ? 1 : -1;
@@ -304,26 +393,25 @@ export function Sky() {
           ttl: 700 + Math.random() * 400,
         };
       }
-
       ctx!.globalAlpha = 1;
     }
 
-    function still() {
-      ctx!.clearRect(0, 0, w, h);
-      for (const s of stars) drawStar(s, 0, 0, s.o);
-      ctx!.globalAlpha = 1;
+    function onPointer(e: PointerEvent) {
+      tx = (e.clientX / w - 0.5) * 2;
+      ty = (e.clientY / h - 0.5) * 2;
+      tx *= 14;
+      ty *= 14;
     }
 
     function onResize() {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
         resize();
-        if (reduced) still();
+        if (reduced) paint(0, false);
       }, 150);
     }
 
-    // A backgrounded tab shouldn't burn a phone battery painting stars nobody
-    // is looking at.
+    // A backgrounded tab shouldn't burn battery painting stars nobody sees.
     function onVisibility() {
       if (reduced) return;
       cancelAnimationFrame(raf);
@@ -334,15 +422,20 @@ export function Sky() {
     }
 
     resize();
-    if (reduced) still();
-    else raf = requestAnimationFrame(frame);
-
+    if (reduced) {
+      paint(0, false);
+    } else {
+      raf = requestAnimationFrame(frame);
+      window.addEventListener("pointermove", onPointer, { passive: true });
+    }
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);

@@ -238,7 +238,7 @@ export default function Overview() {
               <Link
                 key={c.id}
                 href={`/courses?c=${c.id}`}
-                className="panel hover:border-line-strong flex flex-col gap-3 p-4 transition-colors"
+                className="panel panel-lift flex flex-col gap-3 p-4"
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="num text-[15px] font-semibold" style={{ color }}>

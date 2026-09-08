@@ -35,7 +35,12 @@ export default function SettingsPage() {
 
   async function exportJson() {
     const data = await getAdapter().dump();
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
+    // Uploaded files are Blobs. JSON.stringify turns a Blob into `{}`, so
+    // including them would write a backup that looks complete and silently
+    // isn't. They are dropped deliberately, and the UI says so.
+    const { files: _files, ...rest } = data;
+    void _files;
+    const blob = new Blob([JSON.stringify(rest, null, 2)], {
       type: "application/json",
     });
     const a = document.createElement("a");
@@ -207,7 +212,9 @@ export default function SettingsPage() {
         <Panel className="flex flex-col gap-3">
           <p className="text-ink-dim text-[12px]">
             Everything lives in this browser. Export regularly, or connect Supabase to
-            sync across devices.
+            sync across devices. Uploaded course files are not part of the JSON backup — a
+            Blob cannot survive a round trip through JSON — so keep your own copies of
+            anything you have not also stored elsewhere.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={exportJson}>Export JSON</Button>

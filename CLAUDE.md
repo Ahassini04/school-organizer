@@ -10,8 +10,15 @@
   slots or re-validate the whole palette.
 - **Semantic colour is separate from course colour.** `--ok/--warn/--danger`
   signal urgency. Never reuse a course accent to mean "late".
-- **Deep Field has no glow.** Emphasis comes from weight, spacing and hairlines.
-  No box-shadow bloom, no text-shadow, no neon.
+- **Elevation, not glow.** Panels are raised off the sky with a lit top edge,
+  a hairline border and a dark downward shadow. That is depth. What stays
+  banned is *bloom*: coloured light leaking outward from an element,
+  text-shadow, and neon. A shadow that is dark and falls down is fine; a halo
+  that is bright and spreads out is not.
+- **No diffraction spikes in the star field.** The four-point cross is a
+  telescope artefact, not something the eye sees looking up, and it reads as a
+  strange cross rather than as a star. Stars are round points with a soft
+  halo on the brighter layers.
 - **All academic dates are `America/Toronto`.** Use the helpers in
   `src/lib/calendar/time.ts`; never construct a bare `new Date(...)` for a
   whole-day value — `fromISODate` anchors at midday so DST can't shift the day.

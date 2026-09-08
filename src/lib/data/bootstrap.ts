@@ -16,7 +16,8 @@ import {
  * Bump when the sample data changes shape enough to be worth re-laying.
  * Only ever replaces data that is still untouched sample data — see below.
  */
-const SEED_VERSION = 2;
+// 3 filed the sample materials against teaching weeks for the course matrix.
+const SEED_VERSION = 3;
 const VERSION_KEY = "deep-field:seed-version";
 const TOUCHED_KEY = "deep-field:user-touched";
 

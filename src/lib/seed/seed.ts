@@ -49,16 +49,46 @@ function t(
   };
 }
 
+/**
+ * Mondays of the Fall 2026 teaching weeks. Materials are filed against these
+ * so the course matrix has rows to sit in; week 8 is missing on purpose,
+ * because 26 Oct is reading week.
+ */
+const WEEK: Record<number, string> = {
+  1: "2026-09-07",
+  2: "2026-09-14",
+  3: "2026-09-21",
+  4: "2026-09-28",
+  5: "2026-10-05",
+  6: "2026-10-12",
+  7: "2026-10-19",
+  8: "2026-11-02",
+  9: "2026-11-09",
+  10: "2026-11-16",
+  11: "2026-11-23",
+  12: "2026-11-30",
+  13: "2026-12-07",
+};
+
 let rseq = 0;
 function r(
   courseId: string,
   kind: Resource["kind"],
   title: string,
   isDone: boolean,
+  week?: number,
   url?: string,
 ): Resource {
   rseq += 1;
-  return { id: `res-${rseq}`, courseId, kind, title, isDone, url };
+  return {
+    id: `res-${rseq}`,
+    courseId,
+    kind,
+    title,
+    isDone,
+    weekId: week ? WEEK[week] : undefined,
+    url,
+  };
 }
 
 let fseq = 0;
@@ -507,35 +537,57 @@ export const SEED_TASKS: Task[] = [
 ];
 
 export const SEED_RESOURCES: Resource[] = [
-  r("course-1", "slides", "Week 1 — Lexical analysis", true),
-  r("course-1", "slides", "Week 2 — Regular languages", true),
-  r("course-1", "slides", "Week 3 — Context-free grammars", true),
-  r("course-1", "slides", "Week 4 — LR parsing", true),
-  r("course-1", "slides", "Week 5 — Semantic analysis", false),
-  r("course-1", "reading", "Dragon Book ch. 3", true),
-  r("course-1", "reading", "Dragon Book ch. 4", false),
-  r("course-1", "tutorial", "Tutorial 1 — regex to NFA", true),
-  r("course-1", "tutorial", "Tutorial 2 — building a parse table", true),
-  r("course-1", "tutorial", "Tutorial 3 — AST construction", false),
-  r("course-1", "recording", "Lecture 8 recording", false),
-  r("course-1", "link", "Course Quercus page", true, "https://q.utoronto.ca"),
+  r("course-1", "slides", "Week 1 — Lexical analysis", true, 1),
+  r("course-1", "tutorial", "Tutorial 1 — regex to NFA", true, 1),
+  r("course-1", "reading", "Dragon Book ch. 1", true, 1),
+  r("course-1", "slides", "Week 2 — Regular languages", true, 2),
+  r("course-1", "tutorial", "Tutorial 2 — building a parse table", true, 2),
+  r("course-1", "reading", "Dragon Book ch. 2–3", true, 2),
+  r("course-1", "recording", "Lecture 3 recording", true, 2),
+  r("course-1", "slides", "Week 3 — Context-free grammars", true, 3),
+  r("course-1", "reading", "Dragon Book ch. 4", false, 3),
+  r("course-1", "slides", "Week 4 — LR parsing", true, 4),
+  r("course-1", "tutorial", "Tutorial 3 — AST construction", false, 4),
+  r("course-1", "slides", "Week 5 — Semantic analysis", false, 5),
+  r("course-1", "recording", "Lecture 8 recording", false, 5),
+  r("course-1", "slides", "Week 6 — Type checking", false, 6),
+  r("course-1", "reading", "Dragon Book ch. 6", false, 6),
+  r("course-1", "link", "Course Quercus page", true, undefined, "https://q.utoronto.ca"),
 
-  r("course-2", "slides", "Week 1 — Processes", true),
-  r("course-2", "slides", "Week 2 — Threads & concurrency", true),
-  r("course-2", "slides", "Week 3 — Synchronisation", true),
-  r("course-2", "slides", "Week 4 — CPU scheduling", false),
-  r("course-2", "reading", "OSTEP ch. 4–6", true),
-  r("course-2", "reading", "OSTEP ch. 26–28", false),
-  r("course-2", "recording", "Lecture 1 recording", true),
-  r("course-2", "recording", "Lecture 7 recording", false),
-  r("course-2", "link", "xv6 source", true, "https://github.com/mit-pdos/xv6-riscv"),
+  r("course-2", "slides", "Week 1 — Processes", true, 1),
+  r("course-2", "reading", "OSTEP ch. 4", true, 1),
+  r("course-2", "recording", "Lecture 1 recording", true, 1),
+  r("course-2", "slides", "Week 2 — Threads & concurrency", true, 2),
+  r("course-2", "tutorial", "Lab setup walkthrough", true, 2),
+  r("course-2", "reading", "OSTEP ch. 5–6", true, 2),
+  r("course-2", "slides", "Week 3 — Synchronisation", true, 3),
+  r("course-2", "tutorial", "Tutorial — locks and condition variables", false, 3),
+  r("course-2", "slides", "Week 4 — CPU scheduling", false, 4),
+  r("course-2", "reading", "OSTEP ch. 7–9", false, 4),
+  r("course-2", "slides", "Week 5 — Virtual memory", false, 5),
+  r("course-2", "recording", "Lecture 7 recording", false, 5),
+  r("course-2", "reading", "OSTEP ch. 26–28", false, 6),
+  r(
+    "course-2",
+    "link",
+    "xv6 source",
+    true,
+    undefined,
+    "https://github.com/mit-pdos/xv6-riscv",
+  ),
 
-  r("course-3", "reading", "Ahlfors ch. 2", true),
-  r("course-3", "reading", "Ahlfors ch. 3", true),
-  r("course-3", "reading", "Ahlfors ch. 4", false),
-  r("course-3", "slides", "Week 4 — Cauchy's theorem", true),
-  r("course-3", "slides", "Week 5 — Residue calculus", false),
-  r("course-3", "tutorial", "Tutorial — contour integration", false),
+  r("course-3", "slides", "Week 1 — Complex numbers", true, 1),
+  r("course-3", "reading", "Ahlfors ch. 1", true, 1),
+  r("course-3", "slides", "Week 2 — Analytic functions", true, 2),
+  r("course-3", "reading", "Ahlfors ch. 2", true, 2),
+  r("course-3", "tutorial", "Tutorial — Cauchy–Riemann", true, 2),
+  r("course-3", "slides", "Week 3 — Power series", true, 3),
+  r("course-3", "reading", "Ahlfors ch. 3", true, 3),
+  r("course-3", "slides", "Week 4 — Cauchy's theorem", true, 4),
+  r("course-3", "tutorial", "Tutorial — contour integration", false, 4),
+  r("course-3", "slides", "Week 5 — Residue calculus", false, 5),
+  r("course-3", "reading", "Ahlfors ch. 4", false, 5),
+  r("course-3", "slides", "Week 6 — Conformal mapping", false, 6),
 ];
 
 /** A few weeks of logged focus, so the hours charts aren't flat. */

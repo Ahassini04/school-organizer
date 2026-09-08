@@ -4,7 +4,8 @@ import { openDB, type IDBPDatabase } from "idb";
 import { STORES, type DataAdapter, type Db, type StoreName } from "./adapter";
 
 const DB_NAME = "deep-field";
-const DB_VERSION = 1;
+// 2 added the `files` store for uploaded course materials.
+const DB_VERSION = 2;
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
