@@ -107,7 +107,7 @@ export function ToneText({
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <p className="border-line text-faint text-meta rounded-[6px] border border-dashed px-4 py-6 text-center">
+    <p className="border-line text-faint text-meta rounded-sm border border-dashed px-4 py-6 text-center">
       {children}
     </p>
   );

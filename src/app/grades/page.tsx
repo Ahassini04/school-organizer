@@ -269,7 +269,7 @@ function AssessmentRow({
             gradeMax: assessment.gradeMax ?? 100,
           });
         }}
-        className="num border-line bg-sunken text-ink placeholder:text-faint text-meta w-16 shrink-0 rounded-[3px] border px-2 py-1 text-right"
+        className="num border-line bg-sunken text-ink placeholder:text-faint text-meta w-16 shrink-0 rounded-xs border px-2 py-1 text-right"
       />
       <span
         className="num text-meta w-12 shrink-0 text-right"

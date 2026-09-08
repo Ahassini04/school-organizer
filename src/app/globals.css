@@ -25,7 +25,7 @@
      what makes a panel look opaque, and thinning the veil raises contrast
      instead of lowering it. Transparency and legibility pull the same way
      there, which is why the veils below are so much thinner than they were. */
-  --barrier: rgba(10, 30, 62, 0.22);
+  --barrier: rgba(10, 30, 62, 0.28);
 
   /* ink */
   /* Two ratios per step: against a typical blurred sky, and against the
@@ -43,8 +43,8 @@
   /* With the fills this thin, the rim is doing most of the work of saying
      "this is a pane of something" — so it is brighter than the fill it
      borders, the way a real edge catches light. */
-  --line: rgba(162, 206, 255, 0.26);
-  --line-strong: rgba(178, 216, 255, 0.44);
+  --line: rgba(172, 212, 255, 0.4);
+  --line-strong: rgba(198, 228, 255, 0.62);
   --track: rgba(127, 178, 255, 0.14);
 
   /* course accents — validated for CVD separation on #071426 */
@@ -84,9 +84,20 @@
   --w-medium: 520;
   --w-strong: 560;
 
-  --radius: 14px;
-  --radius-sm: 8px;
-  --radius-lg: 20px;
+  /* ---- radius ladder ----
+     Same argument as the type ladder: this was invented per call site and the
+     file carried 2, 3, 4, 6, 7, 8, 10 and 12px as separate values. A 3px chip
+     inside a 26px lens is what makes a glass surface read as a rectangle with
+     rounded corners rather than as a moulded object. */
+  --r-xs: 6px; /* inline chips, meeting pills, swatches */
+  --r-sm: 10px; /* inputs, small buttons, menu rows */
+  --r-card: 18px; /* cards, list containers, menus */
+  --r-panel: 26px; /* panels, and the bar */
+
+  /* aliases, so the surface classes below read as what they are */
+  --radius-sm: var(--r-sm);
+  --radius: var(--r-card);
+  --radius-lg: var(--r-panel);
   --control-h: 30px;
 }
 
@@ -113,7 +124,10 @@
   --color-info: var(--info);
   --font-sans: var(--font-sans-face), system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, monospace;
-  --radius-card: var(--radius);
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-card: var(--r-card);
+  --radius-panel: var(--r-panel);
 
   /* Expose the ladder to Tailwind, so components say text-body, not
      text-[12.5px]. */
@@ -212,17 +226,37 @@ h1 {
      needs `position: relative` on the parent, and because this file is
      unlayered that beat Tailwind's `fixed` utility — which is what threw
      dialogs, the palette and the focus pill out of position. */
+  /* The sheen: one bright band raked across the slab, not a flat tint. A
+     uniform fill is what made every previous "more transparent" pass look
+     identical — with the backdrop blurred to a wash there was nothing in the
+     surface itself for the eye to read as a surface. */
   background:
-    radial-gradient(120% 170% at 14% -35%, rgba(150, 200, 255, 0.09) 0%, transparent 62%),
-    linear-gradient(rgba(127, 178, 255, 0.09), rgba(127, 178, 255, 0.03)), var(--barrier);
-  backdrop-filter: blur(20px) saturate(190%);
+    linear-gradient(
+      -72deg,
+      rgba(150, 200, 255, 0.02) 0%,
+      rgba(165, 212, 255, 0.13) 38%,
+      rgba(150, 200, 255, 0.02) 64%
+    ),
+    var(--barrier);
+  /* 8px, down from 20. At 20 the star field collapses into a smooth wash and
+     the glass has nothing to be transparent *to*; at 8 the stars survive as
+     soft points and the band shows through. The measured floor with no fill
+     at all is 12px, so the barrier above is what buys the extra four. */
+  backdrop-filter: blur(8px) saturate(185%);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow:
-    /* highlight: the lit top edge, brighter now that the fill is thinner */
-    inset 0 1px 0 rgba(214, 236, 255, 0.34),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
-    0 10px 34px rgba(0, 0, 0, 0.28);
+    /* thickness: a wide, soft ring just inside the border — this is the glass
+       having an edge rather than a stroke */
+    inset 0 0 2px 4px rgba(190, 224, 255, 0.1),
+    /* the underside catching light. Light entering the top of a slab leaves
+       through the bottom inner edge, so the bright bevel belongs at the
+       *bottom* — the inverse of the top-lit bevel this had before, and the
+       single detail that most says "Apple glass". */
+    inset 0 -3px 4px -1px rgba(205, 232, 255, 0.3),
+    /* ...and the top inner edge falls into shade */ inset 0 3px 4px -1px
+      rgba(0, 0, 0, 0.22),
+    0 10px 30px -8px rgba(0, 0, 0, 0.45);
 }
 /* ---- cards ----
    A card lives inside a panel, which has already blurred and floored the
@@ -236,13 +270,20 @@ h1 {
      bright patch, which is both what glass actually does and what keeps the
      floor from moving. */
   background:
-    linear-gradient(rgba(127, 178, 255, 0.1), rgba(127, 178, 255, 0.04)),
+    linear-gradient(
+      -72deg,
+      rgba(150, 200, 255, 0.02) 0%,
+      rgba(165, 212, 255, 0.12) 40%,
+      rgba(150, 200, 255, 0.02) 66%
+    ),
     rgba(9, 24, 48, 0.3);
-  border: 1px solid rgba(162, 206, 255, 0.24);
+  border: 1px solid rgba(172, 212, 255, 0.34);
   border-radius: var(--radius);
   box-shadow:
-    inset 0 1px 0 rgba(214, 236, 255, 0.26),
-    0 4px 16px rgba(0, 0, 0, 0.16);
+    inset 0 0 1px 3px rgba(190, 224, 255, 0.08),
+    inset 0 -2px 3px -1px rgba(205, 232, 255, 0.26),
+    inset 0 2px 3px -1px rgba(0, 0, 0, 0.2),
+    0 4px 14px -4px rgba(0, 0, 0, 0.4);
   /* Deliberately no `transform` here. dnd-kit drives transform during a drag
      and the drag overlay sets its own scale; transitioning it made the overlay
      animate its scale on mount, which is the pop that read as jank. */
@@ -257,12 +298,19 @@ h1 {
    lit panel corner. */
 .card:hover {
   background:
-    linear-gradient(rgba(127, 178, 255, 0.12), rgba(127, 178, 255, 0.06)),
+    linear-gradient(
+      -72deg,
+      rgba(150, 200, 255, 0.03) 0%,
+      rgba(175, 218, 255, 0.15) 40%,
+      rgba(150, 200, 255, 0.03) 66%
+    ),
     rgba(9, 24, 48, 0.3);
   border-color: var(--line-strong);
   box-shadow:
-    inset 0 1px 0 rgba(220, 240, 255, 0.38),
-    0 12px 30px rgba(0, 0, 0, 0.26);
+    inset 0 0 1px 3px rgba(190, 224, 255, 0.14),
+    inset 0 -2px 4px -1px rgba(215, 238, 255, 0.4),
+    inset 0 2px 3px -1px rgba(0, 0, 0, 0.2),
+    0 10px 24px -6px rgba(0, 0, 0, 0.45);
 }
 
 /* ---- glass ----
@@ -283,17 +331,21 @@ h1 {
   /* Barely a fill. The colour you see is the sky coming through, which is the
      whole point of "clear" — a tinted slab is just a grey bar with a blur. */
   background:
-    radial-gradient(120% 180% at 18% -40%, rgba(150, 200, 255, 0.1) 0%, transparent 68%),
-    linear-gradient(rgba(127, 178, 255, 0.06), rgba(127, 178, 255, 0.06)),
-    rgba(8, 22, 46, 0.16);
-  backdrop-filter: blur(30px) saturate(190%);
+    linear-gradient(
+      -72deg,
+      rgba(150, 200, 255, 0.02) 0%,
+      rgba(165, 212, 255, 0.12) 36%,
+      rgba(150, 200, 255, 0.02) 62%
+    ),
+    rgba(8, 22, 46, 0.2);
+  backdrop-filter: blur(12px) saturate(185%);
   border: 1px solid var(--line);
   box-shadow:
-    /* highlight: the lit top edge of a bevelled slab */
-    inset 0 1px 0 rgba(214, 236, 255, 0.32),
-    /* shadow: the underside, so it reads as thickness not as a border */ inset 0 -1px 0
-      rgba(0, 0, 0, 0.2),
-    /* the slab casting onto what is behind it */ 0 8px 28px -14px rgba(0, 0, 0, 0.7);
+    inset 0 0 2px 4px rgba(190, 224, 255, 0.1),
+    /* lit underside, shaded top — a slab, not a stroke */ inset 0 -3px 4px -1px
+      rgba(205, 232, 255, 0.32),
+    inset 0 3px 4px -1px rgba(0, 0, 0, 0.2),
+    0 10px 30px -12px rgba(0, 0, 0, 0.7);
 }
 
 /* illumination: a soft off-centre glare, the way light actually catches a
@@ -310,8 +362,9 @@ h1 {
   backdrop-filter: blur(48px) saturate(190%);
   border: 1px solid var(--line-strong);
   box-shadow:
-    inset 0 1px 0 rgba(214, 236, 255, 0.3),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    inset 0 0 2px 4px rgba(190, 224, 255, 0.08),
+    inset 0 -3px 4px -1px rgba(205, 232, 255, 0.26),
+    inset 0 3px 4px -1px rgba(0, 0, 0, 0.26),
     0 24px 48px -20px rgba(0, 0, 0, 0.9),
     0 4px 12px -6px rgba(0, 0, 0, 0.55);
 }
@@ -383,7 +436,10 @@ h1 {
   font-size: 11px;
   color: var(--muted);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 -2px 3px -2px rgba(205, 232, 255, 0.3),
+    inset 0 2px 3px -2px rgba(0, 0, 0, 0.2);
   padding: 3px 9px;
   transition:
     color 0.15s,
@@ -398,10 +454,12 @@ h1 {
    Both float above the app, so they sit on the one solid surface in the
    design (#0a1729) rather than the translucent panel fill. */
 .focus-btn {
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: rgba(127, 178, 255, 0.09);
-  box-shadow: inset 0 1px 0 rgba(200, 228, 255, 0.12);
+  box-shadow:
+    inset 0 -2px 3px -1px rgba(205, 232, 255, 0.22),
+    inset 0 2px 3px -1px rgba(0, 0, 0, 0.18);
   padding: 0.4rem 0.5rem;
   font-size: var(--t-meta);
   color: var(--muted);

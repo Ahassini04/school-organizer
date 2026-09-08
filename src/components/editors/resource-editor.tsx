@@ -140,7 +140,7 @@ function Form({ resource, courseId, weekId, kind: initialKind, onClose }: Props)
           }}
         />
         {fileId ? (
-          <div className="border-line bg-sunken flex items-center gap-2 rounded-[4px] border px-2.5 py-1.5">
+          <div className="border-line bg-sunken flex items-center gap-2 rounded-sm border px-2.5 py-1.5">
             <button
               type="button"
               onClick={() => openFile(fileId)}

@@ -135,7 +135,7 @@ function Form({ course, meetings, onClose, semesterId }: Props) {
                 type="button"
                 onClick={() => setAccent(a)}
                 aria-label={a}
-                className="size-7 rounded-[4px] border-2 transition-transform"
+                className="size-7 rounded-sm border-2 transition-transform"
                 style={{
                   background: ACCENT_VAR[a],
                   borderColor: accent === a ? "var(--ink)" : "transparent",
@@ -178,7 +178,7 @@ function Form({ course, meetings, onClose, semesterId }: Props) {
         </div>
 
         {rows.length === 0 ? (
-          <p className="border-line text-faint text-meta rounded-[4px] border border-dashed px-3 py-4 text-center">
+          <p className="border-line text-faint text-meta rounded-sm border border-dashed px-3 py-4 text-center">
             No meetings yet.
           </p>
         ) : (

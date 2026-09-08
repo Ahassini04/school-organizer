@@ -171,9 +171,7 @@ function Column({
       )}
     >
       <SectionLabel
-        right={
-          <span className="num text-faint text-micro">{tasks.length}</span>
-        }
+        right={<span className="num text-faint text-micro">{tasks.length}</span>}
       >
         {STATUS_LABEL[status]}
       </SectionLabel>

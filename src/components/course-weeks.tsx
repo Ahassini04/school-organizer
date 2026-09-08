@@ -135,7 +135,7 @@ export function CourseWeeks({
                         ))}
                         <button
                           onClick={() => onAdd(w.start, c.kind)}
-                          className="text-faint hover:border-line-strong hover:text-ink text-micro rounded-[3px] border border-dashed border-transparent px-1 py-0.5 text-left transition-colors"
+                          className="text-faint hover:border-line-strong hover:text-ink text-micro rounded-xs border border-dashed border-transparent px-1 py-0.5 text-left transition-colors"
                           aria-label={`Add ${c.label} for ${w.isBreak ? breakLabel(w) : `week ${w.weekNumber}`}`}
                         >
                           +
@@ -199,7 +199,7 @@ function ResourceCell({
       <button
         onClick={onToggle}
         aria-label={r.isDone ? `Mark ${r.title} not done` : `Mark ${r.title} done`}
-        className="mt-[3px] grid size-3 shrink-0 place-items-center rounded-[2px] border transition-colors"
+        className="mt-[3px] grid size-3 shrink-0 place-items-center rounded-xs border transition-colors"
         style={{
           borderColor: r.isDone ? color : "var(--line-strong)",
           background: r.isDone ? color : "transparent",

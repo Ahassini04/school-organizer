@@ -137,7 +137,7 @@ export function CalendarGrid({
               {dayEvents.slice(0, 1).map((title) => (
                 <p
                   key={title}
-                  className="num text-danger text-micro truncate rounded-[3px] bg-[rgba(201,79,94,0.18)] px-1.5 py-0.5"
+                  className="num text-danger text-micro truncate rounded-xs bg-[rgba(201,79,94,0.18)] px-1.5 py-0.5"
                   title={title}
                 >
                   {title}
@@ -148,7 +148,7 @@ export function CalendarGrid({
               {dayMeetings.slice(0, maxMeetings).map((m) => (
                 <p
                   key={m.id}
-                  className="text-micro flex items-center gap-1.5 truncate rounded-[3px] py-0.5"
+                  className="text-micro flex items-center gap-1.5 truncate rounded-xs py-0.5"
                   style={{
                     background: `color-mix(in srgb, ${ACCENT_VAR[m.course.accent]} 15%, transparent)`,
                     paddingLeft: 4,
@@ -188,7 +188,7 @@ export function CalendarGrid({
                         : undefined
                     }
                     className={cn(
-                      "text-micro flex items-center gap-1.5 truncate rounded-[3px] border-l-2 px-1.5 py-0.5",
+                      "text-micro flex items-center gap-1.5 truncate rounded-xs border-l-2 px-1.5 py-0.5",
                       onTaskClick && "cursor-pointer hover:brightness-125",
                       t.status === "done" && "line-through opacity-55",
                     )}

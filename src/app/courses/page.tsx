@@ -144,7 +144,7 @@ function CourseDetail({ id }: { id: string }) {
           >
             Weekly schedule
           </SectionLabel>
-          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
+          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-sm border">
             {meetings.length === 0 && (
               <li className="bg-panel text-faint text-meta px-3 py-4 text-center">
                 No meetings yet — add your timetable.
@@ -182,7 +182,7 @@ function CourseDetail({ id }: { id: string }) {
           >
             Assessments
           </SectionLabel>
-          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
+          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-sm border">
             {mine.map((a) => (
               <li
                 key={a.id}
@@ -243,7 +243,7 @@ function CourseDetail({ id }: { id: string }) {
         {tasks.length === 0 ? (
           <Empty>Nothing on the board for this course.</Empty>
         ) : (
-          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
+          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-sm border">
             {tasks.map((t) => {
               const d = t.dueAt ? daysUntil(toISODate(new Date(t.dueAt)), s.today) : null;
               const u = urgency(d);

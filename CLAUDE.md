@@ -10,10 +10,22 @@
   slots or re-validate the whole palette.
 - **Semantic colour is separate from course colour.** `--ok/--warn/--danger`
   signal urgency. Never reuse a course accent to mean "late".
-- **Glass is highlight + shadow + illumination over a blurred backdrop.** Those
-  are Apple's three layers and all three are reproducible. Refraction is not —
-  no `backdrop-filter` function displaces a pixel, and the SVG
-  `feDisplacementMap` workaround only works as a backdrop-filter in Chrome.
+- **Glass is a sheen, a bevel and a rim over a blurred backdrop.** The sheen is
+  one bright band raked across the surface (not a flat tint — a uniform fill
+  over a blurred backdrop has nothing in it for the eye to read as a surface,
+  which is why several rounds of "make it more transparent" were invisible).
+  The bevel is *lit along the bottom inner edge and shaded along the top*:
+  light entering the top of a slab leaves through the bottom, and getting this
+  backwards is what made the old panels read as plain rectangles. The rim is a
+  wide, soft inset ring standing in for the thickness of the glass.
+- **Refraction is not worth it here, and this is measured.** `feDisplacementMap`
+  does run inside a `backdrop-filter` in Chrome. It changes nothing: A/B'd on
+  the panel it moved the mean pixel by **0.08/255 at scale 18 and 0.28/255 at
+  scale 90** (stronger than the reference article's 77). Displacement can only
+  reveal structure that is already there, and behind our panels is a *blurred,
+  near-black, low-contrast* sky — the demos that sell this effect bend
+  colourful photographs. Don't re-add it without changing what is behind the
+  glass first.
 - **Never hand-write `-webkit-backdrop-filter`.** Lightning CSS (Tailwind v4's
   processor) collapses a standard/prefixed pair and, for these targets, kept
   only the `-webkit-` one — so `backdrop-filter` was silently absent from the
@@ -43,12 +55,20 @@
   text; the two goals pull the same way. Re-run the numbers before shipping a
   change to any fill: the floor is `--faint` over the brightest patch a
   blurred star cluster produces, not over a typical one.
-- **Blur is what buys legibility, not opacity.** At 20px the star field behind
-  a panel collapses into a smooth wash with no high-frequency detail left to
-  fight the type, so a 0.09 fill reads fine. An earlier pass needed a
-  near-opaque fill only because its blur was 7px and the stars survived it.
-  There is a ceiling too: past ~24px the backdrop is so flat that transparent
+- **Blur is what buys legibility, and there is a window.** Measured against the
+  real star field (`scratchpad/blurprobe`, sampling peak luminance over
+  glyph-sized windows): with *no fill at all* `--faint` sits at 1.88:1 unblurred,
+  2.41:1 at 4px, 3.54:1 at 8px and first clears 4.5:1 at **12px**. So 4px — what
+  the liquid-glass demos use — needs a heavy fill to be legible here, which
+  defeats the point. Panels run 8px and buy the rest back with the barrier.
+  There is a ceiling too: past ~20px the backdrop is so flat that transparent
   and opaque look identical, and the material stops reading as glass at all.
+- **Verify surfaces by sampling rendered pixels, not by modelling them.**
+  `scratchpad/surface.mjs` blanks every glyph, screenshots, masks out children
+  that paint their own background (accent chips read as the surface otherwise
+  — the first run reported a "panel" of rgb(58,132,211), which was a course
+  pill) and reports the worst contrast each ramp token gets on each glass
+  class. The hand-built composite model was off by ~1.0 in both directions.
 - **Clear over the sky, frosted over content.** `.glass` is nearly unfilled,
   because behind it is only our own dark low-contrast sky, so legibility is
   predictable. `.glass-menu` is near-opaque, because translucency over unknown
@@ -68,6 +88,11 @@
   `src/lib/calendar/time.ts`; never construct a bare `new Date(...)` for a
   whole-day value — `fromISODate` anchors at midday so DST can't shift the day.
 
+- **Radius comes off one ladder too.** `--r-xs/-sm/-card/-panel` (6/10/18/26px),
+  exposed as `rounded-xs`/`rounded-sm`/`rounded-card`/`rounded-panel`. This was
+  invented per call site and the app carried 2, 3, 4, 6, 7, 8, 10 and 12px as
+  separate values; a 3px chip inside a 26px lens is what makes a glass surface
+  read as a rectangle with rounded corners rather than a moulded object.
 - **Type comes off one ladder.** `--t-micro/meta/body/base/lead/h3/h2/h1` in
   globals.css, exposed to Tailwind as `text-micro` … `text-h1`. Do not invent a
   size at the call site; the file used to carry nine values between 9 and 13px.

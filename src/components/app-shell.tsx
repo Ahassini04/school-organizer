@@ -28,7 +28,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           which is what makes the glass worth having — there is always
           something moving behind it. */}
       <header className="sticky top-3 z-40 mt-3 mb-2">
-        <div className="glass flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[12px] px-2.5 py-2">
+        <div className="glass rounded-panel flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-2.5 py-2">
           <SemesterSwitcher />
 
           <nav className="flex flex-wrap items-center gap-0.5">
@@ -41,7 +41,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "text-body relative rounded-[7px] px-3 py-1.5 transition-colors duration-150",
+                    "text-body relative rounded-full px-3 py-1.5 transition-colors duration-150",
                     active ? "text-ink" : "text-muted hover:text-ink-dim",
                   )}
                 >
@@ -50,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {active && (
                     <motion.span
                       layoutId="nav-active"
-                      className="absolute inset-0 rounded-[7px] bg-[rgba(127,178,255,0.18)] shadow-[inset_0_1px_0_rgba(200,228,255,0.25)]"
+                      className="absolute inset-0 rounded-full bg-[rgba(127,178,255,0.18)] shadow-[inset_0_1px_0_rgba(200,228,255,0.25)]"
                       transition={{
                         type: "spring",
                         stiffness: 480,
@@ -68,7 +68,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2.5 pr-1">
             <button
               onClick={openPalette}
-              className="num text-faint text-micro hover:border-line-strong hover:text-ink rounded-[6px] border border-[rgba(170,200,245,0.18)] px-2 py-1 transition-colors"
+              className="num text-faint text-micro hover:border-line-strong hover:text-ink rounded-full border border-[rgba(170,200,245,0.18)] px-2 py-1 transition-colors"
               aria-label="Open command palette"
             >
               {mod} K

@@ -89,7 +89,7 @@ export function FocusTimer() {
   }
 
   return (
-    <aside className="glass-menu fixed right-5 bottom-5 z-40 w-[268px] rounded-[12px] p-3.5">
+    <aside className="glass-menu rounded-card fixed right-5 bottom-5 z-40 w-[268px] p-3.5">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-1">
           {(["work", "break"] as const).map((m) => (
@@ -97,7 +97,7 @@ export function FocusTimer() {
               key={m}
               onClick={() => focus.setMode(m)}
               className={cn(
-                "label rounded-[3px] px-1.5 py-0.5 transition-colors",
+                "label rounded-xs px-1.5 py-0.5 transition-colors",
                 focus.mode === m
                   ? "text-ink bg-[rgba(127,178,255,0.16)]"
                   : "text-faint hover:text-muted",
