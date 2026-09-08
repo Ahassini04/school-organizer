@@ -66,7 +66,7 @@ export interface AcademicEvent {
   note?: string;
 }
 
-export type TaskStatus = "backlog" | "todo" | "in_progress" | "blocked" | "done";
+export type TaskStatus = "todo" | "in_progress" | "blocked" | "done";
 
 export type Priority = "low" | "medium" | "high";
 

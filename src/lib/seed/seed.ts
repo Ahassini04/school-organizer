@@ -435,23 +435,23 @@ export const SEED_TASKS: Task[] = [
     ["label-6"],
   ),
 
-  // ---- backlog: undated, so the board has depth without cluttering dates ----
+  // ---- undated, so the board has depth without cluttering the calendar ----
   {
-    ...t("Review scheduling lecture notes", "course-2", "backlog", "low", "", "", 0, [
+    ...t("Review scheduling lecture notes", "course-2", "todo", "low", "", "", 0, [
       "label-4",
     ]),
   },
   {
-    ...t("Book TA office hours for A3", undefined, "backlog", "medium", "", "", 0, [
+    ...t("Book TA office hours for A3", undefined, "todo", "medium", "", "", 0, [
       "label-5",
       "label-7",
     ]),
   },
   {
-    ...t("Skim past final papers", "course-1", "backlog", "low", "", "", 0, ["label-4"]),
+    ...t("Skim past final papers", "course-1", "todo", "low", "", "", 0, ["label-4"]),
   },
   {
-    ...t("Ask about Q4 on PS5", "course-3", "backlog", "low", "", "", 0, ["label-7"]),
+    ...t("Ask about Q4 on PS5", "course-3", "todo", "low", "", "", 0, ["label-7"]),
   },
 
   // ---- end of term ----

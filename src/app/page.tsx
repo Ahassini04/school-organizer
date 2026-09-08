@@ -163,10 +163,12 @@ export default function Overview() {
           </div>
         </div>
 
-        {/* Every month of the term, so navigating to November is one click. */}
-        {view === "month" && (
-          <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
-            {termMonths.map((m) => (
+        {/* Months and course filters share one line: they are both "narrow
+            what the grid shows", and stacking them pushed the calendar down
+            a whole row for no reason. */}
+        <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+          {view === "month" &&
+            termMonths.map((m) => (
               <button
                 key={m}
                 onClick={() => setAnchor(m)}
@@ -180,10 +182,7 @@ export default function Overview() {
                 {fmt.monthShort(m)}
               </button>
             ))}
-          </div>
-        )}
-
-        <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+          {view === "month" && <span className="bg-line mx-1.5 h-4 w-px" />}
           {s.courses.map((c) => (
             <button
               key={c.id}

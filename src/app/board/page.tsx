@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { motion } from "motion/react";
 import {
   DndContext,
   DragOverlay,
@@ -17,10 +18,21 @@ import { useSemester } from "@/hooks/use-semester";
 import { usePut } from "@/hooks/use-data";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
 import { AddButton } from "@/components/ui/form";
-import { Chip, Dot, SectionLabel } from "@/components/ui/bits";
+import { Dot, SectionLabel } from "@/components/ui/bits";
 import { ACCENT_VAR, STATUS_LABEL, STATUS_ORDER, cn, urgency } from "@/lib/ui";
 import { daysUntil, toISODate } from "@/lib/calendar/time";
 import type { Task, TaskStatus } from "@/lib/types";
+
+/** How many cards a column shows before you ask for more. */
+const PAGE = 6;
+
+/**
+ * One spring for every card movement on this page, so a card that flies
+ * between columns and the cards that close the gap behind it are visibly the
+ * same motion. Stiff and well damped: a board that settles slowly reads as
+ * laggy rather than as smooth.
+ */
+const SPRING = { type: "spring", stiffness: 620, damping: 46, mass: 0.7 } as const;
 
 export default function BoardPage() {
   const s = useSemester();
@@ -108,13 +120,14 @@ export default function BoardPage() {
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
       >
-        <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {STATUS_ORDER.map((status) => (
             <Column
               key={status}
               status={status}
               tasks={columns.get(status) ?? []}
               semester={s}
+              draggingId={dragging?.id ?? null}
               onAdd={() =>
                 setDraft({ defaults: { status, courseId: courseFilter ?? undefined } })
               }
@@ -122,9 +135,14 @@ export default function BoardPage() {
             />
           ))}
         </div>
-        <DragOverlay
-          dropAnimation={{ duration: 220, easing: "cubic-bezier(.18,.89,.32,1.05)" }}
-        >
+        {/*
+          No drop animation. dnd-kit's default flies the overlay back to where
+          the *original* node still is — the old column — and only then does
+          the card appear in its new one, which is the double-move that read as
+          broken. Cutting the overlay instantly hands the whole movement to the
+          shared layout animation on the card itself, so it travels once.
+        */}
+        <DragOverlay dropAnimation={null}>
           {dragging ? (
             <div className="scale-[1.03] rotate-[-1.5deg]">
               <Card task={dragging} semester={s} overlay />
@@ -151,23 +169,32 @@ function Column({
   status,
   tasks,
   semester,
+  draggingId,
   onAdd,
   onEdit,
 }: {
   status: TaskStatus;
   tasks: Task[];
   semester: Sem;
+  draggingId: string | null;
   onAdd: () => void;
   onEdit: (t: Task) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
+  const [limit, setLimit] = useState(PAGE);
+
+  // Done runs to dozens of rows by December and nothing below the fold there
+  // is worth scrolling past, so every column pages rather than rendering the
+  // whole term at once.
+  const shown = tasks.slice(0, limit);
+  const rest = tasks.length - shown.length;
 
   return (
     <section
       ref={setNodeRef}
       className={cn(
         "panel flex min-h-[220px] flex-col gap-2 p-3 transition-colors",
-        isOver && "!border-[var(--info)] !bg-[rgba(61,138,219,0.12)]",
+        isOver && "!border-[var(--info)] !bg-[rgba(61,138,219,0.14)]",
       )}
     >
       <SectionLabel
@@ -176,9 +203,33 @@ function Column({
         {STATUS_LABEL[status]}
       </SectionLabel>
       <div className="flex flex-col gap-2">
-        {tasks.map((t) => (
-          <Card key={t.id} task={t} semester={semester} onEdit={onEdit} />
+        {shown.map((t) => (
+          <Card
+            key={t.id}
+            task={t}
+            semester={semester}
+            dragging={draggingId === t.id}
+            onEdit={onEdit}
+          />
         ))}
+
+        {rest > 0 && (
+          <button
+            onClick={() => setLimit((n) => n + PAGE)}
+            className="num text-muted text-micro hover:text-ink border-line hover:border-line-strong rounded-sm border border-dashed py-1.5 transition-colors"
+          >
+            {rest} more
+          </button>
+        )}
+        {limit > PAGE && (
+          <button
+            onClick={() => setLimit(PAGE)}
+            className="num text-faint text-micro hover:text-ink py-0.5 transition-colors"
+          >
+            show less
+          </button>
+        )}
+
         <AddButton onClick={onAdd}>task</AddButton>
       </div>
     </section>
@@ -189,14 +240,16 @@ function Card({
   task,
   semester,
   overlay,
+  dragging,
   onEdit,
 }: {
   task: Task;
   semester: Sem;
   overlay?: boolean;
+  dragging?: boolean;
   onEdit?: (t: Task) => void;
 }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+  const { attributes, listeners, setNodeRef } = useDraggable({
     id: task.id,
     disabled: overlay,
   });
@@ -207,39 +260,92 @@ function Card({
     : null;
   const u = urgency(d);
   const done = task.status === "done";
+  const tone = u.tone === "none" ? "muted" : u.tone;
 
-  return (
-    <article
-      ref={setNodeRef}
-      {...listeners}
-      {...attributes}
-      onClick={() => onEdit?.(task)}
-      title="Click to edit · drag to move"
-      className={cn(
-        "card cursor-grab touch-none p-3 text-left",
-        "focus-visible:outline-2 focus-visible:outline-[var(--info)]",
-        isDragging && !overlay && "opacity-30",
-        // No transition on the overlay: it mounts already scaled, and letting
-        // it animate in was the pop that read as jank.
-        overlay &&
-          "!border-line-strong cursor-grabbing shadow-[0_28px_56px_-18px_rgba(0,0,0,0.85)] transition-none",
-      )}
-      style={{ borderLeft: `2px solid ${color}` }}
-    >
-      <p className={cn("text-body leading-snug", done && "text-faint line-through")}>
+  const body = (
+    <>
+      {/* The accent as a spine rather than a left border: a straight 2px edge
+          fought the corner radius once the cards got rounder. */}
+      <span
+        aria-hidden
+        className="absolute top-3 bottom-3 left-0 w-[3px] rounded-full"
+        style={{ background: color, opacity: done ? 0.4 : 1 }}
+      />
+      <p
+        className={cn(
+          "text-body pl-3 leading-snug font-medium",
+          done && "text-faint font-normal line-through",
+        )}
+      >
         {task.title}
       </p>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {course && <Chip color={color}>{course.code}</Chip>}
+      <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-3">
+        {course && (
+          <span
+            className="num text-micro rounded-full px-2 py-0.5"
+            style={{
+              color,
+              background: `color-mix(in srgb, ${color} 16%, transparent)`,
+            }}
+          >
+            {course.code}
+          </span>
+        )}
+        {task.priority === "high" && !done && (
+          <span className="num text-micro text-warn rounded-full bg-[color-mix(in_srgb,var(--warn)_16%,transparent)] px-2 py-0.5">
+            high
+          </span>
+        )}
         {task.dueAt && !done && (
           <span
-            className="num text-micro ml-auto"
-            style={{ color: `var(--${u.tone === "none" ? "muted" : u.tone})` }}
+            className="num text-micro ml-auto rounded-full px-2 py-0.5"
+            style={{
+              color: `var(--${tone})`,
+              background: `color-mix(in srgb, var(--${tone}) 14%, transparent)`,
+            }}
           >
             {u.text}
           </span>
         )}
       </div>
-    </article>
+    </>
+  );
+
+  if (overlay) {
+    return (
+      <article
+        className="card !border-line-strong relative cursor-grabbing p-3 text-left shadow-[0_28px_56px_-18px_rgba(0,0,0,0.85)] transition-none"
+        title={task.title}
+      >
+        {body}
+      </article>
+    );
+  }
+
+  return (
+    <motion.article
+      ref={setNodeRef}
+      {...listeners}
+      {...attributes}
+      // Shared across columns, so when the status changes this same element
+      // travels from its old slot to its new one instead of vanishing and
+      // reappearing. The cards left behind close the gap on the same spring.
+      //
+      // Deliberately not wrapped in AnimatePresence: an exit animation keeps
+      // the old node alive while the new one mounts, and two live nodes with
+      // one layoutId is undefined behaviour that shows up as a ghost card.
+      layoutId={task.id}
+      layout
+      transition={SPRING}
+      onClick={() => onEdit?.(task)}
+      title="Click to edit · drag to move"
+      className={cn(
+        "card relative cursor-grab touch-none p-3 text-left",
+        "focus-visible:outline-2 focus-visible:outline-[var(--info)]",
+        dragging && "opacity-30",
+      )}
+    >
+      {body}
+    </motion.article>
   );
 }

@@ -20,16 +20,9 @@ export const ACCENT_VAR: Record<AccentKey, string> = {
   slate: "var(--muted)",
 };
 
-export const STATUS_ORDER: TaskStatus[] = [
-  "backlog",
-  "todo",
-  "in_progress",
-  "blocked",
-  "done",
-];
+export const STATUS_ORDER: TaskStatus[] = ["todo", "in_progress", "blocked", "done"];
 
 export const STATUS_LABEL: Record<TaskStatus, string> = {
-  backlog: "Backlog",
   todo: "To do",
   in_progress: "In progress",
   blocked: "Blocked",

@@ -104,7 +104,7 @@ export function useSemester() {
     });
     const atRisk = upcoming.filter((t) => {
       const d = daysUntil(toISODate(new Date(t.dueAt!)), today);
-      return d <= 3 && (t.status === "todo" || t.status === "backlog");
+      return d <= 3 && t.status === "todo";
     });
 
 

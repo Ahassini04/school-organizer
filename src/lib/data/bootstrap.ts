@@ -17,7 +17,8 @@ import {
  * Only ever replaces data that is still untouched sample data — see below.
  */
 // 3 filed the sample materials against teaching weeks for the course matrix.
-const SEED_VERSION = 3;
+// 4 dropped the Backlog column.
+const SEED_VERSION = 4;
 const VERSION_KEY = "deep-field:seed-version";
 const TOUCHED_KEY = "deep-field:user-touched";
 
@@ -97,5 +98,27 @@ export async function bootstrap(): Promise<void> {
 
   if (storedVersion() < SEED_VERSION && !hasUserTouched()) {
     await reseed();
+    return;
   }
+
+  await migrateBacklog();
+}
+
+/**
+ * The Backlog column is gone; anything parked there is To do now.
+ *
+ * This runs even when the user has touched their data, because unlike a seed
+ * refresh it cannot lose anything — and a task left on a status with no
+ * column would simply stop appearing on the board. Idempotent: once there is
+ * nothing left to move it does one read and returns.
+ */
+async function migrateBacklog(): Promise<void> {
+  const db = getAdapter();
+  const tasks = await db.list("tasks");
+  const stale = tasks.filter((t) => (t.status as string) === "backlog");
+  if (stale.length === 0) return;
+  await db.putMany(
+    "tasks",
+    stale.map((t) => ({ ...t, status: "todo" as const })),
+  );
 }

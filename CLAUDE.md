@@ -116,6 +116,21 @@
 - `src/lib/grades/projection.ts` — weighted standing and the UofT 4.0 scale.
 - The calendar and the board are two renderings of **one** `tasks` table.
   Don't fork them. (A timeline view was a third; it was removed.)
+- **The board moves a card with one animation, not two.** dnd-kit's default
+  `dropAnimation` flies the overlay back to where the *original* node still
+  is — the old column — and only then does React put the card in its new one,
+  so you see the move happen twice. `dropAnimation={null}` plus a shared
+  `layoutId` on the card hands the whole movement to Motion, and the cards
+  left behind close the gap on the same spring. Do not wrap those cards in
+  `AnimatePresence` with an `exit`: the exiting node stays alive while the new
+  one mounts, and two live nodes sharing a `layoutId` render as a ghost card.
+- **Statuses are To do / In progress / Blocked / Done.** Backlog was removed.
+  Dropping a status needs a migration in `bootstrap.ts`, not just a constant
+  edit — a task left on a status with no column stops appearing at all — and
+  that migration must run even when `hasUserTouched()`, because unlike a seed
+  refresh it cannot lose anything.
+- **Columns page.** Six cards, then a "N more" button. Done runs to dozens of
+  rows by December and nothing below the fold there is worth scrolling past.
 - **The calendar is anchored on a date, not an offset from today.**
   `calendarRange(view, anchor)` and `shiftAnchor(view, anchor, by)` in
   `src/lib/calendar/range.ts`, so the header can name the month it is showing.
