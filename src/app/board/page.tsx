@@ -40,6 +40,10 @@ export default function BoardPage() {
   const [dragging, setDragging] = useState<Task | null>(null);
   const [courseFilter, setCourseFilter] = useState<string | null>(null);
   const [draft, setDraft] = useState<TaskDraft | null>(null);
+  // A new task sorts to the end of its column, which on a paged column puts it
+  // past the fold — you would click "+ task", save, and watch nothing happen
+  // but the count tick up. The column you added to opens fully instead.
+  const [addedTo, setAddedTo] = useState<TaskStatus | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -128,9 +132,11 @@ export default function BoardPage() {
               tasks={columns.get(status) ?? []}
               semester={s}
               draggingId={dragging?.id ?? null}
-              onAdd={() =>
-                setDraft({ defaults: { status, courseId: courseFilter ?? undefined } })
-              }
+              showAll={addedTo === status}
+              onAdd={() => {
+                setAddedTo(status);
+                setDraft({ defaults: { status, courseId: courseFilter ?? undefined } });
+              }}
               onEdit={(t) => setDraft({ task: t })}
             />
           ))}
@@ -170,6 +176,7 @@ function Column({
   tasks,
   semester,
   draggingId,
+  showAll,
   onAdd,
   onEdit,
 }: {
@@ -177,6 +184,7 @@ function Column({
   tasks: Task[];
   semester: Sem;
   draggingId: string | null;
+  showAll: boolean;
   onAdd: () => void;
   onEdit: (t: Task) => void;
 }) {
@@ -186,7 +194,7 @@ function Column({
   // Done runs to dozens of rows by December and nothing below the fold there
   // is worth scrolling past, so every column pages rather than rendering the
   // whole term at once.
-  const shown = tasks.slice(0, limit);
+  const shown = showAll ? tasks : tasks.slice(0, limit);
   const rest = tasks.length - shown.length;
 
   return (

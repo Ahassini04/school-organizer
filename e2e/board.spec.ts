@@ -1,0 +1,114 @@
+import { test, expect, type Page } from "@playwright/test";
+
+/**
+ * Every test starts from a clean browser profile, so the seed is laid down
+ * fresh and the counts below are the seed's counts.
+ */
+async function gotoBoard(page: Page) {
+  await page.goto("/board/");
+  await expect(page.getByRole("heading", { name: "Board", level: 1 })).toBeVisible();
+  // The board renders from IndexedDB, which is populated on first paint.
+  await expect(page.locator(".card").first()).toBeVisible();
+}
+
+/** dnd-kit listens for pointer events and needs a real drag, not a drop. */
+async function dragCard(page: Page, card: ReturnType<Page["locator"]>, toColumn: string) {
+  const from = await card.boundingBox();
+  const target = page.locator("section", { has: page.getByText(toColumn, { exact: true }) });
+  const to = await target.boundingBox();
+  if (!from || !to) throw new Error("missing bounding box");
+
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  // Several steps: one jump does not clear dnd-kit's 5px activation constraint
+  // in a way that produces a drag rather than a click.
+  const tx = to.x + to.width / 2;
+  const ty = to.y + 120;
+  for (let i = 1; i <= 12; i++) {
+    await page.mouse.move(
+      from.x + from.width / 2 + ((tx - from.x - from.width / 2) * i) / 12,
+      from.y + from.height / 2 + ((ty - from.y - from.height / 2) * i) / 12,
+    );
+    await page.waitForTimeout(16);
+  }
+  await page.mouse.up();
+}
+
+/** Click "N more" until the column is showing everything. */
+async function expandFully(col: ReturnType<Page["locator"]>) {
+  for (let i = 0; i < 10; i++) {
+    const more = col.getByRole("button", { name: /\d+ more/ });
+    if ((await more.count()) === 0) return;
+    await more.click();
+  }
+}
+
+function column(page: Page, label: string) {
+  return page.locator("section", { has: page.getByText(label, { exact: true }) });
+}
+
+test("the board shows the four statuses and no Backlog", async ({ page }) => {
+  await gotoBoard(page);
+  for (const label of ["To do", "In progress", "Blocked", "Done"]) {
+    await expect(column(page, label)).toBeVisible();
+  }
+  await expect(page.getByText("Backlog", { exact: true })).toHaveCount(0);
+});
+
+test("a column pages instead of rendering every task", async ({ page }) => {
+  await gotoBoard(page);
+  const todo = column(page, "To do");
+  // Six cards, then a button offering the rest.
+  await expect(todo.locator(".card")).toHaveCount(6);
+  const more = todo.getByRole("button", { name: /\d+ more/ });
+  await expect(more).toBeVisible();
+  await more.click();
+  await expect(todo.locator(".card")).toHaveCount(12);
+});
+
+test("dragging a card moves it and the move survives a reload", async ({ page }) => {
+  await gotoBoard(page);
+  const todo = column(page, "To do");
+  const blocked = column(page, "Blocked");
+
+  const card = todo.locator(".card").first();
+  const title = (await card.locator("p").first().innerText()).trim();
+  const blockedBefore = await blocked.locator(".card").count();
+
+  await dragCard(page, card, "Blocked");
+
+  await expect(blocked.locator(".card")).toHaveCount(blockedBefore + 1);
+  await expect(blocked.getByText(title, { exact: true })).toBeVisible();
+
+  // The write goes through the optimistic mutation to IndexedDB; a reload is
+  // the only thing that proves it landed rather than just re-rendering.
+  await page.reload();
+  await expect(
+    column(page, "Blocked").getByText(title, { exact: true }),
+  ).toBeVisible();
+});
+
+test("a task created in the editor lands on the board and persists", async ({ page }) => {
+  await gotoBoard(page);
+  const todo = column(page, "To do");
+  await todo.getByRole("button", { name: /task/ }).click();
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const title = `E2E smoke ${Date.now()}`;
+  await dialog.getByLabel("Title").fill(title);
+  // The primary button reads "Add task" when creating and "Save" when editing.
+  await dialog.getByRole("button", { name: "Add task" }).click();
+
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(title, { exact: true })).toBeVisible();
+
+  // After a reload the column pages again and a freshly appended task sits
+  // past the fold, so open it before looking — the point here is that the
+  // write reached IndexedDB, not that it lands on the first page.
+  await page.reload();
+  const todoAfter = column(page, "To do");
+  await expect(todoAfter.locator(".card").first()).toBeVisible();
+  await expandFully(todoAfter);
+  await expect(todoAfter.getByText(title, { exact: true })).toBeVisible();
+});
