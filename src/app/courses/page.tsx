@@ -12,7 +12,7 @@ import { CourseWeeks } from "@/components/course-weeks";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
 import type { Assessment, ISODate, ResourceKind } from "@/lib/types";
 import { Chip, Dot, Empty, Meter, SectionLabel } from "@/components/ui/bits";
-import { ACCENT_VAR, MEETING_LABEL, hours, urgency } from "@/lib/ui";
+import { ACCENT_VAR, MEETING_LABEL, urgency } from "@/lib/ui";
 import { daysUntil, fmt, toISODate } from "@/lib/calendar/time";
 import type { Resource } from "@/lib/types";
 
@@ -258,9 +258,6 @@ function CourseDetail({ id }: { id: string }) {
                     className={`text-body min-w-0 flex-1 truncate ${t.status === "done" ? "text-faint line-through" : ""}`}
                   >
                     {t.title}
-                  </span>
-                  <span className="num text-faint text-micro">
-                    {hours(t.estimatedMinutes)}
                   </span>
                   {t.dueAt && t.status !== "done" && (
                     <span

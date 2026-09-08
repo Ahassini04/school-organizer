@@ -17,10 +17,15 @@
   --sunken: rgba(6, 18, 40, 0.42);
   /* The barrier: a solid low-opacity fill *under* the glass tint. Blur alone
      does not guarantee separation, so this is what puts a floor under the
-     contrast ratio no matter what the sky is doing behind it. At 0.30 the
-     panel is mostly sky — verify with the ratios above before lowering it
-     further. */
-  --barrier: rgba(10, 30, 62, 0.3);
+     contrast ratio no matter what the sky is doing behind it.
+
+     Do not reach for this knob to make the glass more transparent — it barely
+     moves the composite (0.30 to 0.14 shifts the surface by two units, because
+     the barrier colour is already close to the sky behind it). The *veil* is
+     what makes a panel look opaque, and thinning the veil raises contrast
+     instead of lowering it. Transparency and legibility pull the same way
+     there, which is why the veils below are so much thinner than they were. */
+  --barrier: rgba(10, 30, 62, 0.22);
 
   /* ink */
   /* Two ratios per step: against a typical blurred sky, and against the
@@ -29,14 +34,17 @@
      as its worst backdrop — and all four clear 4.5:1 there. Lightening this
      ramp is what paid for the thinner barrier below: the limit on how
      transparent the glass can be was the *text*, not the fill. */
-  --ink: #f2f6ff; /* 11.1:1 typical · 8.6:1 worst */
-  --ink-dim: #ccd9f0; /* 8.5:1 · 6.5:1 */
-  --muted: #b4c2dc; /* 6.7:1 · 5.2:1 */
-  --faint: #a7b8d2; /* 6.0:1 · 4.6:1 — the floor */
+  --ink: #f2f6ff; /* 14.4:1 typical · 8.5:1 worst */
+  --ink-dim: #ccd9f0; /* 10.9:1 · 6.5:1 */
+  --muted: #b4c2dc; /* 8.7:1 · 5.2:1 */
+  --faint: #a7b8d2; /* 7.7:1 · 4.6:1 — the floor */
 
   /* structure */
-  --line: rgba(150, 195, 255, 0.22);
-  --line-strong: rgba(160, 205, 255, 0.38);
+  /* With the fills this thin, the rim is doing most of the work of saying
+     "this is a pane of something" — so it is brighter than the fill it
+     borders, the way a real edge catches light. */
+  --line: rgba(162, 206, 255, 0.26);
+  --line-strong: rgba(178, 216, 255, 0.44);
   --track: rgba(127, 178, 255, 0.14);
 
   /* course accents — validated for CVD separation on #071426 */
@@ -205,27 +213,36 @@ h1 {
      unlayered that beat Tailwind's `fixed` utility — which is what threw
      dialogs, the palette and the focus pill out of position. */
   background:
-    radial-gradient(120% 170% at 14% -35%, rgba(150, 200, 255, 0.13) 0%, transparent 62%),
-    linear-gradient(rgba(127, 178, 255, 0.14), rgba(127, 178, 255, 0.06)), var(--barrier);
-  backdrop-filter: blur(16px) saturate(200%);
+    radial-gradient(120% 170% at 14% -35%, rgba(150, 200, 255, 0.09) 0%, transparent 62%),
+    linear-gradient(rgba(127, 178, 255, 0.09), rgba(127, 178, 255, 0.03)), var(--barrier);
+  backdrop-filter: blur(20px) saturate(190%);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow:
-    inset 0 1px 1px rgba(190, 222, 255, 0.22),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
-    0 8px 32px rgba(0, 0, 0, 0.3);
+    /* highlight: the lit top edge, brighter now that the fill is thinner */
+    inset 0 1px 0 rgba(214, 236, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 10px 34px rgba(0, 0, 0, 0.28);
 }
 /* ---- cards ----
    A card lives inside a panel, which has already blurred and floored the
    background. A second backdrop-filter would be a wasted composite on a board
    of thirty cards, and stacked blur reads muddy rather than layered. */
 .card {
-  background: rgba(127, 178, 255, 0.14);
-  border: 1px solid rgba(150, 195, 255, 0.2);
+  /* A card carries text, so it gets a barrier of its own. Without one it was
+     pure veil — it could only ever *lighten* what was behind it, and over the
+     bright corner of a panel that put `--faint` at 3.96:1. With the barrier it
+     pulls toward its own tint instead: lighter over dark sky, darker over a
+     bright patch, which is both what glass actually does and what keeps the
+     floor from moving. */
+  background:
+    linear-gradient(rgba(127, 178, 255, 0.1), rgba(127, 178, 255, 0.04)),
+    rgba(9, 24, 48, 0.3);
+  border: 1px solid rgba(162, 206, 255, 0.24);
   border-radius: var(--radius);
   box-shadow:
-    inset 0 1px 1px rgba(190, 222, 255, 0.18),
-    0 4px 16px rgba(0, 0, 0, 0.14);
+    inset 0 1px 0 rgba(214, 236, 255, 0.26),
+    0 4px 16px rgba(0, 0, 0, 0.16);
   /* Deliberately no `transform` here. dnd-kit drives transform during a drag
      and the drag overlay sets its own scale; transitioning it made the overlay
      animate its scale on mount, which is the pop that read as jank. */
@@ -235,12 +252,17 @@ h1 {
     box-shadow 0.16s ease,
     opacity 0.16s ease;
 }
+/* Hover lifts mostly through the rim and the shadow. The fill only moves a
+   little, because past 0.12 the card gets bright enough to fail contrast on a
+   lit panel corner. */
 .card:hover {
-  background: rgba(127, 178, 255, 0.19);
+  background:
+    linear-gradient(rgba(127, 178, 255, 0.12), rgba(127, 178, 255, 0.06)),
+    rgba(9, 24, 48, 0.3);
   border-color: var(--line-strong);
   box-shadow:
-    inset 0 1px 1px rgba(190, 222, 255, 0.26),
-    0 10px 28px rgba(0, 0, 0, 0.24);
+    inset 0 1px 0 rgba(220, 240, 255, 0.38),
+    0 12px 30px rgba(0, 0, 0, 0.26);
 }
 
 /* ---- glass ----
@@ -261,15 +283,16 @@ h1 {
   /* Barely a fill. The colour you see is the sky coming through, which is the
      whole point of "clear" — a tinted slab is just a grey bar with a blur. */
   background:
-    radial-gradient(120% 180% at 18% -40%, rgba(150, 200, 255, 0.16) 0%, transparent 68%),
-    rgba(127, 178, 255, 0.1);
-  backdrop-filter: blur(24px) saturate(180%);
+    radial-gradient(120% 180% at 18% -40%, rgba(150, 200, 255, 0.1) 0%, transparent 68%),
+    linear-gradient(rgba(127, 178, 255, 0.06), rgba(127, 178, 255, 0.06)),
+    rgba(8, 22, 46, 0.16);
+  backdrop-filter: blur(30px) saturate(190%);
   border: 1px solid var(--line);
   box-shadow:
     /* highlight: the lit top edge of a bevelled slab */
-    inset 0 1px 0 rgba(200, 228, 255, 0.26),
+    inset 0 1px 0 rgba(214, 236, 255, 0.32),
     /* shadow: the underside, so it reads as thickness not as a border */ inset 0 -1px 0
-      rgba(0, 0, 0, 0.22),
+      rgba(0, 0, 0, 0.2),
     /* the slab casting onto what is behind it */ 0 8px 28px -14px rgba(0, 0, 0, 0.7);
 }
 
@@ -281,13 +304,13 @@ h1 {
    software renderer, and text over a see-through menu is unreadable. */
 .glass-menu {
   background:
-    radial-gradient(120% 160% at 15% -30%, rgba(150, 200, 255, 0.12) 0%, transparent 62%),
-    linear-gradient(160deg, rgba(127, 178, 255, 0.14) 0%, rgba(127, 178, 255, 0.06) 100%),
-    rgba(10, 26, 50, 0.94);
-  backdrop-filter: blur(40px) saturate(180%);
+    radial-gradient(120% 160% at 15% -30%, rgba(150, 200, 255, 0.06) 0%, transparent 62%),
+    linear-gradient(160deg, rgba(127, 178, 255, 0.08) 0%, rgba(127, 178, 255, 0.03) 100%),
+    rgba(10, 26, 50, 0.88);
+  backdrop-filter: blur(48px) saturate(190%);
   border: 1px solid var(--line-strong);
   box-shadow:
-    inset 0 1px 0 rgba(200, 228, 255, 0.24),
+    inset 0 1px 0 rgba(214, 236, 255, 0.3),
     inset 0 -1px 0 rgba(0, 0, 0, 0.28),
     0 24px 48px -20px rgba(0, 0, 0, 0.9),
     0 4px 12px -6px rgba(0, 0, 0, 0.55);

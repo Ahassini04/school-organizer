@@ -28,13 +28,27 @@
   the focus pill out of position. If a surface needs a decorative layer, use an
   extra `background` layer rather than an absolutely-positioned pseudo-element.
 - **Barrier under the glass.** Every surface that carries text is a solid
-  low-opacity fill (`--barrier`) with the white veil and blur on top. Blur is
+  low-opacity fill (`--barrier`) with the veil and blur on top. Blur is
   not separation on its own: over a bright patch of star field, pure
-  translucency drops below 4.5:1 and you cannot predict when.
-- **Blur is what buys legibility, not opacity.** At 24px the star field behind
+  translucency drops below 4.5:1 and you cannot predict when. `.card` had no
+  barrier of its own for a while — it was pure veil, so it could only ever
+  *lighten* what was behind it, and over the lit corner of a panel that put
+  `--faint` at 3.96:1. A surface with a barrier pulls toward its own tint
+  instead: lighter over dark sky, darker over a bright patch.
+- **To make the glass more transparent, thin the veil, not the barrier.**
+  The barrier is close in colour to the sky behind it, so it barely moves the
+  composite — 0.30 to 0.14 shifts the surface by two units. The veil is what
+  makes a panel look like a slab. Thinning it makes the panel *both* more
+  transparent and higher contrast, because the surface gets darker under light
+  text; the two goals pull the same way. Re-run the numbers before shipping a
+  change to any fill: the floor is `--faint` over the brightest patch a
+  blurred star cluster produces, not over a typical one.
+- **Blur is what buys legibility, not opacity.** At 20px the star field behind
   a panel collapses into a smooth wash with no high-frequency detail left to
-  fight the type, so a 0.07 fill reads fine. An earlier pass needed a
+  fight the type, so a 0.09 fill reads fine. An earlier pass needed a
   near-opaque fill only because its blur was 7px and the stars survived it.
+  There is a ceiling too: past ~24px the backdrop is so flat that transparent
+  and opaque look identical, and the material stops reading as glass at all.
 - **Clear over the sky, frosted over content.** `.glass` is nearly unfilled,
   because behind it is only our own dark low-contrast sky, so legibility is
   predictable. `.glass-menu` is near-opaque, because translucency over unknown
@@ -75,8 +89,13 @@
 - `src/lib/calendar/occurrences.ts` — recurrence expansion. Any change here needs
   a test; the reading-week and DST cases already exist.
 - `src/lib/grades/projection.ts` — weighted standing and the UofT 4.0 scale.
-- The calendar, board and timeline are three renderings of **one** `tasks` table.
-  `startAt` + `dueAt` is what makes a timeline bar spannable. Don't fork them.
+- The calendar and the board are two renderings of **one** `tasks` table.
+  Don't fork them. (A timeline view was a third; it was removed.)
+- **The calendar is anchored on a date, not an offset from today.**
+  `calendarRange(view, anchor)` and `shiftAnchor(view, anchor, by)` in
+  `src/lib/calendar/range.ts`, so the header can name the month it is showing.
+  A month step normalises to the 1st before adding, which is what stops
+  31 January from landing in March.
 
 ## Constraints
 

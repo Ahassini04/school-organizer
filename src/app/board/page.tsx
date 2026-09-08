@@ -18,7 +18,7 @@ import { usePut } from "@/hooks/use-data";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
 import { AddButton } from "@/components/ui/form";
 import { Chip, Dot, SectionLabel } from "@/components/ui/bits";
-import { ACCENT_VAR, STATUS_LABEL, STATUS_ORDER, cn, hours, urgency } from "@/lib/ui";
+import { ACCENT_VAR, STATUS_LABEL, STATUS_ORDER, cn, urgency } from "@/lib/ui";
 import { daysUntil, toISODate } from "@/lib/calendar/time";
 import type { Task, TaskStatus } from "@/lib/types";
 
@@ -161,7 +161,6 @@ function Column({
   onEdit: (t: Task) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
-  const estimate = tasks.reduce((n, t) => n + (t.estimatedMinutes ?? 0), 0);
 
   return (
     <section
@@ -173,10 +172,7 @@ function Column({
     >
       <SectionLabel
         right={
-          <span className="num text-faint text-micro">
-            {tasks.length}
-            {estimate > 0 && ` · ${hours(estimate)}`}
-          </span>
+          <span className="num text-faint text-micro">{tasks.length}</span>
         }
       >
         {STATUS_LABEL[status]}
@@ -237,11 +233,6 @@ function Card({
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {course && <Chip color={color}>{course.code}</Chip>}
-        {task.estimatedMinutes ? (
-          <span className="num text-faint text-micro">
-            {hours(task.estimatedMinutes)}
-          </span>
-        ) : null}
         {task.dueAt && !done && (
           <span
             className="num text-micro ml-auto"

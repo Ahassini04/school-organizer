@@ -56,14 +56,10 @@ function TaskForm({
   const [priority, setPriority] = useState<Priority>(t?.priority ?? "medium");
   const [start, setStart] = useState(iso(t?.startAt ?? d.startAt));
   const [due, setDue] = useState(iso(t?.dueAt ?? d.dueAt));
-  const [estimate, setEstimate] = useState(
-    t?.estimatedMinutes ? String(t.estimatedMinutes / 60) : "",
-  );
   const [labelIds, setLabelIds] = useState<string[]>(t?.labelIds ?? []);
 
   function save() {
     if (!title.trim()) return;
-    const hours = Number(estimate);
     const next: Task = {
       id: editing?.id ?? newId("task"),
       semesterId,
@@ -74,8 +70,6 @@ function TaskForm({
       priority,
       startAt: start ? atTime(start, "09:00").toISOString() : undefined,
       dueAt: due ? atTime(due, "23:59").toISOString() : undefined,
-      estimatedMinutes:
-        Number.isFinite(hours) && hours > 0 ? Math.round(hours * 60) : undefined,
       actualMinutes: editing?.actualMinutes ?? 0,
       labelIds,
       position: editing?.position ?? positionAfter(allTasks.map((t) => t.position)),
@@ -148,7 +142,7 @@ function TaskForm({
       </Row>
 
       <Row>
-        <Field label="Start" hint="Sets the left edge on the timeline">
+        <Field label="Start" hint="When you plan to begin">
           <Input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
         </Field>
         <Field label="Due">
@@ -156,28 +150,16 @@ function TaskForm({
         </Field>
       </Row>
 
-      <Row>
-        <Field label="Estimate (hours)">
-          <Input
-            type="number"
-            min={0}
-            step={0.5}
-            value={estimate}
-            placeholder="—"
-            onChange={(e) => setEstimate(e.target.value)}
-          />
-        </Field>
-        <Field label="Priority">
-          <Select
-            value={priority}
-            onChange={(e) => setPriority(e.target.value as Priority)}
-            options={(["low", "medium", "high"] as Priority[]).map((p) => ({
-              value: p,
-              label: PRIORITY_LABEL[p],
-            }))}
-          />
-        </Field>
-      </Row>
+      <Field label="Priority">
+        <Select
+          value={priority}
+          onChange={(e) => setPriority(e.target.value as Priority)}
+          options={(["low", "medium", "high"] as Priority[]).map((p) => ({
+            value: p,
+            label: PRIORITY_LABEL[p],
+          }))}
+        />
+      </Field>
 
       <Field label="Labels">
         <div className="flex flex-wrap gap-1.5">

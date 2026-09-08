@@ -16,13 +16,21 @@ import {
 import { ACCENT_VAR, MEETING_LABEL, cn, urgency } from "@/lib/ui";
 import { CalendarGrid } from "@/components/calendar-grid";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
-import { calendarRange, type CalendarView } from "@/lib/calendar/range";
-import { addMonthsISO, atTime, daysUntil, fmt, toISODate } from "@/lib/calendar/time";
+import {
+  calendarRange,
+  monthKey,
+  monthsInRange,
+  shiftAnchor,
+  type CalendarView,
+} from "@/lib/calendar/range";
+import { atTime, daysUntil, fmt, monthBounds, toISODate } from "@/lib/calendar/time";
+import type { ISODate } from "@/lib/types";
 
 export default function Overview() {
   const s = useSemester();
   const [view, setView] = useState<CalendarView>("month");
-  const [offset, setOffset] = useState(0);
+  // A real date, not an offset from today, so the header can name the month.
+  const [anchor, setAnchor] = useState<ISODate>(() => monthBounds(s.today).start);
   const [draft, setDraft] = useState<TaskDraft | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
 
@@ -34,9 +42,12 @@ export default function Overview() {
       return next;
     });
 
-  const range = useMemo(
-    () => calendarRange(view, offset, s.today),
-    [view, offset, s.today],
+  const range = useMemo(() => calendarRange(view, anchor), [view, anchor]);
+
+  // The months the term actually spans, so you can jump straight to November.
+  const termMonths = useMemo(
+    () => monthsInRange(s.semester.startDate, s.semester.endDate),
+    [s.semester.startDate, s.semester.endDate],
   );
 
   if (s.loading) return <p className="label">Loading…</p>;
@@ -100,36 +111,78 @@ export default function Overview() {
 
       {/* ---- the calendar, in place of the charts ---- */}
       <section>
-        <SectionLabel
-          right={
-            <div className="flex items-center gap-1.5">
-              <button onClick={() => setOffset((o) => o - 1)} className="nav-btn">
-                ←
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="flex items-baseline gap-3">
+            <h2 className="text-h2 leading-none font-semibold tracking-tight">
+              {view === "month"
+                ? fmt.monthYear(anchor)
+                : `${fmt.full(range.start)} — ${fmt.full(range.end)}`}
+            </h2>
+            {view === "month" && (
+              <span className="num text-faint text-meta">
+                {fmt.full(range.start)} — {fmt.full(range.end)}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setAnchor((a) => shiftAnchor(view, a, -1))}
+              className="nav-btn"
+              aria-label={view === "month" ? "Previous month" : "Previous week"}
+            >
+              ←
+            </button>
+            <button
+              onClick={() =>
+                setAnchor(view === "month" ? monthBounds(s.today).start : s.today)
+              }
+              className="nav-btn"
+            >
+              today
+            </button>
+            <button
+              onClick={() => setAnchor((a) => shiftAnchor(view, a, 1))}
+              className="nav-btn"
+              aria-label={view === "month" ? "Next month" : "Next week"}
+            >
+              →
+            </button>
+            <span className="bg-line mx-1 h-4 w-px" />
+            {(["week", "month"] as CalendarView[]).map((v) => (
+              <button
+                key={v}
+                onClick={() => {
+                  setAnchor((a) => (v === "month" ? monthBounds(a).start : a));
+                  setView(v);
+                }}
+                className={cn("nav-btn", view === v && "!text-ink !border-line-strong")}
+              >
+                {v}
               </button>
-              <button onClick={() => setOffset(0)} className="nav-btn">
-                today
+            ))}
+          </div>
+        </div>
+
+        {/* Every month of the term, so navigating to November is one click. */}
+        {view === "month" && (
+          <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+            {termMonths.map((m) => (
+              <button
+                key={m}
+                onClick={() => setAnchor(m)}
+                className={cn(
+                  "num text-micro rounded-full border px-2.5 py-1 transition-colors",
+                  monthKey(m) === monthKey(anchor)
+                    ? "border-line-strong text-ink bg-[rgba(127,178,255,0.14)]"
+                    : "border-line text-muted hover:text-ink",
+                )}
+              >
+                {fmt.monthShort(m)}
               </button>
-              <button onClick={() => setOffset((o) => o + 1)} className="nav-btn">
-                →
-              </button>
-              <span className="bg-line mx-1 h-4 w-px" />
-              {(["week", "month"] as CalendarView[]).map((v) => (
-                <button
-                  key={v}
-                  onClick={() => {
-                    setView(v);
-                    setOffset(0);
-                  }}
-                  className={cn("nav-btn", view === v && "!text-ink !border-line-strong")}
-                >
-                  {v}
-                </button>
-              ))}
-            </div>
-          }
-        >
-          {fmt.full(range.start)} — {fmt.full(range.end)}
-        </SectionLabel>
+            ))}
+          </div>
+        )}
+
         <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
           {s.courses.map((c) => (
             <button
@@ -149,9 +202,7 @@ export default function Overview() {
         </div>
         <CalendarGrid
           range={range}
-          focusMonth={
-            view === "month" ? addMonthsISO(s.today, offset).slice(0, 7) : undefined
-          }
+          focusMonth={view === "month" ? monthKey(anchor) : undefined}
           hidden={hidden}
           onDayClick={(d) =>
             setDraft({ defaults: { dueAt: atTime(d, "23:59").toISOString() } })

@@ -10,7 +10,6 @@ import { addDaysISO, dayOfWeek } from "@/lib/calendar/time";
  *   @token   course, matched on code then title
  *   #token   label, matched on name
  *   !token   priority — high/med/low (h/m/l)
- *   Nh / Nm  estimate, hours or minutes
  *   a date   today | tomorrow | tmr | mon..sun | next <day> | in N days
  *            | YYYY-MM-DD | "sep 25" | "25 sep"
  */
@@ -20,7 +19,6 @@ export interface QuickTask {
   labelIds: string[];
   priority: Priority;
   dueDate?: ISODate;
-  estimatedMinutes?: number;
 }
 
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -155,14 +153,6 @@ export function parseQuickTask(
     // !priority
     if (w.startsWith("!") && PRIORITY_WORDS[w.slice(1)]) {
       out.priority = PRIORITY_WORDS[w.slice(1)];
-      continue;
-    }
-
-    // estimate: 3h, 1.5h, 90m
-    const est = /^(\d+(?:\.\d+)?)(h|hr|hrs|m|min|mins)$/.exec(w);
-    if (est) {
-      const n = Number(est[1]);
-      out.estimatedMinutes = est[2].startsWith("h") ? Math.round(n * 60) : Math.round(n);
       continue;
     }
 

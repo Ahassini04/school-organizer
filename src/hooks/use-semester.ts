@@ -107,7 +107,6 @@ export function useSemester() {
       return d <= 3 && (t.status === "todo" || t.status === "backlog");
     });
 
-    const loggedMinutes = taskList.reduce((n, t) => n + (t.actualMinutes || 0), 0);
 
     return {
       loading:
@@ -136,7 +135,6 @@ export function useSemester() {
       upcoming,
       dueThisWeek,
       atRisk,
-      loggedMinutes,
     };
   }, [
     courses.data,

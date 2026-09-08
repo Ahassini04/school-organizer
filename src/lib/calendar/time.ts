@@ -70,6 +70,7 @@ export const fmt = {
   dayShort: (d: ISODate) => format(fromISODate(d), "EEE"),
   dayLetter: (d: ISODate) => format(fromISODate(d), "EEEEE"),
   monthShort: (d: ISODate) => format(fromISODate(d), "MMM"),
+  monthYear: (d: ISODate) => format(fromISODate(d), "MMMM yyyy"),
   full: (d: ISODate) => format(fromISODate(d), "EEE d MMM"),
   longDate: (d: ISODate) => format(fromISODate(d), "EEEE d MMMM yyyy"),
   time: (iso: ISOInstant) => format(new TZDate(parseISO(iso), TZ), "HH:mm"),

@@ -9,7 +9,7 @@ import { parseQuickTask } from "@/lib/quick-parse";
 import { atTime, fmt, nowInToronto, toISODate } from "@/lib/calendar/time";
 import { newId, positionAfter } from "@/lib/id";
 import { useFocus } from "@/lib/focus-store";
-import { ACCENT_VAR, hours, PRIORITY_LABEL } from "@/lib/ui";
+import { ACCENT_VAR, PRIORITY_LABEL } from "@/lib/ui";
 import type { Task } from "@/lib/types";
 
 /** Lets the header button open the palette without lifting its state. */
@@ -82,7 +82,6 @@ export function CommandPalette() {
       status: "todo",
       priority: draft.priority,
       dueAt: draft.dueDate ? atTime(draft.dueDate, "23:59").toISOString() : undefined,
-      estimatedMinutes: draft.estimatedMinutes,
       actualMinutes: 0,
       labelIds: draft.labelIds,
       position: positionAfter((tasks.data ?? []).map((t) => t.position)),
@@ -138,7 +137,6 @@ export function CommandPalette() {
                   </span>
                 )}
                 {draft.dueDate && <span>{fmt.full(draft.dueDate)}</span>}
-                {draft.estimatedMinutes && <span>{hours(draft.estimatedMinutes)}</span>}
                 {draft.priority !== "medium" && (
                   <span>{PRIORITY_LABEL[draft.priority]}</span>
                 )}

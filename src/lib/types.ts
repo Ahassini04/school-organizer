@@ -82,7 +82,6 @@ export interface Task {
   startAt?: ISOInstant;
   /** Due date. Drives the timeline bar's right edge and calendar placement. */
   dueAt?: ISOInstant;
-  estimatedMinutes?: number;
   actualMinutes: number;
   labelIds: string[];
   /** Sparse float so reordering never rewrites siblings. */

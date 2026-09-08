@@ -27,7 +27,6 @@ function t(
   priority: Task["priority"],
   start: string,
   due: string,
-  estimate: number,
   actual: number,
   labelIds: string[],
 ): Task {
@@ -41,7 +40,6 @@ function t(
     priority,
     startAt: start ? `${start}T13:00:00.000Z` : undefined,
     dueAt: due ? `${due}T03:59:00.000Z` : undefined,
-    estimatedMinutes: estimate,
     actualMinutes: actual,
     labelIds,
     position: seq * 1000,
@@ -294,7 +292,7 @@ export const SEED_ASSESSMENTS: Assessment[] = [
 
 export const SEED_TASKS: Task[] = [
   // ---- done: weeks 1-6, so progress charts and focus history have shape ----
-  t("A1 — Scanner", "course-1", "done", "high", "2026-09-14", "2026-09-25", 420, 455, [
+  t("A1 — Scanner", "course-1", "done", "high", "2026-09-14", "2026-09-25", 455, [
     "label-1",
   ]),
   t(
@@ -304,7 +302,6 @@ export const SEED_TASKS: Task[] = [
     "medium",
     "2026-09-08",
     "2026-09-18",
-    180,
     150,
     ["label-2"],
   ),
@@ -315,31 +312,22 @@ export const SEED_TASKS: Task[] = [
     "medium",
     "2026-09-21",
     "2026-09-30",
-    300,
     320,
     ["label-3"],
   ),
-  t(
-    "Set up xv6 toolchain",
-    "course-2",
-    "done",
-    "low",
-    "2026-09-09",
-    "2026-09-11",
-    60,
-    95,
-    ["label-5"],
-  ),
-  t("Problem Set 1", "course-3", "done", "medium", "2026-09-14", "2026-09-18", 150, 130, [
+  t("Set up xv6 toolchain", "course-2", "done", "low", "2026-09-09", "2026-09-11", 95, [
+    "label-5",
+  ]),
+  t("Problem Set 1", "course-3", "done", "medium", "2026-09-14", "2026-09-18", 130, [
     "label-1",
   ]),
-  t("Problem Set 2", "course-3", "done", "medium", "2026-09-21", "2026-09-25", 150, 165, [
+  t("Problem Set 2", "course-3", "done", "medium", "2026-09-21", "2026-09-25", 165, [
     "label-1",
   ]),
-  t("Problem Set 3", "course-3", "done", "medium", "2026-09-28", "2026-10-02", 150, 140, [
+  t("Problem Set 3", "course-3", "done", "medium", "2026-09-28", "2026-10-02", 140, [
     "label-1",
   ]),
-  t("Quiz 1 revision", "course-3", "done", "low", "2026-09-30", "2026-10-02", 90, 75, [
+  t("Quiz 1 revision", "course-3", "done", "low", "2026-09-30", "2026-10-02", 75, [
     "label-4",
   ]),
 
@@ -351,7 +339,6 @@ export const SEED_TASKS: Task[] = [
     "high",
     "2026-10-13",
     "2026-10-23",
-    480,
     195,
     ["label-1"],
   ),
@@ -362,7 +349,6 @@ export const SEED_TASKS: Task[] = [
     "high",
     "2026-10-19",
     "2026-10-28",
-    360,
     90,
     ["label-3"],
   ),
@@ -373,26 +359,17 @@ export const SEED_TASKS: Task[] = [
     "high",
     "2026-10-14",
     "2026-10-20",
-    300,
     45,
     ["label-4"],
   ),
 
   // ---- queued, spread across the middle of term ----
-  t("Problem Set 4", "course-3", "todo", "medium", "2026-10-26", "2026-10-30", 180, 0, [
+  t("Problem Set 4", "course-3", "todo", "medium", "2026-10-26", "2026-10-30", 0, [
     "label-1",
   ]),
-  t(
-    "Read Dragon Book ch. 4",
-    "course-1",
-    "todo",
-    "low",
-    "2026-10-16",
-    "2026-10-22",
-    120,
-    0,
-    ["label-2"],
-  ),
+  t("Read Dragon Book ch. 4", "course-1", "todo", "low", "2026-10-16", "2026-10-22", 0, [
+    "label-2",
+  ]),
   t(
     "Midterm revision — compilers",
     "course-1",
@@ -400,21 +377,12 @@ export const SEED_TASKS: Task[] = [
     "high",
     "2026-10-29",
     "2026-11-05",
-    420,
     0,
     ["label-4"],
   ),
-  t(
-    "Midterm revision — OS",
-    "course-2",
-    "todo",
-    "high",
-    "2026-10-27",
-    "2026-11-03",
-    400,
-    0,
-    ["label-4"],
-  ),
+  t("Midterm revision — OS", "course-2", "todo", "high", "2026-10-27", "2026-11-03", 0, [
+    "label-4",
+  ]),
   t(
     "Lab 3 — Virtual memory",
     "course-2",
@@ -422,25 +390,16 @@ export const SEED_TASKS: Task[] = [
     "medium",
     "2026-11-09",
     "2026-11-18",
-    360,
     0,
     ["label-3"],
   ),
-  t(
-    "A3 — Code generation",
-    "course-1",
-    "todo",
-    "high",
-    "2026-11-09",
-    "2026-11-20",
-    540,
-    0,
-    ["label-1"],
-  ),
-  t("Problem Set 5", "course-3", "todo", "medium", "2026-11-02", "2026-11-06", 180, 0, [
+  t("A3 — Code generation", "course-1", "todo", "high", "2026-11-09", "2026-11-20", 0, [
     "label-1",
   ]),
-  t("Problem Set 6", "course-3", "todo", "medium", "2026-11-16", "2026-11-20", 180, 0, [
+  t("Problem Set 5", "course-3", "todo", "medium", "2026-11-02", "2026-11-06", 0, [
+    "label-1",
+  ]),
+  t("Problem Set 6", "course-3", "todo", "medium", "2026-11-16", "2026-11-20", 0, [
     "label-1",
   ]),
   t(
@@ -450,7 +409,6 @@ export const SEED_TASKS: Task[] = [
     "low",
     "2026-11-09",
     "2026-11-15",
-    150,
     0,
     ["label-2"],
   ),
@@ -463,7 +421,6 @@ export const SEED_TASKS: Task[] = [
     "medium",
     "2026-10-19",
     "2026-10-21",
-    30,
     0,
     ["label-7"],
   ),
@@ -474,30 +431,27 @@ export const SEED_TASKS: Task[] = [
     "medium",
     "2026-11-02",
     "2026-11-09",
-    90,
     0,
     ["label-6"],
   ),
 
   // ---- backlog: undated, so the board has depth without cluttering dates ----
   {
-    ...t("Review scheduling lecture notes", "course-2", "backlog", "low", "", "", 60, 0, [
+    ...t("Review scheduling lecture notes", "course-2", "backlog", "low", "", "", 0, [
       "label-4",
     ]),
   },
   {
-    ...t("Book TA office hours for A3", undefined, "backlog", "medium", "", "", 15, 0, [
+    ...t("Book TA office hours for A3", undefined, "backlog", "medium", "", "", 0, [
       "label-5",
       "label-7",
     ]),
   },
   {
-    ...t("Skim past final papers", "course-1", "backlog", "low", "", "", 120, 0, [
-      "label-4",
-    ]),
+    ...t("Skim past final papers", "course-1", "backlog", "low", "", "", 0, ["label-4"]),
   },
   {
-    ...t("Ask about Q4 on PS5", "course-3", "backlog", "low", "", "", 20, 0, ["label-7"]),
+    ...t("Ask about Q4 on PS5", "course-3", "backlog", "low", "", "", 0, ["label-7"]),
   },
 
   // ---- end of term ----
@@ -508,21 +462,12 @@ export const SEED_TASKS: Task[] = [
     "high",
     "2026-12-01",
     "2026-12-14",
-    720,
     0,
     ["label-4"],
   ),
-  t(
-    "Final revision — OS",
-    "course-2",
-    "todo",
-    "high",
-    "2026-12-01",
-    "2026-12-11",
-    720,
-    0,
-    ["label-4"],
-  ),
+  t("Final revision — OS", "course-2", "todo", "high", "2026-12-01", "2026-12-11", 0, [
+    "label-4",
+  ]),
   t(
     "Final revision — complex analysis",
     "course-3",
@@ -530,7 +475,6 @@ export const SEED_TASKS: Task[] = [
     "high",
     "2026-12-03",
     "2026-12-17",
-    600,
     0,
     ["label-4"],
   ),

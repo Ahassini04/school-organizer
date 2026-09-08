@@ -40,11 +40,10 @@ describe("parseQuickTask", () => {
   });
 
   it("pulls out every token and leaves a clean title", () => {
-    const r = parse("A3 code generation @csc488 fri 6h !high #assignment");
+    const r = parse("A3 code generation @csc488 fri !high #assignment");
     expect(r.title).toBe("A3 code generation");
     expect(r.courseId).toBe("c1");
     expect(r.dueDate).toBe("2026-10-16"); // the coming Friday
-    expect(r.estimatedMinutes).toBe(360);
     expect(r.priority).toBe("high");
     expect(r.labelIds).toEqual(["l1"]);
   });
@@ -86,10 +85,14 @@ describe("parseQuickTask", () => {
     expect(r.labelIds).toEqual([]);
   });
 
-  it("accepts minutes and drops the 'due' connector", () => {
-    const r = parse("quiz revision due friday 90m");
+  it("drops the 'due' connector but keeps the rest of the title", () => {
+    const r = parse("quiz revision due friday");
     expect(r.title).toBe("quiz revision");
-    expect(r.estimatedMinutes).toBe(90);
     expect(r.dueDate).toBe("2026-10-16");
+  });
+
+  it("leaves a duration in the title now that estimates are gone", () => {
+    // "3h" used to be swallowed as an estimate; it is ordinary words now.
+    expect(parse("lab 3h session mon").title).toBe("lab 3h session");
   });
 });
