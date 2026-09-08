@@ -17,17 +17,22 @@
   --sunken: rgba(6, 18, 40, 0.42);
   /* The barrier: a solid low-opacity fill *under* the glass tint. Blur alone
      does not guarantee separation, so this is what puts a floor under the
-     contrast ratio no matter what the sky is doing behind it. */
-  --barrier: rgba(10, 30, 62, 0.55);
+     contrast ratio no matter what the sky is doing behind it. At 0.30 the
+     panel is mostly sky — verify with the ratios above before lowering it
+     further. */
+  --barrier: rgba(10, 30, 62, 0.3);
 
   /* ink */
-  /* Ratios measured against the composited glass surface — sky, then barrier,
-     then veil — not against the raw ground: text sits on the panel, not on the
-     sky. All four clear 4.5:1 over a mid-bright patch of star field. */
-  --ink: #eef4ff; /* 11.0:1 */
-  --ink-dim: #c6d4ec; /* 8.1:1 */
-  --muted: #9db0cd; /* 5.5:1 */
-  --faint: #93a6c4; /* 4.9:1 — the floor; was 3.9:1 and failed */
+  /* Two ratios per step: against a typical blurred sky, and against the
+     brightest patch a blurred star cluster realistically produces. The second
+     is the one that matters — a translucent panel's contrast is only as good
+     as its worst backdrop — and all four clear 4.5:1 there. Lightening this
+     ramp is what paid for the thinner barrier below: the limit on how
+     transparent the glass can be was the *text*, not the fill. */
+  --ink: #f2f6ff; /* 11.1:1 typical · 8.6:1 worst */
+  --ink-dim: #ccd9f0; /* 8.5:1 · 6.5:1 */
+  --muted: #b4c2dc; /* 6.7:1 · 5.2:1 */
+  --faint: #a7b8d2; /* 6.0:1 · 4.6:1 — the floor */
 
   /* structure */
   --line: rgba(150, 195, 255, 0.22);
@@ -202,7 +207,7 @@ h1 {
   background:
     radial-gradient(120% 170% at 14% -35%, rgba(150, 200, 255, 0.13) 0%, transparent 62%),
     linear-gradient(rgba(127, 178, 255, 0.14), rgba(127, 178, 255, 0.06)), var(--barrier);
-  backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(200%);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow:
@@ -215,7 +220,7 @@ h1 {
    background. A second backdrop-filter would be a wasted composite on a board
    of thirty cards, and stacked blur reads muddy rather than layered. */
 .card {
-  background: rgba(127, 178, 255, 0.12);
+  background: rgba(127, 178, 255, 0.14);
   border: 1px solid rgba(150, 195, 255, 0.2);
   border-radius: var(--radius);
   box-shadow:
