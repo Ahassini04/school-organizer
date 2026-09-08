@@ -10,6 +10,13 @@
   slots or re-validate the whole palette.
 - **Semantic colour is separate from course colour.** `--ok/--warn/--danger`
   signal urgency. Never reuse a course accent to mean "late".
+- **Glass is blur + translucency + a specular edge, and nothing more.** Real
+  Liquid Glass also refracts; the web cannot — no `backdrop-filter` function
+  displaces a pixel, and the SVG `feDisplacementMap` workaround only works as a
+  backdrop-filter in Chrome. Never let `backdrop-filter` do load-bearing work:
+  it does not paint under a software renderer, so a surface's base fill must be
+  opaque enough to read on its own. `.glass` for surfaces over the sky,
+  `.glass-menu` for anything overlapping content.
 - **Elevation, not glow.** Panels are raised off the sky with a lit top edge,
   a hairline border and a dark downward shadow. That is depth. What stays
   banned is *bloom*: coloured light leaking outward from an element,
@@ -33,6 +40,12 @@
 ## Architecture
 
 - `src/lib/types.ts` is the single source of truth for the domain model.
+- **Semester is the top-level scope.** `useSemester()` resolves the active term
+  (explicit choice → `isActive` row → newest → the seed constant) and filters
+  every collection it returns; meetings, resources and assessments scope by
+  which courses survived. Views must take `semesterId` from `s.semester.id`
+  when writing, never from the seed constant — that is what keeps a new term
+  empty instead of quietly sharing Fall 2026's data.
 - `src/lib/data/` — the `DataAdapter` interface plus implementations. Views must
   go through `src/hooks/use-data.ts`, never touch an adapter directly.
 - `src/lib/calendar/occurrences.ts` — recurrence expansion. Any change here needs

@@ -80,7 +80,7 @@ export function FocusTimer() {
     return (
       <button
         onClick={() => focus.setOpen(true)}
-        className="num border-line text-muted hover:border-line-strong hover:text-ink text-meta fixed right-5 bottom-5 z-40 rounded-full border bg-[#0a1729] px-3.5 py-2 tracking-wide transition-colors"
+        className="glass glass-sheen num text-muted hover:text-ink text-meta fixed right-5 bottom-5 z-40 rounded-full px-3.5 py-2 tracking-wide transition-colors"
         aria-label="Open focus timer"
       >
         ◷ Focus
@@ -89,7 +89,7 @@ export function FocusTimer() {
   }
 
   return (
-    <aside className="border-line-strong fixed right-5 bottom-5 z-40 w-[268px] rounded-[8px] border bg-[#0a1729] p-3.5">
+    <aside className="glass-menu fixed right-5 bottom-5 z-40 w-[268px] rounded-[12px] p-3.5">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-1">
           {(["work", "break"] as const).map((m) => (

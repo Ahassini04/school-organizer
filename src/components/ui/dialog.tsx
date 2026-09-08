@@ -26,7 +26,7 @@ export function Dialog({
         <RD.Overlay className="fixed inset-0 z-50 bg-[rgba(2,7,14,0.72)] backdrop-blur-[2px] data-[state=open]:animate-[fade_.15s_ease-out]" />
         <RD.Content
           className={cn(
-            "border-line-strong fixed top-1/2 left-1/2 z-50 max-h-[88vh] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[8px] border bg-[#0a1729] p-5 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.9)]",
+            "glass-menu fixed top-1/2 left-1/2 z-50 max-h-[88vh] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[12px] p-5 data-[state=open]:animate-[pop_.16s_cubic-bezier(.2,.9,.3,1)]",
             wide ? "max-w-[620px]" : "max-w-[440px]",
           )}
         >

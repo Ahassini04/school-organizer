@@ -107,7 +107,7 @@ export function CommandPalette() {
       label="Command palette"
       shouldFilter
       overlayClassName="fixed inset-0 z-50 bg-[rgba(2,7,14,0.72)] backdrop-blur-[2px]"
-      contentClassName="fixed top-[15vh] left-1/2 z-50 w-[calc(100vw-2rem)] max-w-[560px] -translate-x-1/2 overflow-hidden rounded-[8px] border border-line-strong bg-[#0a1729]"
+      contentClassName="glass-menu fixed top-[15vh] left-1/2 z-50 w-[calc(100vw-2rem)] max-w-[560px] -translate-x-1/2 overflow-hidden rounded-[12px] data-[state=open]:animate-[pop_.16s_cubic-bezier(.2,.9,.3,1)]"
     >
       <Command.Input
         value={query}

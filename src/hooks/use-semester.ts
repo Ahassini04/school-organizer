@@ -10,10 +10,34 @@ import {
   toISODate,
   weekBounds,
 } from "@/lib/calendar/time";
+import { useActiveSemester } from "@/lib/active-semester";
 import { FALL_2026_SEMESTER } from "@/lib/seed/uoft-fall-2026";
-import type { Course, Task } from "@/lib/types";
+import type { Course, Semester, Task } from "@/lib/types";
+
+/** Newest first — the term you are most likely to want is the latest one. */
+export function sortSemesters(rows: Semester[]): Semester[] {
+  const order = { fall: 2, summer: 1, winter: 0 } as const;
+  return [...rows].sort(
+    (a, b) =>
+      b.year - a.year || order[b.term] - order[a.term] || a.name.localeCompare(b.name),
+  );
+}
+
+/**
+ * Resolve the semester the app is scoped to: the explicit choice if it still
+ * exists, else the row flagged active, else the newest. Never undefined — the
+ * seed constant is the last resort so a first paint has term dates to work with.
+ */
+export function resolveSemester(rows: Semester[], chosen?: string): Semester {
+  if (rows.length === 0) return FALL_2026_SEMESTER;
+  const sorted = sortSemesters(rows);
+  const picked = chosen ? sorted.find((r) => r.id === chosen) : undefined;
+  return picked ?? sorted.find((r) => r.isActive) ?? sorted[0];
+}
 
 export function useSemester() {
+  const semesters = useCollection("semesters");
+  const chosen = useActiveSemester((z) => z.id);
   const courses = useCollection("courses");
   const tasks = useCollection("tasks");
   const events = useCollection("academicEvents");
@@ -24,13 +48,24 @@ export function useSemester() {
   const focusSessions = useCollection("focusSessions");
 
   const today = toISODate(nowInToronto());
-  const semester = FALL_2026_SEMESTER;
+  const semesterList = useMemo(
+    () => sortSemesters(semesters.data ?? []),
+    [semesters.data],
+  );
+  const semester = useMemo(
+    () => resolveSemester(semesterList, chosen),
+    [semesterList, chosen],
+  );
 
   return useMemo(() => {
-    const courseList = courses.data ?? [];
-    const taskList = tasks.data ?? [];
-    const eventList = events.data ?? [];
-    const meetingList = meetings.data ?? [];
+    // Everything below is scoped to the active semester. Rows carry a
+    // semesterId; meetings and resources hang off a course, so they are
+    // scoped by which courses survived the filter.
+    const courseList = (courses.data ?? []).filter((c) => c.semesterId === semester.id);
+    const courseIds = new Set(courseList.map((c) => c.id));
+    const taskList = (tasks.data ?? []).filter((t) => t.semesterId === semester.id);
+    const eventList = (events.data ?? []).filter((e) => e.semesterId === semester.id);
+    const meetingList = (meetings.data ?? []).filter((m) => courseIds.has(m.courseId));
     const byId = new Map(courseList.map((c) => [c.id, c]));
 
     const weeks = teachingWeeks(semester.startDate, semester.endDate, eventList);
@@ -78,15 +113,16 @@ export function useSemester() {
       loading:
         courses.isLoading || tasks.isLoading || events.isLoading || meetings.isLoading,
       semester,
+      semesters: semesterList,
       today,
       courses: courseList,
       courseById: byId,
       tasks: taskList,
       events: eventList,
       meetings: meetingList,
-      assessments: assessments.data ?? [],
-      labels: labels.data ?? [],
-      resources: resources.data ?? [],
+      assessments: (assessments.data ?? []).filter((a) => courseIds.has(a.courseId)),
+      labels: (labels.data ?? []).filter((l) => l.semesterId === semester.id),
+      resources: (resources.data ?? []).filter((r) => courseIds.has(r.courseId)),
       focusSessions: focusSessions.data ?? [],
       closedDays: cancelledDays(eventList),
       weeks,
@@ -117,6 +153,7 @@ export function useSemester() {
     focusSessions.data,
     today,
     semester,
+    semesterList,
   ]);
 }
 
