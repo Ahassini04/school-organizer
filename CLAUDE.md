@@ -14,6 +14,18 @@
   are Apple's three layers and all three are reproducible. Refraction is not —
   no `backdrop-filter` function displaces a pixel, and the SVG
   `feDisplacementMap` workaround only works as a backdrop-filter in Chrome.
+- **Never hand-write `-webkit-backdrop-filter`.** Lightning CSS (Tailwind v4's
+  processor) collapses a standard/prefixed pair and, for these targets, kept
+  only the `-webkit-` one — so `backdrop-filter` was silently absent from the
+  compiled CSS and no glass surface in the app actually blurred for several
+  rounds of "make it glassier". Write the standard property alone and let the
+  toolchain prefix it. Verify by grepping the built CSS, not by eye: an
+  unblurred low-alpha fill looks plausible until you compare it to the real
+  thing.
+- **Blur is what buys legibility, not opacity.** At 24px the star field behind
+  a panel collapses into a smooth wash with no high-frequency detail left to
+  fight the type, so a 0.07 fill reads fine. An earlier pass needed a
+  near-opaque fill only because its blur was 7px and the stars survived it.
 - **Clear over the sky, frosted over content.** `.glass` is nearly unfilled,
   because behind it is only our own dark low-contrast sky, so legibility is
   predictable. `.glass-menu` is near-opaque, because translucency over unknown

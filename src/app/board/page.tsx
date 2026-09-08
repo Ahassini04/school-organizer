@@ -167,10 +167,8 @@ function Column({
     <section
       ref={setNodeRef}
       className={cn(
-        "flex min-h-[220px] flex-col gap-2 rounded-[6px] border p-2.5 transition-colors",
-        isOver
-          ? "border-[var(--info)] bg-[rgba(61,138,219,0.06)]"
-          : "border-line bg-sunken",
+        "panel flex min-h-[220px] flex-col gap-2 p-3 transition-colors",
+        isOver && "!border-[var(--info)] !bg-[rgba(61,138,219,0.12)]",
       )}
     >
       <SectionLabel
@@ -224,10 +222,11 @@ function Card({
       onClick={() => onEdit?.(task)}
       title="Click to edit · drag to move"
       className={cn(
-        "border-line bg-panel-raised cursor-grab touch-none rounded-[4px] border p-2.5 text-left transition-shadow",
+        "card cursor-grab touch-none p-3 text-left",
         "focus-visible:outline-2 focus-visible:outline-[var(--info)]",
         isDragging && !overlay && "opacity-30",
-        overlay && "border-line-strong shadow-[0_18px_36px_-14px_rgba(0,0,0,0.8)]",
+        overlay &&
+          "!border-line-strong scale-[1.02] shadow-[0_22px_44px_-16px_rgba(0,0,0,0.85)]",
       )}
       style={{ borderLeft: `2px solid ${color}` }}
     >
