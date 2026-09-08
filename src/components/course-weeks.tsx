@@ -100,13 +100,13 @@ export function CourseWeeks({
                 <th className="border-line border-r px-3 py-2 align-top">
                   <span
                     className={cn(
-                      "num block text-[12px]",
+                      "num text-meta block",
                       isNow ? "font-semibold text-[var(--info)]" : "text-ink-dim",
                     )}
                   >
                     {w.isBreak ? breakLabel(w) : `Week ${w.weekNumber}`}
                   </span>
-                  <span className="num text-faint text-[10px]">
+                  <span className="num text-faint text-micro">
                     {fmt.dayNum(w.start)} {fmt.monthShort(w.start)}
                   </span>
                 </th>
@@ -130,7 +130,7 @@ export function CourseWeeks({
                         ))}
                         <button
                           onClick={() => onAdd(w.start, c.kind)}
-                          className="text-faint hover:border-line-strong hover:text-ink rounded-[3px] border border-dashed border-transparent px-1 py-0.5 text-left text-[10.5px] transition-colors"
+                          className="text-faint hover:border-line-strong hover:text-ink text-micro rounded-[3px] border border-dashed border-transparent px-1 py-0.5 text-left transition-colors"
                           aria-label={`Add ${c.label} for ${w.isBreak ? breakLabel(w) : `week ${w.weekNumber}`}`}
                         >
                           +
@@ -146,8 +146,8 @@ export function CourseWeeks({
           {unfiled.length > 0 && (
             <tr className="border-line border-t">
               <th className="border-line text-muted border-r px-3 py-2 align-top">
-                <span className="num block text-[12px]">Unfiled</span>
-                <span className="num text-faint text-[10px]">no week set</span>
+                <span className="num text-meta block">Unfiled</span>
+                <span className="num text-faint text-micro">no week set</span>
               </th>
               {KIND_COLUMNS.map((c) => (
                 <td
@@ -215,7 +215,7 @@ function ResourceCell({
       <button
         onClick={onEdit}
         className={cn(
-          "min-w-0 flex-1 truncate text-left text-[11.5px] hover:text-[var(--info)]",
+          "text-meta min-w-0 flex-1 truncate text-left hover:text-[var(--info)]",
           r.isDone && "text-faint line-through",
         )}
         title={r.title}
@@ -228,7 +228,7 @@ function ResourceCell({
           onClick={() => openFile(r.fileId!)}
           title="Open the attached file"
           aria-label={`Open the file attached to ${r.title}`}
-          className="num text-faint shrink-0 text-[10px] hover:text-[var(--info)]"
+          className="num text-faint text-micro shrink-0 hover:text-[var(--info)]"
         >
           ↓
         </button>
@@ -240,7 +240,7 @@ function ResourceCell({
           rel="noreferrer noopener"
           title={r.url}
           aria-label={`Open the link for ${r.title}`}
-          className="num text-faint shrink-0 text-[10px] hover:text-[var(--info)]"
+          className="num text-faint text-micro shrink-0 hover:text-[var(--info)]"
         >
           ↗
         </a>

@@ -144,12 +144,12 @@ function Form({ resource, courseId, weekId, kind: initialKind, onClose }: Props)
             <button
               type="button"
               onClick={() => openFile(fileId)}
-              className="text-ink min-w-0 flex-1 truncate text-left text-[12.5px] hover:text-[var(--info)]"
+              className="text-ink text-body min-w-0 flex-1 truncate text-left hover:text-[var(--info)]"
             >
               {upload?.name ?? resource?.title ?? "Attached file"}
             </button>
             {upload && (
-              <span className="num text-faint shrink-0 text-[10.5px]">
+              <span className="num text-faint text-micro shrink-0">
                 {formatBytes(upload.size)}
               </span>
             )}
@@ -160,7 +160,7 @@ function Form({ resource, courseId, weekId, kind: initialKind, onClose }: Props)
                 setFileId(undefined);
                 setUpload(null);
               }}
-              className="text-faint shrink-0 text-[11px] hover:text-[var(--danger)]"
+              className="text-faint text-meta shrink-0 hover:text-[var(--danger)]"
             >
               remove
             </button>
@@ -170,7 +170,7 @@ function Form({ resource, courseId, weekId, kind: initialKind, onClose }: Props)
             Choose a file…
           </Button>
         )}
-        {error && <p className="text-[11px] text-[var(--danger)]">{error}</p>}
+        {error && <p className="text-meta text-[var(--danger)]">{error}</p>}
       </Field>
     </Dialog>
   );

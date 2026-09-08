@@ -62,7 +62,7 @@ export function WorkloadChart({
                 <Card>
                   <p className="label mb-1.5">{label}</p>
                   {payload.map((p) => (
-                    <p key={p.dataKey as string} className="num text-[11px]">
+                    <p key={p.dataKey as string} className="num text-meta">
                       <span style={{ color: p.color }}>■</span>{" "}
                       <span className="text-muted">{p.name}</span>{" "}
                       <span className="text-ink">{p.value}h</span>
@@ -146,7 +146,7 @@ export function StatusDonut({ tasks }: { tasks: Task[] }) {
                 const p = payload[0];
                 return (
                   <Card>
-                    <p className="num text-[11px]">
+                    <p className="num text-meta">
                       <span className="text-muted">{p.name}</span>{" "}
                       <span className="text-ink">{p.value}</span>
                     </p>
@@ -157,7 +157,7 @@ export function StatusDonut({ tasks }: { tasks: Task[] }) {
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
-          <p className="num text-[19px] leading-none font-semibold">{pct}%</p>
+          <p className="num text-lead leading-none font-semibold">{pct}%</p>
           <p className="label mt-1">done</p>
         </div>
       </div>
@@ -168,8 +168,8 @@ export function StatusDonut({ tasks }: { tasks: Task[] }) {
               className="size-2 shrink-0 rounded-[1px]"
               style={{ background: STATUS_COLOR[d.status] }}
             />
-            <span className="text-ink-dim text-[12px]">{d.name}</span>
-            <span className="num text-muted ml-auto text-[11px]">{d.value}</span>
+            <span className="text-ink-dim text-meta">{d.name}</span>
+            <span className="num text-muted text-meta ml-auto">{d.value}</span>
           </li>
         ))}
       </ul>

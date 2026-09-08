@@ -3,7 +3,7 @@
 import { cn } from "@/lib/ui";
 
 const control =
-  "w-full rounded-[4px] border border-line bg-sunken px-2.5 py-1.5 text-[13px] text-ink placeholder:text-faint focus:border-[var(--info)] focus:outline-none";
+  "w-full rounded-[4px] border border-line bg-sunken px-2.5 py-1.5 text-body text-ink placeholder:text-faint focus:border-[var(--info)] focus:outline-none";
 
 export function Field({
   label,
@@ -20,7 +20,7 @@ export function Field({
     <label className={cn("flex flex-col gap-1.5", className)}>
       <span className="label">{label}</span>
       {children}
-      {hint && <span className="text-faint text-[10.5px]">{hint}</span>}
+      {hint && <span className="text-faint text-micro">{hint}</span>}
     </label>
   );
 }
@@ -67,7 +67,7 @@ export function Button({
     <button
       {...props}
       className={cn(
-        "rounded-[4px] border px-3 py-1.5 text-[12.5px] transition-colors disabled:opacity-40",
+        "text-body rounded-[4px] border px-3 py-1.5 transition-colors disabled:opacity-40",
         variant === "primary" &&
           "text-ink border-[var(--info)] bg-[rgba(61,138,219,0.16)] hover:bg-[rgba(61,138,219,0.26)]",
         variant === "ghost" &&
@@ -88,7 +88,7 @@ export function AddButton({
   return (
     <button
       {...props}
-      className="num border-line text-muted hover:border-line-strong hover:text-ink rounded-[4px] border border-dashed px-2.5 py-1 text-[11px] transition-colors"
+      className="num border-line text-muted hover:border-line-strong hover:text-ink text-meta rounded-[4px] border border-dashed px-2.5 py-1 transition-colors"
     >
       + {children}
     </button>

@@ -113,11 +113,11 @@ export function CommandPalette() {
         value={query}
         onValueChange={setQuery}
         placeholder="Search, or type a task —  a3 parser @csc488 fri 6h !high"
-        className="border-line text-ink placeholder:text-faint w-full border-b bg-transparent px-4 py-3.5 text-[14px] focus:outline-none"
+        className="border-line text-ink placeholder:text-faint w-full border-b bg-transparent px-4 py-3.5 text-base focus:outline-none"
       />
 
       <Command.List className="max-h-[52vh] overflow-y-auto p-2">
-        <Command.Empty className="text-faint px-3 py-6 text-center text-[12px]">
+        <Command.Empty className="text-faint text-meta px-3 py-6 text-center">
           Nothing matches. Keep typing to create it as a task.
         </Command.Empty>
 
@@ -133,7 +133,7 @@ export function CommandPalette() {
             >
               <span className="text-muted">+</span>
               <span className="min-w-0 flex-1 truncate">{draft.title}</span>
-              <span className="num text-muted flex shrink-0 items-center gap-2 text-[10px]">
+              <span className="num text-muted text-micro flex shrink-0 items-center gap-2">
                 {draftCourse && (
                   <span style={{ color: ACCENT_VAR[draftCourse.accent] }}>
                     {draftCourse.code}
@@ -204,7 +204,7 @@ export function CommandPalette() {
                 <span className="text-faint">◷</span>
                 <span className="min-w-0 flex-1 truncate">{t.title}</span>
                 {t.dueAt && (
-                  <span className="num text-muted shrink-0 text-[10px]">
+                  <span className="num text-muted text-micro shrink-0">
                     {fmt.full(toISODate(new Date(t.dueAt)))}
                   </span>
                 )}
@@ -214,7 +214,7 @@ export function CommandPalette() {
         )}
       </Command.List>
 
-      <div className="num border-line text-faint flex items-center justify-between border-t px-4 py-2 text-[10px]">
+      <div className="num border-line text-faint text-micro flex items-center justify-between border-t px-4 py-2">
         <span>↑↓ move · ↵ select · esc close</span>
         <span>@course · #label · !priority · 3h · friday</span>
       </div>

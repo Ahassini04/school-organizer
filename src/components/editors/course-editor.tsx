@@ -178,7 +178,7 @@ function Form({ course, meetings, onClose, semesterId }: Props) {
         </div>
 
         {rows.length === 0 ? (
-          <p className="border-line text-faint rounded-[4px] border border-dashed px-3 py-4 text-center text-[11.5px]">
+          <p className="border-line text-faint text-meta rounded-[4px] border border-dashed px-3 py-4 text-center">
             No meetings yet.
           </p>
         ) : (

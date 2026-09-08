@@ -17,7 +17,7 @@ import { ACCENT_VAR, MEETING_LABEL, cn, hours, urgency } from "@/lib/ui";
 import { CalendarGrid } from "@/components/calendar-grid";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
 import { calendarRange, type CalendarView } from "@/lib/calendar/range";
-import { atTime, daysUntil, fmt, toISODate } from "@/lib/calendar/time";
+import { addMonthsISO, atTime, daysUntil, fmt, toISODate } from "@/lib/calendar/time";
 
 export default function Overview() {
   const s = useSemester();
@@ -50,10 +50,10 @@ export default function Overview() {
       {/* ---- the header line: where you are in the term ---- */}
       <section className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <h1 className="text-[30px] leading-none font-semibold tracking-tight">
+          <h1 className="text-h1 leading-none font-semibold tracking-tight">
             {onBreak ? "Reading week" : weekNo ? `Week ${weekNo}` : "Fall 2026"}
           </h1>
-          <p className="num text-muted mt-2 text-[12px]">
+          <p className="num text-muted text-meta mt-2">
             {onBreak
               ? "No classes this week"
               : `${weekNo} of ${s.teachingTotal} teaching weeks · ${fmt.full(s.today)}`}
@@ -78,15 +78,15 @@ export default function Overview() {
       {/* ---- term progress ---- */}
       <section>
         <SectionLabel
-          right={<span className="num text-muted text-[11px]">{termPct}%</span>}
+          right={<span className="num text-muted text-meta">{termPct}%</span>}
         >
           Semester progress
         </SectionLabel>
         <Meter value={termPct} color="var(--info)" height={6} />
         <div className="mt-2 flex justify-between">
-          <span className="num text-faint text-[10px]">8 Sep</span>
-          <span className="num text-faint text-[10px]">reading week 26–30 Oct</span>
-          <span className="num text-faint text-[10px]">22 Dec</span>
+          <span className="num text-faint text-micro">8 Sep</span>
+          <span className="num text-faint text-micro">reading week 26–30 Oct</span>
+          <span className="num text-faint text-micro">22 Dec</span>
         </div>
       </section>
 
@@ -119,7 +119,7 @@ export default function Overview() {
               ))}
               <Link
                 href="/calendar"
-                className="num text-muted hover:text-ink ml-1 text-[11px]"
+                className="num text-muted hover:text-ink text-meta ml-1"
               >
                 full →
               </Link>
@@ -130,6 +130,9 @@ export default function Overview() {
         </SectionLabel>
         <CalendarGrid
           range={range}
+          focusMonth={
+            view === "month" ? addMonthsISO(s.today, offset).slice(0, 7) : undefined
+          }
           compact
           onDayClick={(d) =>
             setDraft({ defaults: { dueAt: atTime(d, "23:59").toISOString() } })
@@ -144,7 +147,7 @@ export default function Overview() {
           <SectionLabel
             right={
               nextClassDay ? (
-                <span className="num text-muted text-[11px]">
+                <span className="num text-muted text-meta">
                   nothing today · next {fmt.full(nextClassDay)}
                 </span>
               ) : undefined
@@ -158,15 +161,15 @@ export default function Overview() {
             <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
               {shown.map((m) => (
                 <li key={m.id} className="bg-panel flex items-center gap-3 px-3 py-2.5">
-                  <span className="num text-muted w-24 shrink-0 text-[11px]">
+                  <span className="num text-muted text-meta w-24 shrink-0">
                     {m.startTime}–{m.endTime}
                   </span>
                   <Dot color={ACCENT_VAR[m.course.accent]} />
-                  <span className="num text-[12px] font-medium">{m.course.code}</span>
-                  <span className="text-ink-dim text-[12px]">
+                  <span className="num text-meta font-medium">{m.course.code}</span>
+                  <span className="text-ink-dim text-meta">
                     {MEETING_LABEL[m.meeting.kind]}
                   </span>
-                  <span className="num text-faint ml-auto text-[11px]">
+                  <span className="num text-faint text-meta ml-auto">
                     {m.meeting.location}
                   </span>
                 </li>
@@ -179,7 +182,7 @@ export default function Overview() {
         <section>
           <SectionLabel
             right={
-              <Link href="/board" className="num text-muted hover:text-ink text-[11px]">
+              <Link href="/board" className="num text-muted hover:text-ink text-meta">
                 board →
               </Link>
             }
@@ -201,11 +204,9 @@ export default function Overview() {
                     ) : (
                       <Dot color="var(--faint)" />
                     )}
-                    <span className="min-w-0 flex-1 truncate text-[12.5px]">
-                      {t.title}
-                    </span>
+                    <span className="text-body min-w-0 flex-1 truncate">{t.title}</span>
                     {course && (
-                      <span className="num text-faint hidden text-[10px] sm:inline">
+                      <span className="num text-faint text-micro hidden sm:inline">
                         {course.code}
                       </span>
                     )}
@@ -222,7 +223,7 @@ export default function Overview() {
       <section>
         <SectionLabel
           right={
-            <Link href="/courses" className="num text-muted hover:text-ink text-[11px]">
+            <Link href="/courses" className="num text-muted hover:text-ink text-meta">
               all courses →
             </Link>
           }
@@ -241,14 +242,14 @@ export default function Overview() {
                 className="panel panel-lift flex flex-col gap-3 p-4"
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="num text-[15px] font-semibold" style={{ color }}>
+                  <span className="num text-base font-semibold" style={{ color }}>
                     {c.code}
                   </span>
-                  <span className="num text-muted text-[11px]">{pct}%</span>
+                  <span className="num text-muted text-meta">{pct}%</span>
                 </div>
-                <p className="text-ink-dim text-[12px] leading-snug">{c.title}</p>
+                <p className="text-ink-dim text-meta leading-snug">{c.title}</p>
                 <Meter value={pct} color={color} />
-                <p className="num text-faint text-[10.5px]">
+                <p className="num text-faint text-micro">
                   {next ? `Next: ${next.title}` : "Nothing scheduled"}
                 </p>
               </Link>
@@ -277,7 +278,7 @@ export default function Overview() {
               return (
                 <Panel key={t.id} className="flex items-center gap-3 px-3 py-2">
                   {course && <Dot color={ACCENT_VAR[course.accent]} />}
-                  <span className="text-[12.5px]">{t.title}</span>
+                  <span className="text-body">{t.title}</span>
                   <Chip color="var(--danger)">{urgency(d).text}</Chip>
                 </Panel>
               );

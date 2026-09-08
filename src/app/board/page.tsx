@@ -68,12 +68,12 @@ export default function BoardPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-[26px] font-semibold tracking-tight">Board</h1>
+        <h1 className="text-h2 font-semibold tracking-tight">Board</h1>
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             onClick={() => setCourseFilter(null)}
             className={cn(
-              "num rounded-full border px-2.5 py-1 text-[11px] transition-colors",
+              "num text-meta rounded-full border px-2.5 py-1 transition-colors",
               courseFilter === null
                 ? "border-line-strong text-ink"
                 : "border-line text-muted hover:text-ink-dim",
@@ -86,7 +86,7 @@ export default function BoardPage() {
               key={c.id}
               onClick={() => setCourseFilter(courseFilter === c.id ? null : c.id)}
               className={cn(
-                "num flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-colors",
+                "num text-meta flex items-center gap-1.5 rounded-full border px-2.5 py-1 transition-colors",
                 courseFilter === c.id
                   ? "text-ink"
                   : "border-line text-muted hover:text-ink-dim",
@@ -175,7 +175,7 @@ function Column({
     >
       <SectionLabel
         right={
-          <span className="num text-faint text-[10px]">
+          <span className="num text-faint text-micro">
             {tasks.length}
             {estimate > 0 && ` · ${hours(estimate)}`}
           </span>
@@ -231,19 +231,19 @@ function Card({
       )}
       style={{ borderLeft: `2px solid ${color}` }}
     >
-      <p className={cn("text-[12.5px] leading-snug", done && "text-faint line-through")}>
+      <p className={cn("text-body leading-snug", done && "text-faint line-through")}>
         {task.title}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {course && <Chip color={color}>{course.code}</Chip>}
         {task.estimatedMinutes ? (
-          <span className="num text-faint text-[10px]">
+          <span className="num text-faint text-micro">
             {hours(task.estimatedMinutes)}
           </span>
         ) : null}
         {task.dueAt && !done && (
           <span
-            className="num ml-auto text-[10px]"
+            className="num text-micro ml-auto"
             style={{ color: `var(--${u.tone === "none" ? "muted" : u.tone})` }}
           >
             {u.text}

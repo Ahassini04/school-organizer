@@ -80,7 +80,7 @@ export function FocusTimer() {
     return (
       <button
         onClick={() => focus.setOpen(true)}
-        className="num border-line text-muted hover:border-line-strong hover:text-ink fixed right-5 bottom-5 z-40 rounded-full border bg-[#0a1729] px-3.5 py-2 text-[11px] tracking-wide transition-colors"
+        className="num border-line text-muted hover:border-line-strong hover:text-ink text-meta fixed right-5 bottom-5 z-40 rounded-full border bg-[#0a1729] px-3.5 py-2 tracking-wide transition-colors"
         aria-label="Open focus timer"
       >
         ◷ Focus
@@ -109,7 +109,7 @@ export function FocusTimer() {
         </div>
         <button
           onClick={() => focus.setOpen(false)}
-          className="text-faint hover:text-ink text-[13px] leading-none transition-colors"
+          className="text-faint hover:text-ink text-body leading-none transition-colors"
           aria-label="Minimise focus timer"
         >
           &minus;
@@ -142,12 +142,12 @@ export function FocusTimer() {
         </svg>
         <div className="min-w-0 flex-1">
           <p
-            className="num text-[22px] leading-none font-semibold tabular-nums"
+            className="num text-h3 leading-none font-semibold tabular-nums"
             style={{ color: over ? "var(--warn)" : "var(--ink)" }}
           >
             {clock(remaining)}
           </p>
-          <p className="text-muted mt-1 truncate text-[11px]">
+          <p className="text-muted text-meta mt-1 truncate">
             {active ? active.title : "No task attached"}
           </p>
         </div>
@@ -186,7 +186,7 @@ export function FocusTimer() {
         </button>
       </div>
 
-      <p className="text-faint mt-2.5 text-[10.5px]">
+      <p className="text-faint text-micro mt-2.5">
         {elapsed >= 60
           ? `${Math.round(elapsed / 60)} min will be logged${active ? ` to ${active.title}` : ""}.`
           : "Sessions under a minute aren't logged."}

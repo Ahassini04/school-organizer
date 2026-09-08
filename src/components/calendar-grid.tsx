@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useSemester } from "@/hooks/use-semester";
 import { expandMeetings } from "@/lib/calendar/occurrences";
-import { eachDay, fmt, toISODate } from "@/lib/calendar/time";
+import { dayOfWeek, eachDay, fmt, toISODate } from "@/lib/calendar/time";
 import { ACCENT_VAR, MEETING_LABEL, cn } from "@/lib/ui";
 import type { ISODate, Task } from "@/lib/types";
 
@@ -23,13 +23,16 @@ export function CalendarGrid({
   range,
   hidden,
   compact = false,
+  focusMonth,
   onDayClick,
   onTaskClick,
 }: {
   range: { start: ISODate; end: ISODate };
   hidden?: Set<string>;
-  /** Overview mode: shorter cells, meetings collapsed to coloured pips. */
+  /** Overview mode: same cell size, just fewer rows before "+n more". */
   compact?: boolean;
+  /** `YYYY-MM` of the month being shown, so padding days can be dimmed. */
+  focusMonth?: string;
   onDayClick?: (day: ISODate) => void;
   onTaskClick?: (task: Task) => void;
 }) {
@@ -90,10 +93,18 @@ export function CalendarGrid({
         {days.map((d) => {
           const closed = s.closedDays.has(d);
           const inTerm = d >= s.semester.startDate && d <= s.semester.endDate;
+          const inMonth = !focusMonth || d.slice(0, 7) === focusMonth;
           const dayEvents = eventsByDay.get(d) ?? [];
           const dayMeetings = occurrences.filter((o) => o.date === d);
           const dayTasks = dueByDay.get(d) ?? [];
           const isToday = d === s.today;
+          const weekend = [0, 6].includes(dayOfWeek(d));
+
+          const maxMeetings = compact ? 3 : 6;
+          const maxTasks = compact ? 3 : 8;
+          const hiddenCount =
+            Math.max(0, dayMeetings.length - maxMeetings) +
+            Math.max(0, dayTasks.length - maxTasks);
 
           return (
             <div
@@ -101,69 +112,74 @@ export function CalendarGrid({
               onClick={onDayClick ? () => onDayClick(d) : undefined}
               title={onDayClick ? `Add a task due ${d}` : undefined}
               className={cn(
-                "border-line border-r border-b p-1.5 transition-colors last:border-r-0",
-                compact ? "min-h-[74px]" : "min-h-[112px]",
+                "border-line flex min-h-[128px] flex-col gap-1 border-r border-b p-2 transition-colors last:border-r-0",
                 onDayClick && "cursor-pointer hover:bg-[rgba(255,255,255,0.04)]",
-                closed && "bg-[rgba(201,79,94,0.06)]",
+                weekend && "bg-[rgba(0,0,0,0.16)]",
+                closed && "bg-[rgba(201,79,94,0.07)]",
+                !inMonth && "opacity-40",
                 !inTerm && "opacity-45",
-                isToday && "bg-[rgba(61,138,219,0.09)]",
+                isToday && "bg-[rgba(61,138,219,0.1)]",
               )}
             >
-              <div className="mb-1 flex items-baseline gap-1.5">
+              {/* ---- date ---- */}
+              <div className="flex items-baseline justify-between">
                 <span
                   className={cn(
-                    "num text-[11px]",
-                    isToday ? "font-semibold text-[var(--info)]" : "text-muted",
+                    "num text-meta grid h-5 min-w-5 place-items-center rounded-full px-1",
+                    isToday
+                      ? "bg-[var(--info)] font-medium text-[var(--ground)]"
+                      : "text-muted",
                   )}
                 >
                   {fmt.dayNum(d)}
                 </span>
                 {fmt.dayNum(d) === "1" && (
-                  <span className="num text-faint text-[9px]">{fmt.monthShort(d)}</span>
+                  <span className="num text-faint text-micro">{fmt.monthShort(d)}</span>
                 )}
               </div>
 
-              {dayEvents.map((title) => (
+              {/* ---- closures and reading week ---- */}
+              {dayEvents.slice(0, 1).map((title) => (
                 <p
                   key={title}
-                  className="num text-danger mb-1 truncate rounded-[2px] bg-[rgba(201,79,94,0.16)] px-1 py-0.5 text-[9px]"
+                  className="num text-danger text-micro truncate rounded-[3px] bg-[rgba(201,79,94,0.18)] px-1.5 py-0.5"
                   title={title}
                 >
                   {title}
                 </p>
               ))}
 
-              {/* Compact mode collapses a day's classes to one pip per course:
-                  on the Overview the shape of the week matters, not the times. */}
-              {compact
-                ? dayMeetings.length > 0 && (
-                    <div className="mb-1 flex flex-wrap gap-0.5">
-                      {dayMeetings.map((m) => (
-                        <span
-                          key={m.id}
-                          className="h-1 w-3 rounded-full"
-                          style={{ background: ACCENT_VAR[m.course.accent] }}
-                          title={`${m.course.code} ${MEETING_LABEL[m.meeting.kind]} · ${m.startTime}`}
-                        />
-                      ))}
-                    </div>
-                  )
-                : dayMeetings.map((m) => (
-                    <p
-                      key={m.id}
-                      className="text-ink-dim mb-0.5 flex items-center gap-1 truncate text-[10px]"
-                      title={`${m.course.code} ${MEETING_LABEL[m.meeting.kind]} · ${m.startTime} · ${m.meeting.location ?? ""}`}
-                    >
-                      <span
-                        className="inline-block h-2.5 w-0.5 shrink-0 rounded-full"
-                        style={{ background: ACCENT_VAR[m.course.accent] }}
-                      />
-                      <span className="num text-faint shrink-0">{m.startTime}</span>
-                      <span className="truncate">{m.course.code}</span>
-                    </p>
-                  ))}
+              {/* ---- classes: the thing the calendar is mostly for ---- */}
+              {dayMeetings.slice(0, maxMeetings).map((m) => (
+                <p
+                  key={m.id}
+                  className="text-micro flex items-center gap-1.5 truncate rounded-[3px] py-0.5"
+                  style={{
+                    background: `color-mix(in srgb, ${ACCENT_VAR[m.course.accent]} 15%, transparent)`,
+                    paddingLeft: 4,
+                    paddingRight: 4,
+                  }}
+                  title={`${m.course.code} · ${MEETING_LABEL[m.meeting.kind]} · ${m.startTime}–${m.endTime}${m.meeting.location ? ` · ${m.meeting.location}` : ""}`}
+                >
+                  <span
+                    className="h-3 w-[2px] shrink-0 rounded-full"
+                    style={{ background: ACCENT_VAR[m.course.accent] }}
+                  />
+                  <span className="num text-faint shrink-0">{m.startTime}</span>
+                  <span
+                    className="num truncate"
+                    style={{ color: ACCENT_VAR[m.course.accent] }}
+                  >
+                    {m.course.code}
+                  </span>
+                  <span className="text-muted truncate">
+                    {MEETING_LABEL[m.meeting.kind]}
+                  </span>
+                </p>
+              ))}
 
-              {dayTasks.slice(0, compact ? 2 : undefined).map((t) => {
+              {/* ---- work due ---- */}
+              {dayTasks.slice(0, maxTasks).map((t) => {
                 const c = t.courseId ? s.courseById.get(t.courseId) : undefined;
                 return (
                   <p
@@ -177,26 +193,23 @@ export function CalendarGrid({
                         : undefined
                     }
                     className={cn(
-                      "mt-0.5 truncate rounded-[2px] px-1 py-0.5 text-[9.5px]",
+                      "text-micro flex items-center gap-1.5 truncate rounded-[3px] border-l-2 px-1.5 py-0.5",
                       onTaskClick && "cursor-pointer hover:brightness-125",
                       t.status === "done" && "line-through opacity-55",
                     )}
                     style={{
-                      background: c
-                        ? `color-mix(in srgb, ${ACCENT_VAR[c.accent]} 20%, transparent)`
-                        : "var(--track)",
+                      borderColor: c ? ACCENT_VAR[c.accent] : "var(--muted)",
+                      background: "var(--panel-raised)",
                     }}
-                    title={t.title}
+                    title={`Due: ${t.title}`}
                   >
-                    {compact ? t.title : `due · ${t.title}`}
+                    <span className="truncate">{t.title}</span>
                   </p>
                 );
               })}
 
-              {compact && dayTasks.length > 2 && (
-                <p className="num text-faint mt-0.5 text-[9px]">
-                  +{dayTasks.length - 2} more
-                </p>
+              {hiddenCount > 0 && (
+                <p className="num text-faint text-micro">+{hiddenCount} more</p>
               )}
             </div>
           );

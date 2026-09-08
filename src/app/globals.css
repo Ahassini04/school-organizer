@@ -38,9 +38,36 @@
   --danger: #c94f5e;
   --info: #3d8adb;
 
+  /* ---- type scale ----
+     One ladder, so a size is chosen from a system rather than invented at
+     each call site (this file used to carry 9, 9.5, 10, 10.5, 11, 11.5, 12,
+     12.5 and 13px as separate values). Steps are spaced widely enough to
+     read as distinct levels. */
+  --t-micro: 11px; /* uppercase mono labels */
+  --t-meta: 12px; /* timestamps, counts, secondary detail */
+  --t-body: 13px; /* dense UI text: table cells, list rows */
+  --t-base: 14px; /* default body */
+  --t-lead: 16px;
+  --t-h3: 20px;
+  --t-h2: 26px;
+  --t-h1: 32px;
+
+  /* Tracking tightens as type grows; caps labels open up instead. */
+  --track-tight: -0.02em;
+  --track-display: -0.03em;
+  --track-caps: 0.09em;
+
+  /* Light text on a dark ground looks thinner than the same weight on white,
+     so the body sits half a step up from 400. Headings stay off full bold:
+     heavy strokes bloom on dark screens. */
+  --w-body: 450;
+  --w-medium: 520;
+  --w-strong: 560;
+
   --radius: 6px;
   --radius-sm: 4px;
   --radius-lg: 10px;
+  --control-h: 30px;
 }
 
 @theme inline {
@@ -64,9 +91,20 @@
   --color-warn: var(--warn);
   --color-danger: var(--danger);
   --color-info: var(--info);
-  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-sans: var(--font-sans-face), system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
   --radius-card: var(--radius);
+
+  /* Expose the ladder to Tailwind, so components say text-body, not
+     text-[12.5px]. */
+  --text-micro: var(--t-micro);
+  --text-meta: var(--t-meta);
+  --text-body: var(--t-body);
+  --text-base: var(--t-base);
+  --text-lead: var(--t-lead);
+  --text-h3: var(--t-h3);
+  --text-h2: var(--t-h2);
+  --text-h1: var(--t-h1);
 }
 
 html,
@@ -79,8 +117,23 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--t-base);
+  font-weight: var(--w-body);
+  line-height: 1.55;
+  letter-spacing: -0.006em;
+}
+
+/* Headings carry weight through tight tracking rather than through bold. */
+h1,
+h2,
+h3 {
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-tight);
+  line-height: 1.15;
+}
+
+h1 {
+  letter-spacing: var(--track-display);
 }
 
 /* ---- the sky ----
@@ -157,17 +210,23 @@ body {
     0 3px 8px -4px rgba(0, 0, 0, 0.55);
 }
 
+/* Caps labels: mono, one step up from the old 10px — at that size the
+   tracking that makes caps readable was pulling the letters apart faster
+   than the eye could group them. */
 .label {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
+  font-size: var(--t-micro);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--muted);
+  line-height: 1.3;
 }
 
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
 
 /* Deep Field has no glow — focus is a hairline ring, nothing more */

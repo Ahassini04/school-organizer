@@ -194,7 +194,7 @@ function TaskForm({
                       : [...prev, l.id],
                   )
                 }
-                className={`num rounded-full border px-2.5 py-1 text-[10.5px] transition-colors ${
+                className={`num text-micro rounded-full border px-2.5 py-1 transition-colors ${
                   on
                     ? "text-ink border-[var(--info)]"
                     : "border-line text-muted hover:text-ink-dim"

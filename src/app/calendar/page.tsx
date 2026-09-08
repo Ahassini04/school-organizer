@@ -6,7 +6,7 @@ import { Chip, Dot } from "@/components/ui/bits";
 import { AddButton } from "@/components/ui/form";
 import { CalendarGrid } from "@/components/calendar-grid";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
-import { atTime, fmt } from "@/lib/calendar/time";
+import { addMonthsISO, atTime, fmt } from "@/lib/calendar/time";
 import { calendarRange, type CalendarView } from "@/lib/calendar/range";
 import { ACCENT_VAR, cn } from "@/lib/ui";
 
@@ -36,8 +36,8 @@ export default function CalendarPage() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-tight">Calendar</h1>
-          <p className="num text-muted mt-1.5 text-[11px]">
+          <h1 className="text-h2 font-semibold tracking-tight">Calendar</h1>
+          <p className="num text-muted text-meta mt-1.5">
             {fmt.full(range.start)} — {fmt.full(range.end)}
           </p>
         </div>
@@ -75,7 +75,7 @@ export default function CalendarPage() {
             key={c.id}
             onClick={() => toggle(c.id)}
             className={cn(
-              "num flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-opacity",
+              "num text-meta flex items-center gap-1.5 rounded-full border px-2.5 py-1 transition-opacity",
               hidden.has(c.id)
                 ? "border-line text-faint opacity-50"
                 : "border-line text-ink-dim",
@@ -90,6 +90,9 @@ export default function CalendarPage() {
       <CalendarGrid
         range={range}
         hidden={hidden}
+        focusMonth={
+          view === "month" ? addMonthsISO(s.today, offset).slice(0, 7) : undefined
+        }
         onDayClick={(d) =>
           setDraft({ defaults: { dueAt: atTime(d, "23:59").toISOString() } })
         }
@@ -107,7 +110,7 @@ export default function CalendarPage() {
 
       <div className="flex flex-wrap items-center gap-3">
         <Chip color="var(--danger)">no classes / closure</Chip>
-        <p className="text-faint text-[11px]">
+        <p className="text-faint text-meta">
           Click any day to add a task due then. Class occurrences stop generating during
           reading week, on holidays, and after the last day of classes.
         </p>

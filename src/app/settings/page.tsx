@@ -67,8 +67,8 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-9">
       <div>
-        <h1 className="text-[26px] font-semibold tracking-tight">Settings</h1>
-        <p className="num text-muted mt-1.5 text-[11px]">
+        <h1 className="text-h2 font-semibold tracking-tight">Settings</h1>
+        <p className="num text-muted text-meta mt-1.5">
           Everything here is editable — nothing is hard-coded into the app.
         </p>
       </div>
@@ -111,7 +111,7 @@ export default function SettingsPage() {
         <SectionLabel right={<AddButton onClick={() => setEvent({})}>date</AddButton>}>
           Term dates &amp; closures
         </SectionLabel>
-        <p className="text-faint mb-2.5 text-[11px]">
+        <p className="text-faint text-meta mb-2.5">
           Seeded from UofT&rsquo;s published sessional calendar.{" "}
           <strong>Check these against your own faculty</strong> — UTM and UTSC observe a
           different fall reading week.
@@ -125,11 +125,11 @@ export default function SettingsPage() {
                 onClick={() => setEvent({ item: e })}
                 className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
               >
-                <span className="num text-muted w-32 shrink-0 text-[11px]">
+                <span className="num text-muted text-meta w-32 shrink-0">
                   {fmt.full(e.startDate)}
                   {e.endDate !== e.startDate && ` – ${fmt.full(e.endDate)}`}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[12.5px]">{e.title}</span>
+                <span className="text-body min-w-0 flex-1 truncate">{e.title}</span>
                 {e.cancelsClasses && <Chip color="var(--danger)">no classes</Chip>}
                 <Chip>{e.source}</Chip>
               </li>
@@ -150,13 +150,13 @@ export default function SettingsPage() {
               className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
             >
               <span
-                className="num w-20 shrink-0 text-[12px] font-semibold"
+                className="num text-meta w-20 shrink-0 font-semibold"
                 style={{ color: ACCENT_VAR[c.accent] }}
               >
                 {c.code}
               </span>
-              <span className="min-w-0 flex-1 truncate text-[12.5px]">{c.title}</span>
-              <span className="num text-faint text-[10.5px]">
+              <span className="text-body min-w-0 flex-1 truncate">{c.title}</span>
+              <span className="num text-faint text-micro">
                 {s.meetings.filter((m) => m.courseId === c.id).length} meetings/wk
               </span>
             </li>
@@ -171,7 +171,7 @@ export default function SettingsPage() {
           {s.labels.map((l: Label) => (
             <span
               key={l.id}
-              className="num border-line text-ink-dim flex items-center gap-2 rounded-full border px-2.5 py-1 text-[11px]"
+              className="num border-line text-ink-dim text-meta flex items-center gap-2 rounded-full border px-2.5 py-1"
             >
               {l.name}
               <button
@@ -200,7 +200,7 @@ export default function SettingsPage() {
               value={newLabel}
               placeholder="+ new label"
               onChange={(e) => setNewLabel(e.target.value)}
-              className="!w-36 !py-1 !text-[11px]"
+              className="!text-meta !w-36 !py-1"
             />
           </form>
         </div>
@@ -210,7 +210,7 @@ export default function SettingsPage() {
       <section>
         <SectionLabel>Your data</SectionLabel>
         <Panel className="flex flex-col gap-3">
-          <p className="text-ink-dim text-[12px]">
+          <p className="text-ink-dim text-meta">
             Everything lives in this browser. Export regularly, or connect Supabase to
             sync across devices. Uploaded course files are not part of the JSON backup — a
             Blob cannot survive a round trip through JSON — so keep your own copies of
@@ -249,7 +249,7 @@ export default function SettingsPage() {
               Reset to sample data
             </Button>
           </div>
-          {busy && <p className="num text-[11px] text-[var(--warn)]">{busy}</p>}
+          {busy && <p className="num text-meta text-[var(--warn)]">{busy}</p>}
         </Panel>
       </section>
 

@@ -37,7 +37,7 @@ function Courses() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-[26px] font-semibold tracking-tight">Courses</h1>
+        <h1 className="text-h2 font-semibold tracking-tight">Courses</h1>
         <AddButton onClick={() => setNewCourse(true)}>course</AddButton>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -54,18 +54,18 @@ function Courses() {
               className="panel panel-lift flex flex-col gap-3 p-4"
             >
               <div className="flex items-baseline justify-between">
-                <span className="num text-[16px] font-semibold" style={{ color }}>
+                <span className="num text-lead font-semibold" style={{ color }}>
                   {c.code}
                 </span>
-                <span className="num text-muted text-[11px]">{pct}%</span>
+                <span className="num text-muted text-meta">{pct}%</span>
               </div>
-              <p className="text-ink-dim text-[12.5px] leading-snug">{c.title}</p>
+              <p className="text-ink-dim text-body leading-snug">{c.title}</p>
               <Meter value={pct} color={color} />
               <div className="flex flex-wrap gap-1.5">
                 <Chip>{open.length} open</Chip>
                 <Chip>{mtgs.length} meetings/wk</Chip>
               </div>
-              {next && <p className="num text-faint text-[10.5px]">Next: {next.title}</p>}
+              {next && <p className="num text-faint text-micro">Next: {next.title}</p>}
             </Link>
           );
         })}
@@ -113,22 +113,22 @@ function CourseDetail({ id }: { id: string }) {
       <div>
         <button
           onClick={() => router.push("/courses")}
-          className="num text-muted hover:text-ink mb-4 text-[11px]"
+          className="num text-muted hover:text-ink text-meta mb-4"
         >
           ← all courses
         </button>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="num text-[30px] leading-none font-semibold" style={{ color }}>
+            <h1 className="num text-h1 leading-none font-semibold" style={{ color }}>
               {course.code}
             </h1>
-            <p className="text-ink-dim mt-2 text-[14px]">{course.title}</p>
+            <p className="text-ink-dim mt-2 text-base">{course.title}</p>
           </div>
           <div className="flex items-end gap-4">
             <div className="min-w-[180px]">
               <div className="mb-1.5 flex justify-between">
                 <span className="label">graded</span>
-                <span className="num text-[11px]">{pct}%</span>
+                <span className="num text-meta">{pct}%</span>
               </div>
               <Meter value={pct} color={color} height={6} />
             </div>
@@ -146,7 +146,7 @@ function CourseDetail({ id }: { id: string }) {
           </SectionLabel>
           <ul className="border-line flex flex-col gap-px overflow-hidden rounded-[6px] border">
             {meetings.length === 0 && (
-              <li className="bg-panel text-faint px-3 py-4 text-center text-[11.5px]">
+              <li className="bg-panel text-faint text-meta px-3 py-4 text-center">
                 No meetings yet — add your timetable.
               </li>
             )}
@@ -156,14 +156,14 @@ function CourseDetail({ id }: { id: string }) {
                 onClick={() => setEditCourse(true)}
                 className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
               >
-                <span className="num text-muted w-10 text-[11px]">
+                <span className="num text-muted text-meta w-10">
                   {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][m.dayOfWeek]}
                 </span>
-                <span className="num w-24 text-[11px]">
+                <span className="num text-meta w-24">
                   {m.startTime}–{m.endTime}
                 </span>
-                <span className="text-ink-dim text-[12px]">{MEETING_LABEL[m.kind]}</span>
-                <span className="num text-faint ml-auto text-[11px]">{m.location}</span>
+                <span className="text-ink-dim text-meta">{MEETING_LABEL[m.kind]}</span>
+                <span className="num text-faint text-meta ml-auto">{m.location}</span>
               </li>
             ))}
           </ul>
@@ -173,7 +173,7 @@ function CourseDetail({ id }: { id: string }) {
           <SectionLabel
             right={
               <div className="flex items-center gap-2">
-                <span className="num text-muted text-[11px]">
+                <span className="num text-muted text-meta">
                   {mine.reduce((n, a) => n + a.weight, 0)}% total
                 </span>
                 <AddButton onClick={() => setAssessment({})}>assessment</AddButton>
@@ -189,9 +189,9 @@ function CourseDetail({ id }: { id: string }) {
                 onClick={() => setAssessment({ item: a })}
                 className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
               >
-                <span className="min-w-0 flex-1 truncate text-[12.5px]">{a.title}</span>
-                <span className="num text-muted text-[11px]">{a.weight}%</span>
-                <span className="num w-14 text-right text-[11px]">
+                <span className="text-body min-w-0 flex-1 truncate">{a.title}</span>
+                <span className="num text-muted text-meta">{a.weight}%</span>
+                <span className="num text-meta w-14 text-right">
                   {a.gradeEarned !== undefined && a.gradeMax
                     ? `${Math.round((a.gradeEarned / a.gradeMax) * 100)}%`
                     : "—"}
@@ -206,7 +206,7 @@ function CourseDetail({ id }: { id: string }) {
         <SectionLabel
           right={
             <div className="flex items-center gap-3">
-              <span className="num text-muted text-[11px]">
+              <span className="num text-muted text-meta">
                 {resources.filter((r) => r.isDone).length}/{resources.length} done
               </span>
               <AddButton onClick={() => setResource({})}>material</AddButton>
@@ -224,7 +224,7 @@ function CourseDetail({ id }: { id: string }) {
           onAdd={(weekId, kind) => setResource({ weekId, kind })}
           onEdit={(item) => setResource({ item })}
         />
-        <p className="text-faint mt-2 text-[11px]">
+        <p className="text-faint text-meta mt-2">
           A cell can hold a link, an uploaded file, or both. Files are kept in this
           browser, so they work offline — and are not part of the JSON backup.
         </p>
@@ -255,16 +255,16 @@ function CourseDetail({ id }: { id: string }) {
                 >
                   <Dot color={t.status === "done" ? "var(--faint)" : color} />
                   <span
-                    className={`min-w-0 flex-1 truncate text-[12.5px] ${t.status === "done" ? "text-faint line-through" : ""}`}
+                    className={`text-body min-w-0 flex-1 truncate ${t.status === "done" ? "text-faint line-through" : ""}`}
                   >
                     {t.title}
                   </span>
-                  <span className="num text-faint text-[10.5px]">
+                  <span className="num text-faint text-micro">
                     {hours(t.estimatedMinutes)}
                   </span>
                   {t.dueAt && t.status !== "done" && (
                     <span
-                      className="num text-[11px]"
+                      className="num text-meta"
                       style={{ color: `var(--${u.tone === "none" ? "muted" : u.tone})` }}
                     >
                       {fmt.full(toISODate(new Date(t.dueAt)))}
@@ -277,7 +277,7 @@ function CourseDetail({ id }: { id: string }) {
         )}
       </section>
 
-      <p className="text-faint text-[11px]">
+      <p className="text-faint text-meta">
         {weeks.filter((w) => !w.isBreak && w.weekNumber > 0).length} teaching weeks in
         this term; reading week 26–30 Oct is excluded from the schedule above.
       </p>

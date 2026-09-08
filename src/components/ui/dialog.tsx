@@ -30,11 +30,9 @@ export function Dialog({
             wide ? "max-w-[620px]" : "max-w-[440px]",
           )}
         >
-          <RD.Title className="text-[16px] font-semibold tracking-tight">
-            {title}
-          </RD.Title>
+          <RD.Title className="text-lead font-semibold tracking-tight">{title}</RD.Title>
           {description ? (
-            <RD.Description className="text-muted mt-1 text-[12px]">
+            <RD.Description className="text-muted text-meta mt-1">
               {description}
             </RD.Description>
           ) : (

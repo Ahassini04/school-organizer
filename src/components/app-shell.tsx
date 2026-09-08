@@ -28,7 +28,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="mx-auto flex min-h-screen w-full max-w-[1240px] flex-col px-5">
       <header className="border-line flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b py-5">
         <div className="flex items-baseline gap-4">
-          <Link href="/" className="text-[17px] font-semibold tracking-tight">
+          <Link href="/" className="text-lead font-semibold tracking-tight">
             Deep Field
           </Link>
           <span className="label">{FALL_2026_SEMESTER.name}</span>
@@ -43,7 +43,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-[4px] px-2.5 py-1.5 text-[13px] transition-colors",
+                  "text-body rounded-[4px] px-2.5 py-1.5 transition-colors",
                   active
                     ? "text-ink bg-[rgba(255,255,255,0.07)]"
                     : "text-muted hover:text-ink-dim",
@@ -57,19 +57,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-3">
           <button
             onClick={openPalette}
-            className="num border-line text-faint hover:border-line-strong hover:text-ink rounded-[4px] border px-2 py-1 text-[10.5px] transition-colors"
+            className="num border-line text-faint hover:border-line-strong hover:text-ink text-micro rounded-[4px] border px-2 py-1 transition-colors"
             aria-label="Open command palette"
           >
             {mod} K
           </button>
-          <p className="num text-muted text-[11px]">{fmt.longDate(today)}</p>
+          <p className="num text-muted text-meta">{fmt.longDate(today)}</p>
         </div>
       </header>
 
       <main className="flex-1 py-7">{children}</main>
 
       <footer className="border-line border-t py-4">
-        <p className="text-faint text-[11px]">
+        <p className="text-faint text-meta">
           Term dates seeded from UofT&rsquo;s published sessional calendar — verify
           against your own faculty, since UTM and UTSC observe a different reading week.
         </p>

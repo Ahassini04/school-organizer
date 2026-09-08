@@ -76,7 +76,7 @@ export function Chip({
   return (
     <span
       className={cn(
-        "num inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] tracking-wide",
+        "num text-micro inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 tracking-wide",
         className,
       )}
       style={{
@@ -99,7 +99,7 @@ export function ToneText({
   children: React.ReactNode;
 }) {
   return (
-    <span className="num text-[11px]" style={{ color: TONE_COLOR[tone] }}>
+    <span className="num text-meta" style={{ color: TONE_COLOR[tone] }}>
       {children}
     </span>
   );
@@ -107,7 +107,7 @@ export function ToneText({
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <p className="border-line text-faint rounded-[6px] border border-dashed px-4 py-6 text-center text-[12px]">
+    <p className="border-line text-faint text-meta rounded-[6px] border border-dashed px-4 py-6 text-center">
       {children}
     </p>
   );
@@ -125,7 +125,7 @@ export function Stat({
   return (
     <div>
       <p
-        className="num text-[26px] leading-none font-semibold"
+        className="num text-h2 leading-none font-semibold"
         style={{ color: tone ?? "var(--ink)" }}
       >
         {value}

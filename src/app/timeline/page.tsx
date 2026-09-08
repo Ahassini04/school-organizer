@@ -200,8 +200,8 @@ export default function TimelinePage() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-tight">Timeline</h1>
-          <p className="num text-muted mt-1.5 text-[11px]">
+          <h1 className="text-h2 font-semibold tracking-tight">Timeline</h1>
+          <p className="num text-muted text-meta mt-1.5">
             Drag to move · pull an edge to reschedule · click to edit
           </p>
         </div>
@@ -265,10 +265,10 @@ export default function TimelinePage() {
                 const isToday = d === s.today;
                 return (
                   <div key={d} className="pb-2 text-center">
-                    <p className="num text-faint text-[9px]">{fmt.dayLetter(d)}</p>
+                    <p className="num text-faint text-micro">{fmt.dayLetter(d)}</p>
                     <p
                       className={cn(
-                        "num text-[11px]",
+                        "num text-meta",
                         isToday ? "font-semibold text-[var(--info)]" : "text-ink-dim",
                         closed && "text-faint",
                       )}
@@ -328,10 +328,10 @@ export default function TimelinePage() {
                     >
                       <div className="flex items-center gap-2 pr-3">
                         <Dot color={lane.color} />
-                        <span className="num text-[10.5px]" style={{ color: lane.color }}>
+                        <span className="num text-micro" style={{ color: lane.color }}>
                           {lane.label}
                         </span>
-                        <span className="num text-faint text-[10px]">
+                        <span className="num text-faint text-micro">
                           {lane.bars.length}
                         </span>
                       </div>
@@ -355,7 +355,7 @@ export default function TimelinePage() {
                         >
                           <span
                             className={cn(
-                              "truncate pr-3 pl-4 text-[10.5px]",
+                              "text-micro truncate pr-3 pl-4",
                               done ? "text-faint line-through" : "text-muted",
                             )}
                             title={b.task.title}
@@ -390,10 +390,10 @@ export default function TimelinePage() {
                                 className="absolute top-1 bottom-1 left-0.5 w-1.5 cursor-ew-resize rounded-sm bg-[var(--ground)]/45"
                                 aria-label="Change start date"
                               />
-                              <span className="truncate text-[11px] font-medium text-[var(--ground)]">
+                              <span className="text-meta truncate font-medium text-[var(--ground)]">
                                 {b.task.title}
                               </span>
-                              <span className="num ml-auto shrink-0 text-[9.5px] text-[var(--ground)]/80">
+                              <span className="num text-micro ml-auto shrink-0 text-[var(--ground)]/80">
                                 {hours(b.task.estimatedMinutes)} · {spanDays}d
                               </span>
                               <span
@@ -426,7 +426,7 @@ export default function TimelinePage() {
           >
             <span className="label pr-3">
               Daily load
-              <span className="num text-faint mt-1 block text-[10px] normal-case">
+              <span className="num text-faint text-micro mt-1 block normal-case">
                 {peakLoad > 0
                   ? `peak ${hours(Math.round(peakLoad))}`
                   : "nothing outstanding"}
@@ -480,7 +480,7 @@ export default function TimelinePage() {
       <div className="flex flex-wrap items-center gap-4">
         <Chip color="var(--danger)">no classes</Chip>
         <Chip color="var(--warn)">over {hours(OVERSUBSCRIBED)}/day</Chip>
-        <p className="text-faint text-[11px]">
+        <p className="text-faint text-meta">
           Reading week and closures are shaded, so a span that quietly eats your break is
           visible before you commit to it.
         </p>

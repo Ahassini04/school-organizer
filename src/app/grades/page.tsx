@@ -41,8 +41,8 @@ export default function GradesPage() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-tight">Grades</h1>
-          <p className="num text-muted mt-1.5 text-[11px]">
+          <h1 className="text-h2 font-semibold tracking-tight">Grades</h1>
+          <p className="num text-muted text-meta mt-1.5">
             Standing is calculated across graded weight only
           </p>
         </div>
@@ -77,7 +77,7 @@ export default function GradesPage() {
         <section>
           <SectionLabel
             right={
-              <span className="num text-muted text-[11px]">
+              <span className="num text-muted text-meta">
                 {peak && peak.total > 0 ? `peak ${peak.label} · ${peak.total}h` : "—"}
               </span>
             }
@@ -92,12 +92,12 @@ export default function GradesPage() {
                   className="inline-block size-2 rounded-full"
                   style={{ background: ACCENT_VAR[c.accent] }}
                 />
-                <span className="num text-muted text-[10px]">{c.code}</span>
+                <span className="num text-muted text-micro">{c.code}</span>
               </span>
             ))}
             <span className="flex items-center gap-1.5">
               <span className="inline-block h-px w-4 border-t border-dashed border-[var(--ink-dim)]" />
-              <span className="num text-muted text-[10px]">logged</span>
+              <span className="num text-muted text-micro">logged</span>
             </span>
           </div>
         </section>
@@ -106,7 +106,7 @@ export default function GradesPage() {
           <SectionLabel
             right={
               accuracy.ratio ? (
-                <span className="num text-muted text-[11px]">
+                <span className="num text-muted text-meta">
                   est. &times;{accuracy.ratio}
                 </span>
               ) : undefined
@@ -134,7 +134,7 @@ export default function GradesPage() {
               <SectionLabel
                 right={
                   <div className="flex items-center gap-2">
-                    <span className="num text-muted text-[11px]">
+                    <span className="num text-muted text-meta">
                       {st.gradedWeight}% of {st.gradedWeight + st.remainingWeight}% graded
                     </span>
                     <AddButton onClick={() => setEditing({ courseId: course.id })}>
@@ -166,14 +166,12 @@ export default function GradesPage() {
                   <div>
                     <p className="label mb-1.5">Standing</p>
                     <p
-                      className="num text-[24px] leading-none font-semibold"
+                      className="num text-h3 leading-none font-semibold"
                       style={{ color }}
                     >
                       {st.currentPct === null ? "—" : `${st.currentPct.toFixed(1)}%`}
                       {letter && (
-                        <span className="text-muted ml-2 text-[13px]">
-                          {letter.letter}
-                        </span>
+                        <span className="text-muted text-body ml-2">{letter.letter}</span>
                       )}
                     </p>
                     <div className="mt-2.5">
@@ -183,20 +181,20 @@ export default function GradesPage() {
                   <div className="border-line border-t pt-3">
                     <p className="label mb-1">To finish at {target}%</p>
                     {need === null ? (
-                      <p className="text-muted text-[12px]">All work is graded.</p>
+                      <p className="text-muted text-meta">All work is graded.</p>
                     ) : (
                       <p
-                        className="num text-[16px] font-semibold"
+                        className="num text-lead font-semibold"
                         style={{ color: impossible ? "var(--danger)" : "var(--ok)" }}
                       >
                         {need.toFixed(1)}%
-                        <span className="text-muted ml-1.5 text-[11px] font-normal">
+                        <span className="text-muted text-meta ml-1.5 font-normal">
                           on the remaining {st.remainingWeight}%
                         </span>
                       </p>
                     )}
                     {impossible && (
-                      <p className="mt-1 text-[11px] text-[var(--danger)]">
+                      <p className="text-meta mt-1 text-[var(--danger)]">
                         Out of reach — that would need better than full marks.
                       </p>
                     )}
@@ -222,7 +220,7 @@ export default function GradesPage() {
         />
       )}
 
-      <p className="text-faint text-[11px]">
+      <p className="text-faint text-meta">
         Letter grades follow the UofT 4.0 scale. GPA here covers this semester only and
         counts each course by its credit weight.
       </p>
@@ -257,12 +255,12 @@ function AssessmentRow({
     >
       <button
         onClick={onEdit}
-        className="min-w-0 flex-1 truncate text-left text-[12.5px] hover:text-[var(--info)]"
+        className="text-body min-w-0 flex-1 truncate text-left hover:text-[var(--info)]"
         title="Edit assessment"
       >
         {assessment.title}
       </button>
-      <span className="num text-muted w-12 shrink-0 text-right text-[11px]">
+      <span className="num text-muted text-meta w-12 shrink-0 text-right">
         {assessment.weight}%
       </span>
       <input
@@ -281,10 +279,10 @@ function AssessmentRow({
             gradeMax: assessment.gradeMax ?? 100,
           });
         }}
-        className="num border-line bg-sunken text-ink placeholder:text-faint w-16 shrink-0 rounded-[3px] border px-2 py-1 text-right text-[11px]"
+        className="num border-line bg-sunken text-ink placeholder:text-faint text-meta w-16 shrink-0 rounded-[3px] border px-2 py-1 text-right"
       />
       <span
-        className="num w-12 shrink-0 text-right text-[11px]"
+        className="num text-meta w-12 shrink-0 text-right"
         style={{ color: pct === null ? "var(--faint)" : color }}
       >
         {pct === null ? "—" : `${Math.round(pct)}%`}

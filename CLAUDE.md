@@ -23,6 +23,13 @@
   `src/lib/calendar/time.ts`; never construct a bare `new Date(...)` for a
   whole-day value — `fromISODate` anchors at midday so DST can't shift the day.
 
+- **Type comes off one ladder.** `--t-micro/meta/body/base/lead/h3/h2/h1` in
+  globals.css, exposed to Tailwind as `text-micro` … `text-h1`. Do not invent a
+  size at the call site; the file used to carry nine values between 9 and 13px.
+  Weight likewise: `--w-body` sits at 450 rather than 400 because light text on
+  a dark ground reads thinner than the same weight on white, and headings stop
+  at 560 because heavy strokes bloom on dark screens.
+
 ## Architecture
 
 - `src/lib/types.ts` is the single source of truth for the domain model.
