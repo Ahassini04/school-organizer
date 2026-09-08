@@ -116,14 +116,14 @@ export default function SettingsPage() {
           <strong>Check these against your own faculty</strong> — UTM and UTSC observe a
           different fall reading week.
         </p>
-        <ul className="list flex flex-col">
+        <ul className="border-line flex flex-col gap-px overflow-hidden rounded-sm border">
           {[...s.events]
             .sort((a, b) => a.startDate.localeCompare(b.startDate))
             .map((e) => (
               <li
                 key={e.id}
                 onClick={() => setEvent({ item: e })}
-                className="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[rgba(127,178,255,0.09)]"
+                className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
               >
                 <span className="num text-muted text-meta w-32 shrink-0">
                   {fmt.full(e.startDate)}
@@ -142,12 +142,12 @@ export default function SettingsPage() {
         <SectionLabel right={<AddButton onClick={() => setCourse({})}>course</AddButton>}>
           Courses &amp; schedule
         </SectionLabel>
-        <ul className="list flex flex-col">
+        <ul className="border-line flex flex-col gap-px overflow-hidden rounded-sm border">
           {s.courses.map((c) => (
             <li
               key={c.id}
               onClick={() => setCourse({ item: c })}
-              className="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[rgba(127,178,255,0.09)]"
+              className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
             >
               <span
                 className="num text-meta w-20 shrink-0 font-semibold"

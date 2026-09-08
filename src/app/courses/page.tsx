@@ -144,9 +144,9 @@ function CourseDetail({ id }: { id: string }) {
           >
             Weekly schedule
           </SectionLabel>
-          <ul className="list flex flex-col">
+          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-sm border">
             {meetings.length === 0 && (
-              <li className="text-faint text-meta px-3 py-4 text-center">
+              <li className="bg-panel text-faint text-meta px-3 py-4 text-center">
                 No meetings yet — add your timetable.
               </li>
             )}
@@ -154,7 +154,7 @@ function CourseDetail({ id }: { id: string }) {
               <li
                 key={m.id}
                 onClick={() => setEditCourse(true)}
-                className="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[rgba(127,178,255,0.09)]"
+                className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
               >
                 <span className="num text-muted text-meta w-10">
                   {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][m.dayOfWeek]}
@@ -182,12 +182,12 @@ function CourseDetail({ id }: { id: string }) {
           >
             Assessments
           </SectionLabel>
-          <ul className="list flex flex-col">
+          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-sm border">
             {mine.map((a) => (
               <li
                 key={a.id}
                 onClick={() => setAssessment({ item: a })}
-                className="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[rgba(127,178,255,0.09)]"
+                className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
               >
                 <span className="text-body min-w-0 flex-1 truncate">{a.title}</span>
                 <span className="num text-muted text-meta">{a.weight}%</span>
@@ -243,7 +243,7 @@ function CourseDetail({ id }: { id: string }) {
         {tasks.length === 0 ? (
           <Empty>Nothing on the board for this course.</Empty>
         ) : (
-          <ul className="list flex flex-col">
+          <ul className="border-line flex flex-col gap-px overflow-hidden rounded-sm border">
             {tasks.map((t) => {
               const d = t.dueAt ? daysUntil(toISODate(new Date(t.dueAt)), s.today) : null;
               const u = urgency(d);
@@ -251,7 +251,7 @@ function CourseDetail({ id }: { id: string }) {
                 <li
                   key={t.id}
                   onClick={() => setDraft({ task: t })}
-                  className="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[rgba(127,178,255,0.09)]"
+                  className="bg-panel hover:bg-panel-raised flex cursor-pointer items-center gap-3 px-3 py-2.5"
                 >
                   <Dot color={t.status === "done" ? "var(--faint)" : color} />
                   <span

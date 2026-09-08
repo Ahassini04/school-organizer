@@ -10,24 +10,24 @@
   slots or re-validate the whole palette.
 - **Semantic colour is separate from course colour.** `--ok/--warn/--danger`
   signal urgency. Never reuse a course accent to mean "late".
-- **Glass is a sheen, a bevel and a rim over a blurred backdrop.** The sheen is
-  one bright band raked across the surface (not a flat tint — a uniform fill
-  over a blurred backdrop has nothing in it for the eye to read as a surface,
-  which is why several rounds of "make it more transparent" were invisible).
-  The bevel is *lit along the bottom inner edge and shaded along the top*:
-  light entering the top of a slab leaves through the bottom, and getting this
-  backwards is what made the old panels read as plain rectangles. The rim is a
-  thin inset ring standing in for the thickness of the glass — keep it thin.
-  A heavy version of these (a 4px ring, a 0.36 bevel) reads as glossy moulded
-  plastic rather than as a pane you see through, and flattening it *raised*
-  measured contrast on every surface, because most of what came off was light
-  being added to the surface.
-- **`.list` is the reference surface.** A list is one pane with hairline rules
-  between rows (`.list > * + *`), never a stack of filled rows with gaps
-  showing the sky between them: one fill instead of one per row is both
-  quieter and far more transparent. `.panel`, `.card` and `.glass` are tuned
-  to sit in the same family — if they start looking heavier than `.list`,
-  they have drifted.
+- **A surface is a flat fill, a hairline border, and the blur behind it.**
+  That is the whole recipe and there is nothing else in it — no sheen band, no
+  inset ring, no lit bevel. Those were all tried: stacked up they read as
+  glossy moulded plastic, and thinning the *fill* never fixed it, because the
+  weight was coming from the highlights, not the tint. Removing them also
+  *raised* measured contrast on every surface (panel 6.25 → 7.66:1, card
+  5.95 → 7.35:1), since what came off was light being added to the surface.
+  If a surface starts needing a gradient to look like a surface, the fill or
+  the border is wrong.
+- **The row lists are the reference.** An even `--panel` fill per row, 1px
+  gaps between rows, a hairline border round the group. Everything else —
+  `.panel`, `.card`, `.glass` — is tuned to sit in that family; if a surface
+  starts looking heavier than one of those lists, it has drifted. Note the
+  gaps: a list is filled rows separated by slots of the page showing through,
+  which is *not* the same as one filled pane with rules drawn on it. That
+  substitution was tried and it changed the look enough to be wrong.
+- **Only the bar casts a shadow.** It genuinely floats over a scrolling page.
+  Panels and cards sit *in* the page, so they get none.
 - **Refraction is not worth it here, and this is measured.** `feDisplacementMap`
   does run inside a `backdrop-filter` in Chrome. It changes nothing: A/B'd on
   the panel it moved the mean pixel by **0.08/255 at scale 18 and 0.28/255 at

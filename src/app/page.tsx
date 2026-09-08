@@ -227,9 +227,9 @@ export default function Overview() {
           {shown.length === 0 ? (
             <Empty>No classes scheduled in the next two weeks.</Empty>
           ) : (
-            <ul className="list flex flex-col">
+            <ul className="border-line flex flex-col gap-px overflow-hidden rounded-sm border">
               {shown.map((m) => (
-                <li key={m.id} className="flex items-center gap-3 px-3 py-2.5">
+                <li key={m.id} className="bg-panel flex items-center gap-3 px-3 py-2.5">
                   <span className="num text-muted text-meta w-24 shrink-0">
                     {m.startTime}–{m.endTime}
                   </span>
@@ -261,13 +261,13 @@ export default function Overview() {
           {s.upcoming.length === 0 ? (
             <Empty>Nothing with a due date. Add something on the board.</Empty>
           ) : (
-            <ul className="list flex flex-col">
+            <ul className="border-line flex flex-col gap-px overflow-hidden rounded-sm border">
               {s.upcoming.slice(0, 6).map((t) => {
                 const course = t.courseId ? s.courseById.get(t.courseId) : undefined;
                 const d = daysUntil(toISODate(new Date(t.dueAt!)), s.today);
                 const u = urgency(d);
                 return (
-                  <li key={t.id} className="flex items-center gap-3 px-3 py-2.5">
+                  <li key={t.id} className="bg-panel flex items-center gap-3 px-3 py-2.5">
                     {course ? (
                       <Dot color={ACCENT_VAR[course.accent]} />
                     ) : (
