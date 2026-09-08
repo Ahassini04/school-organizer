@@ -93,7 +93,7 @@
   --r-xs: 6px; /* inline chips, meeting pills, swatches */
   --r-sm: 10px; /* inputs, small buttons, menu rows */
   --r-card: 18px; /* cards, list containers, menus */
-  --r-panel: 26px; /* panels, and the bar */
+  --r-panel: 22px; /* panels, and the bar */
 
   /* aliases, so the surface classes below read as what they are */
   --radius-sm: var(--r-sm);
@@ -235,7 +235,7 @@ h1 {
     linear-gradient(
       -72deg,
       rgba(150, 200, 255, 0.02) 0%,
-      rgba(165, 212, 255, 0.13) 38%,
+      rgba(165, 212, 255, 0.09) 42%,
       rgba(150, 200, 255, 0.02) 64%
     ),
     var(--barrier);
@@ -247,17 +247,14 @@ h1 {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow:
-    /* thickness: a wide, soft ring just inside the border — this is the glass
-       having an edge rather than a stroke */
-    inset 0 0 2px 4px rgba(190, 224, 255, 0.13),
-    /* the underside catching light. Light entering the top of a slab leaves
-       through the bottom inner edge, so the bright bevel belongs at the
-       *bottom* — the inverse of the top-lit bevel this had before, and the
-       single detail that most says "Apple glass". */
-    inset 0 -3px 4px -1px rgba(205, 232, 255, 0.36),
-    /* ...and the top inner edge falls into shade */ inset 0 3px 4px -1px
-      rgba(0, 0, 0, 0.22),
-    0 10px 30px -8px rgba(0, 0, 0, 0.45);
+    /* The edge does the work now, not a bevel: one thin bright rim, a soft
+       lit underside and a shaded top. The heavy version read as a glossy
+       moulded slab; this reads as a pane you can see through, which is what
+       the list surface below already looked like. */
+    inset 0 0 1px 3px rgba(190, 224, 255, 0.07),
+    inset 0 -2px 3px -1px rgba(205, 232, 255, 0.24),
+    inset 0 2px 3px -1px rgba(0, 0, 0, 0.16),
+    0 6px 20px -10px rgba(0, 0, 0, 0.45);
 }
 /* ---- cards ----
    A card lives inside a panel, which has already blurred and floored the
@@ -274,17 +271,17 @@ h1 {
     linear-gradient(
       -72deg,
       rgba(150, 200, 255, 0.02) 0%,
-      rgba(165, 212, 255, 0.11) 40%,
+      rgba(165, 212, 255, 0.09) 42%,
       rgba(150, 200, 255, 0.02) 66%
     ),
     rgba(44, 72, 112, 0.06);
   border: 1px solid rgba(176, 214, 255, 0.4);
   border-radius: var(--radius);
   box-shadow:
-    inset 0 0 1px 3px rgba(190, 224, 255, 0.11),
-    inset 0 -2px 3px -1px rgba(205, 232, 255, 0.32),
-    inset 0 2px 3px -1px rgba(0, 0, 0, 0.2),
-    0 4px 14px -4px rgba(0, 0, 0, 0.4);
+    inset 0 0 1px 3px rgba(190, 224, 255, 0.07),
+    inset 0 -2px 3px -1px rgba(205, 232, 255, 0.22),
+    inset 0 2px 3px -1px rgba(0, 0, 0, 0.14),
+    0 4px 14px -8px rgba(0, 0, 0, 0.4);
   /* Deliberately no `transform` here. dnd-kit drives transform during a drag
      and the drag overlay sets its own scale; transitioning it made the overlay
      animate its scale on mount, which is the pop that read as jank. */
@@ -308,10 +305,43 @@ h1 {
     rgba(44, 72, 112, 0.06);
   border-color: var(--line-strong);
   box-shadow:
-    inset 0 0 1px 3px rgba(190, 224, 255, 0.14),
-    inset 0 -2px 4px -1px rgba(215, 238, 255, 0.4),
-    inset 0 2px 3px -1px rgba(0, 0, 0, 0.2),
-    0 10px 24px -6px rgba(0, 0, 0, 0.45);
+    inset 0 0 1px 3px rgba(190, 224, 255, 0.1),
+    inset 0 -2px 3px -1px rgba(215, 238, 255, 0.3),
+    inset 0 2px 3px -1px rgba(0, 0, 0, 0.14),
+    0 8px 22px -10px rgba(0, 0, 0, 0.45);
+}
+
+/* ---- lists ----
+   A list is one pane with hairline rules between its rows, not a stack of
+   filled rows with gaps showing the sky between them. The stacked version
+   read as a lot of separate little surfaces; ruling a single surface is both
+   quieter and lets far more of the sky through, since there is one fill
+   instead of one per row. Lighter than `.panel` on purpose — a list sits
+   inside the page rather than floating off it. */
+.list {
+  background:
+    linear-gradient(
+      -72deg,
+      rgba(150, 200, 255, 0.02) 0%,
+      rgba(165, 212, 255, 0.09) 42%,
+      rgba(150, 200, 255, 0.02) 68%
+    ),
+    rgba(44, 72, 112, 0.05);
+  backdrop-filter: blur(5px) saturate(185%);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 1px 3px rgba(190, 224, 255, 0.07),
+    inset 0 -2px 3px -1px rgba(205, 232, 255, 0.24),
+    inset 0 2px 3px -1px rgba(0, 0, 0, 0.16),
+    0 6px 20px -10px rgba(0, 0, 0, 0.45);
+}
+
+/* The rule between rows, rather than a gap. Dimmer than --line: it divides
+   within one surface instead of bounding it. */
+.list > * + * {
+  border-top: 1px solid rgba(160, 205, 255, 0.14);
 }
 
 /* ---- glass ----
@@ -335,18 +365,17 @@ h1 {
     linear-gradient(
       -72deg,
       rgba(150, 200, 255, 0.02) 0%,
-      rgba(165, 212, 255, 0.12) 36%,
+      rgba(165, 212, 255, 0.09) 40%,
       rgba(150, 200, 255, 0.02) 62%
     ),
     rgba(8, 22, 46, 0.05);
   backdrop-filter: blur(8px) saturate(185%);
   border: 1px solid var(--line);
   box-shadow:
-    inset 0 0 2px 4px rgba(190, 224, 255, 0.1),
-    /* lit underside, shaded top — a slab, not a stroke */ inset 0 -3px 4px -1px
-      rgba(205, 232, 255, 0.32),
-    inset 0 3px 4px -1px rgba(0, 0, 0, 0.2),
-    0 10px 30px -12px rgba(0, 0, 0, 0.7);
+    inset 0 0 1px 3px rgba(190, 224, 255, 0.08),
+    inset 0 -2px 3px -1px rgba(205, 232, 255, 0.24),
+    inset 0 2px 3px -1px rgba(0, 0, 0, 0.16),
+    0 8px 24px -14px rgba(0, 0, 0, 0.7);
 }
 
 /* illumination: a soft off-centre glare, the way light actually catches a
@@ -363,9 +392,9 @@ h1 {
   backdrop-filter: blur(32px) saturate(190%);
   border: 1px solid var(--line-strong);
   box-shadow:
-    inset 0 0 2px 4px rgba(190, 224, 255, 0.08),
-    inset 0 -3px 4px -1px rgba(205, 232, 255, 0.26),
-    inset 0 3px 4px -1px rgba(0, 0, 0, 0.26),
+    inset 0 0 1px 3px rgba(190, 224, 255, 0.06),
+    inset 0 -2px 3px -1px rgba(205, 232, 255, 0.2),
+    inset 0 2px 3px -1px rgba(0, 0, 0, 0.2),
     0 24px 48px -20px rgba(0, 0, 0, 0.9),
     0 4px 12px -6px rgba(0, 0, 0, 0.55);
 }
