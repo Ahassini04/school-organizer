@@ -58,9 +58,13 @@
 - **Blur is what buys legibility, and there is a window.** Measured against the
   real star field (`scratchpad/blurprobe`, sampling peak luminance over
   glyph-sized windows): with *no fill at all* `--faint` sits at 1.88:1 unblurred,
-  2.41:1 at 4px, 3.54:1 at 8px and first clears 4.5:1 at **12px**. So 4px — what
-  the liquid-glass demos use — needs a heavy fill to be legible here, which
-  defeats the point. Panels run 8px and buy the rest back with the barrier.
+  2.41:1 at 4px, 3.54:1 at 8px and first clears 4.5:1 at **12px**. Those are
+  worst-case-on-worst-case (brightest star window assumed to sit on the
+  brightest gradient), so they read pessimistic; measured on the real page,
+  panels at 5px blur with a thin fill sit at 5.7:1. Panels run 5px. When the
+  fill has to get lighter and the blur lower at the same time, the lever that
+  serves both is the *text ramp* — lighter type on a dark surface gains
+  contrast, so it pays for transparency elsewhere.
   There is a ceiling too: past ~20px the backdrop is so flat that transparent
   and opaque look identical, and the material stops reading as glass at all.
 - **Verify surfaces by sampling rendered pixels, not by modelling them.**
@@ -69,6 +73,12 @@
   — the first run reported a "panel" of rgb(58,132,211), which was a course
   pill) and reports the worst contrast each ramp token gets on each glass
   class. The hand-built composite model was off by ~1.0 in both directions.
+  The probe reads the ramp off the live custom properties; it used to hardcode
+  them, which meant that after a token change it silently kept scoring the old
+  colours and reported "no change" from an edit that had in fact worked.
+  This is stable enough to spend the margin on, because the star field is
+  `mulberry32` off a fixed seed — the peak it finds is the real worst case for
+  that sky, not one sample of a random one.
 - **Clear over the sky, frosted over content.** `.glass` is nearly unfilled,
   because behind it is only our own dark low-contrast sky, so legibility is
   predictable. `.glass-menu` is near-opaque, because translucency over unknown
