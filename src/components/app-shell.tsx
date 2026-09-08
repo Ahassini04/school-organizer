@@ -81,13 +81,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <main className="flex-1 py-6">{children}</main>
-
-      <footer className="border-line border-t py-4">
-        <p className="text-faint text-micro">
-          Term dates seeded from UofT&rsquo;s published sessional calendar &mdash; verify
-          against your own faculty, since UTM and UTSC observe a different reading week.
-        </p>
-      </footer>
     </div>
   );
 }

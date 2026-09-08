@@ -257,6 +257,19 @@ h1 {
   border-color: var(--line-strong);
 }
 
+/* A row list is the same material as a card — same blur, same border, same
+   radius. The only difference is that it carries hairline gaps between its
+   rows instead of being one continuous fill, and the rows themselves hold the
+   `--panel` tint. Keep the gaps: filled rows separated by slots of the page
+   showing through is not the same look as one filled pane with rules drawn on
+   it, and swapping one for the other has already been tried and reverted. */
+.list {
+  backdrop-filter: blur(5px) saturate(185%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
 /* ---- glass ----
    Two variants, and the split is a legibility decision rather than a stylistic
    one. Apple hit the same wall and answered it the same way, adding frost

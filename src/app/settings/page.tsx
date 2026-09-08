@@ -111,12 +111,7 @@ export default function SettingsPage() {
         <SectionLabel right={<AddButton onClick={() => setEvent({})}>date</AddButton>}>
           Term dates &amp; closures
         </SectionLabel>
-        <p className="text-faint text-meta mb-2.5">
-          Seeded from UofT&rsquo;s published sessional calendar.{" "}
-          <strong>Check these against your own faculty</strong> — UTM and UTSC observe a
-          different fall reading week.
-        </p>
-        <ul className="border-line flex flex-col gap-px overflow-hidden rounded-sm border">
+        <ul className="list flex flex-col gap-px">
           {[...s.events]
             .sort((a, b) => a.startDate.localeCompare(b.startDate))
             .map((e) => (
@@ -142,7 +137,7 @@ export default function SettingsPage() {
         <SectionLabel right={<AddButton onClick={() => setCourse({})}>course</AddButton>}>
           Courses &amp; schedule
         </SectionLabel>
-        <ul className="border-line flex flex-col gap-px overflow-hidden rounded-sm border">
+        <ul className="list flex flex-col gap-px">
           {s.courses.map((c) => (
             <li
               key={c.id}
