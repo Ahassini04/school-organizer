@@ -1,8 +1,8 @@
 # Deep Field
 
 A personal semester organizer for **Fall 2026** at the University of Toronto —
-calendar, kanban board, a drag-and-resize timeline, per-course pages and grade
-projection, all in one place.
+calendar, kanban board, per-course pages and grade projection, all in one
+place.
 
 Named for its visual direction: navy ground, three magnitudes of star, a faint
 galactic band. No glow, hairline borders, tight type — the sky recedes and lets
@@ -23,13 +23,18 @@ npm run dev      # http://localhost:3000
 | `npm run test` | Vitest — date logic and grade maths |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
+| `npm run test:e2e` | Playwright — the board wiring, in a real browser |
+
+**Deploying it, and putting it on your phone: see [SETUP.md](SETUP.md).**
+That also explains what is and is not wired up for cross-device sync.
 
 ## The views
 
 - **Overview** — where you are in the term, today's classes, what's next, what's at risk.
-- **Calendar** — week and month, class occurrences expanded from recurring meetings, with holidays and reading week shaded.
-- **Board** — kanban across Backlog / To do / In progress / Blocked / Done, drag to move, filter by course.
-- **Timeline** — a Gantt view where each task spans `startAt → dueAt`. Drag the bar to move it, pull an edge to reschedule. A daily-load strip underneath sums estimated minutes across overlapping tasks and warns when a day is oversubscribed.
+  The full month calendar lives here too — named month by month, with class
+  occurrences expanded from recurring meetings and holidays and reading week
+  shaded.
+- **Board** — kanban across To do / In progress / Blocked / Done, drag to move, filter by course, six cards to a column with the rest a click away.
 - **Courses** — per-course progress, weekly schedule, assessments, materials checklist.
 - **Grades** — weighted standing per course, UofT 4.0-scale GPA, and "what do I need on the rest to finish at 85".
 
