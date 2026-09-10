@@ -1,6 +1,6 @@
 "use client";
 
-import { getAdapter, STORES, type StoreName } from "./index";
+import { getAdapter, localAdapter, STORES, type StoreName } from "./index";
 import { FALL_2026_EVENTS, FALL_2026_SEMESTER } from "@/lib/seed/uoft-fall-2026";
 import {
   SEED_ASSESSMENTS,
@@ -18,7 +18,8 @@ import {
  */
 // 3 filed the sample materials against teaching weeks for the course matrix.
 // 4 dropped the Backlog column.
-const SEED_VERSION = 4;
+// 5 stopped laying down sample *content* on a first run — see writeScaffolding.
+const SEED_VERSION = 5;
 const VERSION_KEY = "deep-field:seed-version";
 const TOUCHED_KEY = "deep-field:user-touched";
 
@@ -47,22 +48,38 @@ function storedVersion(): number {
   }
 }
 
-async function writeSeed(): Promise<void> {
+/**
+ * The scaffolding a new account needs, and nothing more.
+ *
+ * The split matters now that the app has other people using it. The semester
+ * and the closures are *real* — UofT's published sessional dates — and the
+ * labels are generic workflow tags, so laying those down saves everyone the
+ * same tedious typing. The courses and their tasks are invented, and arriving
+ * to a term full of somebody else's compilers assignments is confusing rather
+ * than helpful. So a first run gets this, and sample content is opt-in from
+ * Settings.
+ */
+async function writeScaffolding(): Promise<void> {
   const db = getAdapter();
   await db.put("semesters", FALL_2026_SEMESTER);
   await db.putMany("academicEvents", FALL_2026_EVENTS);
-  await db.putMany("courses", SEED_COURSES);
-  await db.putMany("courseMeetings", SEED_MEETINGS);
   await db.putMany("labels", SEED_LABELS);
-  await db.putMany("assessments", SEED_ASSESSMENTS);
-  await db.putMany("tasks", SEED_TASKS);
-  await db.putMany("resources", SEED_RESOURCES);
-  await db.putMany("focusSessions", SEED_FOCUS);
   try {
     localStorage.setItem(VERSION_KEY, String(SEED_VERSION));
   } catch {
     /* nothing to do */
   }
+}
+
+/** The demo term: three courses and everything hanging off them. */
+async function writeSampleContent(): Promise<void> {
+  const db = getAdapter();
+  await db.putMany("courses", SEED_COURSES);
+  await db.putMany("courseMeetings", SEED_MEETINGS);
+  await db.putMany("assessments", SEED_ASSESSMENTS);
+  await db.putMany("tasks", SEED_TASKS);
+  await db.putMany("resources", SEED_RESOURCES);
+  await db.putMany("focusSessions", SEED_FOCUS);
 }
 
 async function clearAll(): Promise<void> {
@@ -103,10 +120,11 @@ export async function startFresh(): Promise<void> {
   markUserTouched();
 }
 
-/** Wipe and re-lay the sample data. Exposed in Settings. */
+/** Wipe, then lay down the scaffolding *and* the demo term. Opt-in, in Settings. */
 export async function reseed(): Promise<void> {
   await clearAll();
-  await writeSeed();
+  await writeScaffolding();
+  await writeSampleContent();
   try {
     localStorage.removeItem(TOUCHED_KEY);
   } catch {
@@ -115,27 +133,51 @@ export async function reseed(): Promise<void> {
 }
 
 /**
- * First run: lay down the term dates and sample courses.
+ * First run: lay down the term scaffolding and stop there.
  *
- * If the sample data has been upgraded and the user has not edited anything
+ * A new account arrives to an empty term with the right dates in it, not to
+ * somebody else's courses. Sample content is a button in Settings.
+ *
+ * If the scaffolding has been revised and the user has not edited anything
  * yet, refresh it — otherwise leave their data strictly alone. Losing real
- * work to a seed bump would be far worse than showing slightly stale samples.
+ * work to a version bump would be far worse than slightly stale dates.
  */
 export async function bootstrap(): Promise<void> {
   const db = getAdapter();
   const existing = await db.get("semesters", FALL_2026_SEMESTER.id);
 
   if (!existing) {
-    await writeSeed();
+    await writeScaffolding();
     return;
   }
 
   if (storedVersion() < SEED_VERSION && !hasUserTouched()) {
-    await reseed();
+    await clearAll();
+    await writeScaffolding();
     return;
   }
 
   await migrateBacklog();
+}
+
+/**
+ * Wipe this browser's local copy.
+ *
+ * Called when a *different* account signs in here. Cloud collections are
+ * refetched per user so they were never the problem, but `files` is local-only
+ * — uploaded course materials would otherwise stay visible to whoever used the
+ * browser next. Deliberately not run on sign-out: those files exist nowhere
+ * else, and signing out is not a request to destroy them.
+ */
+export async function clearLocalData(): Promise<void> {
+  await localAdapter.restore(Object.fromEntries(STORES.map((k) => [k, []])));
+  for (const key of [VERSION_KEY, TOUCHED_KEY]) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      /* nothing to do */
+    }
+  }
 }
 
 /**

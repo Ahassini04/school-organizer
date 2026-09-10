@@ -62,3 +62,18 @@ export const TONE_COLOR: Record<string, string> = {
   danger: "var(--danger)",
   none: "var(--muted)",
 };
+
+/**
+ * Soonest first, undated last.
+ *
+ * Undated work is not "due at the epoch" and not "due infinitely far away" —
+ * it has no place on a date axis at all, so it sinks to the bottom instead of
+ * distorting either end of the list. ISO instants are all UTC here, so a
+ * string compare is a date compare.
+ */
+export function byDueDate(a: { dueAt?: string }, b: { dueAt?: string }): number {
+  if (!a.dueAt && !b.dueAt) return 0;
+  if (!a.dueAt) return 1;
+  if (!b.dueAt) return -1;
+  return a.dueAt < b.dueAt ? -1 : a.dueAt > b.dueAt ? 1 : 0;
+}

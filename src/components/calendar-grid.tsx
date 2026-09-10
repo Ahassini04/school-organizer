@@ -62,6 +62,24 @@ export function CalendarGrid({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.tasks, hidden]);
 
+  /**
+   * Graded work lands on the calendar the moment it is created — a midterm you
+   * entered on the course page and then could not see next to the week it
+   * falls in was the whole reason to have a calendar.
+   */
+  const assessmentsByDay = useMemo(() => {
+    const map = new Map<ISODate, typeof s.assessments>();
+    for (const a of s.assessments) {
+      if (!a.dueAt) continue;
+      if (skip.has(a.courseId)) continue;
+      const d = toISODate(new Date(a.dueAt));
+      if (!map.has(d)) map.set(d, []);
+      map.get(d)!.push(a);
+    }
+    return map;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.assessments, hidden]);
+
   const eventsByDay = useMemo(() => {
     const map = new Map<ISODate, string[]>();
     for (const e of s.events) {
@@ -92,6 +110,7 @@ export function CalendarGrid({
           const dayEvents = eventsByDay.get(d) ?? [];
           const dayMeetings = occurrences.filter((o) => o.date === d);
           const dayTasks = dueByDay.get(d) ?? [];
+          const dayAssessments = assessmentsByDay.get(d) ?? [];
           const isToday = d === s.today;
           const weekend = [0, 6].includes(dayOfWeek(d));
 
@@ -172,6 +191,34 @@ export function CalendarGrid({
                   </span>
                 </p>
               ))}
+
+              {/* ---- graded work ----
+                   Above tasks on purpose: on a crowded day the midterm is the
+                   thing you need to see, and it is the one item here you
+                   cannot reschedule. */}
+              {dayAssessments.map((a) => {
+                const c = s.courseById.get(a.courseId);
+                const accent = c ? ACCENT_VAR[c.accent] : "var(--muted)";
+                return (
+                  <p
+                    key={a.id}
+                    className="text-micro flex items-center gap-1.5 truncate rounded-xs px-1.5 py-0.5 font-medium"
+                    style={{
+                      color: accent,
+                      background: `color-mix(in srgb, ${accent} 20%, transparent)`,
+                      boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${accent} 40%, transparent)`,
+                    }}
+                    title={`${c ? `${c.code} · ` : ""}${a.title}${a.weight ? ` · ${a.weight}% of final` : ""}`}
+                  >
+                    <span className="truncate">{a.title}</span>
+                    {a.weight > 0 && (
+                      <span className="num text-micro ml-auto shrink-0 opacity-80">
+                        {a.weight}%
+                      </span>
+                    )}
+                  </p>
+                );
+              })}
 
               {/* ---- work due ---- */}
               {dayTasks.slice(0, maxTasks).map((t) => {

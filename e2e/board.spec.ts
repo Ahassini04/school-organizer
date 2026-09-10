@@ -4,17 +4,34 @@ import { test, expect, type Page } from "@playwright/test";
  * Every test starts from a clean browser profile, so the seed is laid down
  * fresh and the counts below are the seed's counts.
  */
+/**
+ * A first run lays down the term dates and nothing else, so these tests load
+ * the demo term the same way a person would — the Settings button. That also
+ * means the button itself is covered.
+ */
+async function loadSampleData(page: Page) {
+  await page.goto("/settings/");
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  page.on("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Reset to sample data" }).click();
+  await expect(
+    page.locator("section", { has: page.getByText("Courses & schedule") }).locator("li"),
+  ).toHaveCount(3);
+}
+
 async function gotoBoard(page: Page) {
+  await loadSampleData(page);
   await page.goto("/board/");
   await expect(page.getByRole("heading", { name: "Board", level: 1 })).toBeVisible();
-  // The board renders from IndexedDB, which is populated on first paint.
   await expect(page.locator(".card").first()).toBeVisible();
 }
 
 /** dnd-kit listens for pointer events and needs a real drag, not a drop. */
 async function dragCard(page: Page, card: ReturnType<Page["locator"]>, toColumn: string) {
   const from = await card.boundingBox();
-  const target = page.locator("section", { has: page.getByText(toColumn, { exact: true }) });
+  const target = page.locator("section", {
+    has: page.getByText(toColumn, { exact: true }),
+  });
   const to = await target.boundingBox();
   if (!from || !to) throw new Error("missing bounding box");
 
@@ -83,9 +100,7 @@ test("dragging a card moves it and the move survives a reload", async ({ page })
   // The write goes through the optimistic mutation to IndexedDB; a reload is
   // the only thing that proves it landed rather than just re-rendering.
   await page.reload();
-  await expect(
-    column(page, "Blocked").getByText(title, { exact: true }),
-  ).toBeVisible();
+  await expect(column(page, "Blocked").getByText(title, { exact: true })).toBeVisible();
 });
 
 test("a task created in the editor lands on the board and persists", async ({ page }) => {
@@ -111,4 +126,45 @@ test("a task created in the editor lands on the board and persists", async ({ pa
   await expect(todoAfter.locator(".card").first()).toBeVisible();
   await expandFully(todoAfter);
   await expect(todoAfter.getByText(title, { exact: true })).toBeVisible();
+});
+
+test("a first run starts empty — term dates, but nobody else's courses", async ({
+  page,
+}) => {
+  await page.goto("/board/");
+  await expect(page.getByRole("heading", { name: "Board", level: 1 })).toBeVisible();
+  await expect(page.locator(".card")).toHaveCount(0);
+
+  // The scaffolding is still there: these are UofT's real published dates, not
+  // sample content, and retyping them would be a chore for every new account.
+  await page.goto("/settings/");
+  await expect(
+    page
+      .locator("section", { has: page.getByText("Term dates") })
+      .locator("li")
+      .first(),
+  ).toBeVisible();
+  await expect(
+    page.locator("section", { has: page.getByText("Courses & schedule") }).locator("li"),
+  ).toHaveCount(0);
+});
+
+test("board columns lead with the soonest deadline", async ({ page }) => {
+  await gotoBoard(page);
+
+  // Read the due badge element, not the card's text. The card concatenates to
+  // "CSC48843d left", so a regex over textContent happily parses part of the
+  // course code as the day count.
+  const days = await column(page, "To do")
+    .locator(".card span.ml-auto")
+    .evaluateAll((badges) =>
+      badges.map((b) => {
+        const m = /^(\d+)d left$/.exec((b.textContent ?? "").trim());
+        return m ? Number(m[1]) : null;
+      }),
+    );
+
+  const present = days.filter((d): d is number => d !== null);
+  expect(present.length).toBeGreaterThan(1);
+  expect(present).toEqual([...present].sort((a, b) => a - b));
 });

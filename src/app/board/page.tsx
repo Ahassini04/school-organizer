@@ -19,7 +19,7 @@ import { usePut } from "@/hooks/use-data";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
 import { AddButton } from "@/components/ui/form";
 import { Dot, SectionLabel } from "@/components/ui/bits";
-import { ACCENT_VAR, STATUS_LABEL, STATUS_ORDER, cn, urgency } from "@/lib/ui";
+import { ACCENT_VAR, STATUS_LABEL, STATUS_ORDER, byDueDate, cn, urgency } from "@/lib/ui";
 import { daysUntil, toISODate } from "@/lib/calendar/time";
 import type { Task, TaskStatus } from "@/lib/types";
 
@@ -59,7 +59,11 @@ export default function BoardPage() {
     const map = new Map<TaskStatus, Task[]>();
     for (const st of STATUS_ORDER) map.set(st, []);
     for (const t of visible) map.get(t.status)?.push(t);
-    for (const list of map.values()) list.sort((a, b) => a.position - b.position);
+    // Soonest deadline first. `position` still breaks ties, so undated work
+    // keeps whatever order you dragged it into rather than shuffling.
+    for (const list of map.values()) {
+      list.sort((a, b) => byDueDate(a, b) || a.position - b.position);
+    }
     return map;
   }, [visible]);
 

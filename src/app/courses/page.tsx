@@ -12,7 +12,7 @@ import { CourseWeeks } from "@/components/course-weeks";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
 import type { Assessment, ISODate, ResourceKind } from "@/lib/types";
 import { Chip, Dot, Empty, Meter, SectionLabel } from "@/components/ui/bits";
-import { ACCENT_VAR, MEETING_LABEL, urgency } from "@/lib/ui";
+import { ACCENT_VAR, MEETING_LABEL, byDueDate, urgency } from "@/lib/ui";
 import { daysUntil, fmt, toISODate } from "@/lib/calendar/time";
 import type { Resource } from "@/lib/types";
 
@@ -97,7 +97,7 @@ function CourseDetail({ id }: { id: string }) {
 
   const color = ACCENT_VAR[course.accent];
   const pct = courseProgress(course, s.assessments);
-  const mine = s.assessments.filter((a) => a.courseId === id);
+  const mine = s.assessments.filter((a) => a.courseId === id).sort(byDueDate);
   const tasks = s.tasks.filter((t) => t.courseId === id);
   const meetings = s.meetings.filter((m) => m.courseId === id);
   const resources = s.resources.filter((r) => r.courseId === id);

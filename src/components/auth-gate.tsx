@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { setSignedIn } from "@/lib/data";
 import { cloudConfigured, supabase } from "@/lib/data/supabase-client";
 import { uploadLocalIfCloudEmpty } from "@/lib/data/cloud-migrate";
+import { clearLocalData } from "@/lib/data/bootstrap";
 import { forgetUser } from "@/lib/data/supabase-adapter";
 
 type Phase = "checking" | "signed-out" | "sent" | "preparing" | "ready";
@@ -28,6 +29,33 @@ function firstRunDone(): boolean {
 function markFirstRunDone(): void {
   try {
     localStorage.setItem(FIRST_RUN_KEY, "1");
+  } catch {
+    /* nothing to do */
+  }
+}
+
+function clearFirstRun(): void {
+  try {
+    localStorage.removeItem(FIRST_RUN_KEY);
+  } catch {
+    /* nothing to do */
+  }
+}
+
+/** Which account last used this browser, so a change of account is detectable. */
+const LAST_USER_KEY = "deep-field:last-user";
+
+function lastUser(): string | null {
+  try {
+    return localStorage.getItem(LAST_USER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function rememberUser(uid: string): void {
+  try {
+    localStorage.setItem(LAST_USER_KEY, uid);
   } catch {
     /* nothing to do */
   }
@@ -77,6 +105,21 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         setPhase("signed-out");
         return;
       }
+
+      // A different account on this browser. Cloud collections refetch per
+      // user, so they were never the risk — but `files` is local-only, and
+      // one person's uploaded course materials would otherwise still be
+      // sitting there for the next person who signs in.
+      if (lastUser() && lastUser() !== uid) {
+        setPhase("preparing");
+        try {
+          await clearLocalData();
+        } catch (e) {
+          console.error("clearing the previous account's local data failed", e);
+        }
+        clearFirstRun();
+      }
+      rememberUser(uid);
 
       setSignedIn(true);
 
