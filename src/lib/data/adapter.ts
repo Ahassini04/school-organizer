@@ -8,7 +8,6 @@ import type {
   Label,
   Resource,
   Semester,
-  StoredFile,
   Task,
 } from "@/lib/types";
 
@@ -28,7 +27,6 @@ export interface Db {
   labels: Label;
   assessments: Assessment;
   focusSessions: FocusSession;
-  files: StoredFile;
 }
 
 export type StoreName = keyof Db;
@@ -55,5 +53,4 @@ export const STORES: StoreName[] = [
   "labels",
   "assessments",
   "focusSessions",
-  "files",
 ];

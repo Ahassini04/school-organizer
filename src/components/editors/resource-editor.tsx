@@ -1,13 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { Button, Field, Input, Row, Select } from "@/components/ui/form";
 import { usePut, useRemove } from "@/hooks/use-data";
-import { useRemove as useRemoveStore } from "@/hooks/use-data";
 import { newId } from "@/lib/id";
-import { formatBytes, MAX_FILE_BYTES, openFile, storeFile } from "@/lib/files";
-import type { Resource, ResourceKind, StoredFile } from "@/lib/types";
+import type { Resource, ResourceKind } from "@/lib/types";
 
 const KINDS: ResourceKind[] = ["slides", "tutorial", "reading", "recording", "link"];
 
@@ -30,36 +28,25 @@ function Form({ resource, courseId, weekId, kind: initialKind, onClose }: Props)
   const put = usePut("resources");
   const remove = useRemove("resources");
 
-  const removeFile = useRemoveStore("files");
-  const fileRef = useRef<HTMLInputElement>(null);
-
   const [title, setTitle] = useState(resource?.title ?? "");
   const [kind, setKind] = useState<ResourceKind>(
     resource?.kind ?? initialKind ?? "slides",
   );
   const [url, setUrl] = useState(resource?.url ?? "");
-  const [fileId, setFileId] = useState(resource?.fileId);
-  const [upload, setUpload] = useState<StoredFile | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  async function attach(file: File) {
-    setError(null);
-    if (file.size > MAX_FILE_BYTES) {
-      setError(
-        `That file is ${formatBytes(file.size)}. The limit is ${formatBytes(MAX_FILE_BYTES)}.`,
-      );
-      return;
-    }
-    const stored = await storeFile(file);
-    // Replacing an attachment shouldn't leave the old blob behind.
-    if (fileId) removeFile.mutate(fileId);
-    setFileId(stored.id);
-    setUpload(stored);
-    if (!title.trim()) setTitle(file.name.replace(/\.[^.]+$/, ""));
-  }
 
   function save() {
     if (!title.trim()) return;
+    // A page served over https cannot navigate to file://; browsers block it
+    // outright. Accepting one would produce a link that renders fine and does
+    // nothing when clicked, which is worse than refusing it.
+    if (/^file:/i.test(url.trim())) {
+      setError(
+        "A browser will not open a file:// link from a web page. Upload the file to Quercus or Drive and paste that link instead.",
+      );
+      return;
+    }
+    setError(null);
     put.mutate({
       id: resource?.id ?? newId("res"),
       courseId,
@@ -67,7 +54,6 @@ function Form({ resource, courseId, weekId, kind: initialKind, onClose }: Props)
       kind,
       title: title.trim(),
       url: url.trim() || undefined,
-      fileId,
       isDone: resource?.isDone ?? false,
     });
     onClose();
@@ -125,53 +111,7 @@ function Form({ resource, courseId, weekId, kind: initialKind, onClose }: Props)
         />
       </Field>
 
-      <Field
-        label="File"
-        hint={`Stored in this browser. Up to ${formatBytes(MAX_FILE_BYTES)}.`}
-      >
-        <input
-          ref={fileRef}
-          type="file"
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) attach(f);
-            e.target.value = "";
-          }}
-        />
-        {fileId ? (
-          <div className="border-line bg-sunken flex items-center gap-2 rounded-sm border px-2.5 py-1.5">
-            <button
-              type="button"
-              onClick={() => openFile(fileId)}
-              className="text-ink text-body min-w-0 flex-1 truncate text-left hover:text-[var(--info)]"
-            >
-              {upload?.name ?? resource?.title ?? "Attached file"}
-            </button>
-            {upload && (
-              <span className="num text-faint text-micro shrink-0">
-                {formatBytes(upload.size)}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                removeFile.mutate(fileId);
-                setFileId(undefined);
-                setUpload(null);
-              }}
-              className="text-faint text-meta shrink-0 hover:text-[var(--danger)]"
-            >
-              remove
-            </button>
-          </div>
-        ) : (
-          <Button type="button" onClick={() => fileRef.current?.click()}>
-            Choose a file…
-          </Button>
-        )}
-        {error && <p className="text-meta text-[var(--danger)]">{error}</p>}
-      </Field>
+      {error && <p className="text-meta text-[var(--danger)]">{error}</p>}
     </Dialog>
   );
 }

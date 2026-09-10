@@ -1,12 +1,7 @@
 "use client";
 
-import { localAdapter } from "./local-adapter";
 import { supabase } from "./supabase-client";
-import {
-  makeCloudAdapter,
-  type RecordRow,
-  type RecordsGateway,
-} from "./cloud-adapter";
+import { makeCloudAdapter, type RecordRow, type RecordsGateway } from "./cloud-adapter";
 import type { DataAdapter } from "./adapter";
 
 const TABLE = "records";
@@ -93,5 +88,4 @@ const gateway: RecordsGateway = {
   },
 };
 
-/** Cloud for the JSON collections, this device for uploaded files. */
-export const supabaseAdapter: DataAdapter = makeCloudAdapter(gateway, localAdapter);
+export const supabaseAdapter: DataAdapter = makeCloudAdapter(gateway);

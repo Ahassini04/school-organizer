@@ -1,7 +1,6 @@
 "use client";
 
 import { usePut } from "@/hooks/use-data";
-import { openFile } from "@/lib/files";
 import { fmt } from "@/lib/calendar/time";
 import { cn } from "@/lib/ui";
 import type { AcademicEvent, ISODate, Resource, ResourceKind } from "@/lib/types";
@@ -228,16 +227,6 @@ function ResourceCell({
         {r.title}
       </button>
 
-      {r.fileId && (
-        <button
-          onClick={() => openFile(r.fileId!)}
-          title="Open the attached file"
-          aria-label={`Open the file attached to ${r.title}`}
-          className="num text-faint text-micro shrink-0 hover:text-[var(--info)]"
-        >
-          ↓
-        </button>
-      )}
       {r.url && (
         <a
           href={r.url}

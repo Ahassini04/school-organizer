@@ -36,12 +36,7 @@ export default function SettingsPage() {
 
   async function exportJson() {
     const data = await getAdapter().dump();
-    // Uploaded files are Blobs. JSON.stringify turns a Blob into `{}`, so
-    // including them would write a backup that looks complete and silently
-    // isn't. They are dropped deliberately, and the UI says so.
-    const { files: _files, ...rest } = data;
-    void _files;
-    const blob = new Blob([JSON.stringify(rest, null, 2)], {
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
       type: "application/json",
     });
     const a = document.createElement("a");
@@ -213,9 +208,9 @@ export default function SettingsPage() {
         <SectionLabel>Your data</SectionLabel>
         <Panel className="flex flex-col gap-3">
           <p className="text-ink-dim text-meta">
-            Export regularly whatever else is set up. Uploaded course files are not part
-            of the JSON backup — a Blob cannot survive a round trip through JSON — so
-            keep your own copies of anything you have not also stored elsewhere.
+            Export regularly whatever else is set up. Course materials are links, so a
+            backup carries everything — but a link is only as durable as whatever is on
+            the other end of it.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={exportJson}>Export JSON</Button>

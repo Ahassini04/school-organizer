@@ -98,14 +98,13 @@ in on a second device pulls down rather than overwriting.
 on a fresh phone first, that empty-ish browser becomes the seed. If that
 happens, it's recoverable — Export from the good browser, sign in, Import.
 
-### What does not sync
+### What syncs
 
-Uploaded course files. `StoredFile` holds a real `Blob`, which cannot be a
-JSON row; they stay in IndexedDB on whichever device you uploaded them from.
-Everything else — courses, meetings, tasks, assessments, grades, labels,
-term dates, focus sessions — syncs.
+Everything. Course materials are links rather than uploaded files, so there is
+no binary to strand on one device — courses, meetings, tasks, assessments,
+grades, labels, term dates and focus sessions all live in the cloud.
 
-*Settings → Sync* always states which of the two is actually happening.
+*Settings → Sync* always states whether syncing is actually happening.
 
 ---
 

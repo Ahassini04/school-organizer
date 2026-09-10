@@ -5,7 +5,9 @@ import { STORES, type DataAdapter, type Db, type StoreName } from "./adapter";
 
 const DB_NAME = "deep-field";
 // 2 added the `files` store for uploaded course materials.
-const DB_VERSION = 2;
+// 3 removed it again: materials are links now, and leaving the store behind
+//   would strand tens of megabytes of blobs nothing can ever read.
+const DB_VERSION = 3;
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -17,6 +19,11 @@ function db() {
           if (!database.objectStoreNames.contains(store)) {
             database.createObjectStore(store, { keyPath: "id" });
           }
+        }
+        // Anything the app no longer knows about. An object store can only be
+        // dropped inside an upgrade, so this is the one place it can happen.
+        for (const name of Array.from(database.objectStoreNames)) {
+          if (!(STORES as string[]).includes(name)) database.deleteObjectStore(name);
         }
       },
     });

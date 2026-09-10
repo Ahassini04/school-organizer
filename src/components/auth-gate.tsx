@@ -106,10 +106,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // A different account on this browser. Cloud collections refetch per
-      // user, so they were never the risk — but `files` is local-only, and
-      // one person's uploaded course materials would otherwise still be
-      // sitting there for the next person who signs in.
+      // A different account on this browser: drop the previous one's local
+      // copy rather than leaving their term on a shared machine.
       if (lastUser() && lastUser() !== uid) {
         setPhase("preparing");
         try {

@@ -65,9 +65,6 @@ export function SyncPanel() {
             </>
           )}
         </p>
-        <p className="text-faint text-micro mt-1">
-          Uploaded course files always stay on the device that holds them.
-        </p>
       </div>
       {isCloudBacked() && (
         <Button

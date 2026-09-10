@@ -139,10 +139,13 @@
   eleven things to get wrong with no way to test them until a project exists.
   Swapping to relational later is a migration, not a rewrite, because the app
   never sees the storage shape.
-- **`files` never leaves the device.** `StoredFile` carries a `Blob`, which
-  cannot be JSON. The cloud adapter delegates that one store to the local
-  adapter, so a signed-in user is on both at once. Anything added to `Db` that
-  holds binary belongs in `LOCAL_ONLY_STORES` too.
+- **Course materials are links, never uploads.** There is no `files` store and
+  no binary anywhere in the model, which is what lets every collection sync
+  and a JSON export be genuinely complete. A page served over https cannot
+  open a `file://` URL — browsers block it outright — so the resource editor
+  rejects those rather than saving a link that renders fine and does nothing.
+  If binaries are ever wanted, they belong in Supabase Storage, not in a JSONB
+  column and not in IndexedDB.
 - **The cloud adapter is written against a gateway, not against supabase-js.**
   `makeCloudAdapter` takes a `RecordsGateway`, so the routing, the replace
   semantics of `restore`, and the write batching are unit-tested with a fake.

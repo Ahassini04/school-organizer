@@ -25,18 +25,6 @@ export interface RecordsGateway {
   clearStores(stores: string[]): Promise<void>;
 }
 
-/**
- * Uploaded course materials never leave the device.
- *
- * `StoredFile` carries a real `Blob`. It cannot be JSON, so it cannot be a
- * JSONB row, and pushing binaries through the records table would be the
- * wrong shape even if it could. Supabase Storage is the right home if this is
- * ever wanted; until then the `files` store is served by the local adapter
- * even when everything else is in the cloud.
- */
-export const LOCAL_ONLY_STORES: StoreName[] = ["files"];
-const CLOUD_STORES = STORES.filter((s) => !LOCAL_ONLY_STORES.includes(s));
-
 /** Supabase rejects very large payloads; batch writes rather than discovering that. */
 const CHUNK = 500;
 
@@ -46,34 +34,25 @@ function chunk<T>(rows: T[], size = CHUNK): T[][] {
   return out;
 }
 
-export function makeCloudAdapter(
-  gateway: RecordsGateway,
-  local: DataAdapter,
-): DataAdapter {
-  const isLocal = (store: StoreName) => LOCAL_ONLY_STORES.includes(store);
-
+export function makeCloudAdapter(gateway: RecordsGateway): DataAdapter {
   return {
     async list(store) {
-      if (isLocal(store)) return local.list(store);
       const rows = await gateway.selectStore(store);
       return rows.map((r) => r.data) as never;
     },
 
     async get(store, id) {
-      if (isLocal(store)) return local.get(store, id);
       const row = await gateway.selectOne(store, id);
       return (row?.data ?? undefined) as never;
     },
 
     async put(store, value) {
-      if (isLocal(store)) return local.put(store, value);
       const id = (value as { id: string }).id;
       await gateway.upsert([{ store, id, data: value }]);
       return value;
     },
 
     async putMany(store, values) {
-      if (isLocal(store)) return local.putMany(store, values);
       if (values.length === 0) return values;
       for (const batch of chunk(values)) {
         await gateway.upsert(
@@ -84,16 +63,13 @@ export function makeCloudAdapter(
     },
 
     async remove(store, id) {
-      if (isLocal(store)) return local.remove(store, id);
       await gateway.deleteOne(store, id);
     },
 
     async dump() {
       const out = {} as Record<StoreName, unknown[]>;
       for (const store of STORES) {
-        out[store] = isLocal(store)
-          ? await local.list(store)
-          : (await gateway.selectStore(store)).map((r) => r.data);
+        out[store] = (await gateway.selectStore(store)).map((r) => r.data);
       }
       return out;
     },
@@ -105,7 +81,7 @@ export function makeCloudAdapter(
      * collections it never mentioned.
      */
     async restore(data) {
-      const present = CLOUD_STORES.filter((s) => data[s]);
+      const present = STORES.filter((s) => data[s]);
       if (present.length > 0) await gateway.clearStores(present);
       for (const store of present) {
         const rows = data[store] ?? [];
@@ -115,11 +91,6 @@ export function makeCloudAdapter(
           );
         }
       }
-      const localPart: Partial<Record<StoreName, unknown[]>> = {};
-      for (const store of LOCAL_ONLY_STORES) {
-        if (data[store]) localPart[store] = data[store];
-      }
-      if (Object.keys(localPart).length > 0) await local.restore(localPart);
     },
   } satisfies DataAdapter as DataAdapter;
 }

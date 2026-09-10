@@ -133,22 +133,7 @@ export interface Resource {
   kind: ResourceKind;
   title: string;
   url?: string;
-  /** Set when the material is an uploaded file rather than a link. */
-  fileId?: string;
   isDone: boolean;
-}
-
-/**
- * An uploaded file. The blob lives in IndexedDB, so materials are available
- * offline and never leave the machine. The Supabase adapter will put these in
- * Storage and keep the same row shape.
- */
-export interface StoredFile {
-  id: string;
-  name: string;
-  type: string;
-  size: number;
-  blob: Blob;
 }
 
 export interface FocusSession {

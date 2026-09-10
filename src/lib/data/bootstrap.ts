@@ -163,11 +163,11 @@ export async function bootstrap(): Promise<void> {
 /**
  * Wipe this browser's local copy.
  *
- * Called when a *different* account signs in here. Cloud collections are
- * refetched per user so they were never the problem, but `files` is local-only
- * — uploaded course materials would otherwise stay visible to whoever used the
- * browser next. Deliberately not run on sign-out: those files exist nowhere
- * else, and signing out is not a request to destroy them.
+ * Called when a *different* account signs in here. Nothing reads this copy
+ * once you are signed in — every collection comes from the cloud — so this is
+ * not closing a leak; it is not leaving one person's term sitting on a shared
+ * machine after they have gone. It is also the only thing that ever reclaims
+ * that space, since a signed-in browser never writes to IndexedDB again.
  */
 export async function clearLocalData(): Promise<void> {
   await localAdapter.restore(Object.fromEntries(STORES.map((k) => [k, []])));
