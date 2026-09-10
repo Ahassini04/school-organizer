@@ -182,7 +182,10 @@ export default function Overview() {
                 {fmt.monthShort(m)}
               </button>
             ))}
-          {view === "month" && <span className="bg-line mx-1.5 h-4 w-px" />}
+          {/* Only a separator when there is something on both sides of it. */}
+          {view === "month" && s.courses.length > 0 && (
+            <span className="bg-line mx-1.5 h-4 w-px" />
+          )}
           {s.courses.map((c) => (
             <button
               key={c.id}

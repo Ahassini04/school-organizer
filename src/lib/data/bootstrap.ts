@@ -1,6 +1,6 @@
 "use client";
 
-import { getAdapter, STORES } from "./index";
+import { getAdapter, STORES, type StoreName } from "./index";
 import { FALL_2026_EVENTS, FALL_2026_SEMESTER } from "@/lib/seed/uoft-fall-2026";
 import {
   SEED_ASSESSMENTS,
@@ -67,6 +67,40 @@ async function writeSeed(): Promise<void> {
 
 async function clearAll(): Promise<void> {
   await getAdapter().restore(Object.fromEntries(STORES.map((k) => [k, []])));
+}
+
+/**
+ * Sample *content*, as opposed to term scaffolding.
+ *
+ * The semester and the academic events are real — they are UofT's published
+ * dates, not placeholders — and the labels are generic workflow tags worth
+ * keeping. Everything here is invented teaching material that exists only to
+ * give the empty app something to show.
+ */
+const CONTENT_STORES: StoreName[] = [
+  "courses",
+  "courseMeetings",
+  "courseWeeks",
+  "resources",
+  "tasks",
+  "assessments",
+  "focusSessions",
+];
+
+/**
+ * Clear the sample courses and everything hanging off them, ready for real
+ * ones. Keeps the term dates, the closures and the labels.
+ *
+ * Note what this deliberately does *not* do: delete the semester row. A plain
+ * "delete everything" leaves `bootstrap()` unable to find a semester on the
+ * next load, at which point it helpfully lays the whole sample set down
+ * again — so wiping the database is not a way to end up with an empty app.
+ * Marking the data as touched is the other half: without it a later seed-
+ * version bump would treat this as untouched sample data and refill it.
+ */
+export async function startFresh(): Promise<void> {
+  await getAdapter().restore(Object.fromEntries(CONTENT_STORES.map((k) => [k, []])));
+  markUserTouched();
 }
 
 /** Wipe and re-lay the sample data. Exposed in Settings. */

@@ -10,7 +10,7 @@ import { EventEditor } from "@/components/editors/event-editor";
 import { SyncPanel } from "@/components/sync-panel";
 import { CourseEditor } from "@/components/editors/course-editor";
 import { getAdapter, STORES } from "@/lib/data";
-import { reseed } from "@/lib/data/bootstrap";
+import { reseed, startFresh } from "@/lib/data/bootstrap";
 import { newId } from "@/lib/id";
 import { fmt } from "@/lib/calendar/time";
 import { ACCENT_VAR } from "@/lib/ui";
@@ -234,6 +234,23 @@ export default function SettingsPage() {
             <Button
               variant="danger"
               className="ml-auto"
+              onClick={async () => {
+                if (
+                  !confirm(
+                    "Delete the sample courses, meetings, materials, assessments and tasks, ready for your real ones?\n\nTerm dates, closures and labels are kept. This cannot be undone — export first if you want a copy.",
+                  )
+                )
+                  return;
+                setBusy("Clearing…");
+                await startFresh();
+                await refreshAll();
+                setBusy(null);
+              }}
+            >
+              Start fresh
+            </Button>
+            <Button
+              variant="danger"
               onClick={async () => {
                 if (
                   !confirm(

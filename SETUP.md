@@ -1,7 +1,8 @@
 # Setup
 
-Two external services were in the plan. **One is ready today, the other is
-not yet built** — read the Supabase section before you create a project.
+Two external services: Cloudflare Pages for hosting, Supabase for
+cross-device sync. Both are implemented — what follows is what only you can do,
+in the dashboards.
 
 ---
 
@@ -110,9 +111,12 @@ term dates, focus sessions — syncs.
 
 ## 3. Things only you can do
 
-- **Real course codes.** `CSC488` / `ECE344` / `MAT389` are placeholders.
-  Replace them in *Settings → Courses & schedule* (meeting times and rooms
-  too) — nothing is hard-coded, it is all editable in the app.
+- **Put your real courses in.** `CSC488` / `ECE344` / `MAT389` and everything
+  hanging off them are sample data. *Settings → Your data → **Start fresh***
+  clears the sample courses, meetings, materials, assessments and tasks in one
+  go, keeping the term dates, the closures and the labels. Then add your own
+  under *Settings → Courses & schedule*. (*Reset to sample data* is the other
+  direction — it puts the demo content back.)
 - **Check the term dates.** They are seeded from UofT's published sessional
   calendar, but **UTM and UTSC observe a different fall reading week** and
   add/drop deadlines vary by faculty. Worth eyeballing Sep 8, Oct 26–30 and
@@ -128,7 +132,9 @@ term dates, focus sessions — syncs.
 ```bash
 npm run dev          # http://localhost:3000
 npm run typecheck && npm run lint && npm run test   # before committing
-npm run test:e2e     # Playwright; reuses a dev server if one is running
+npm run test:e2e     # Playwright, against a fresh static export
 ```
 
-First run of the e2e suite needs the browser once: `npx playwright install chromium`.
+`test:e2e` builds `out/` with the cloud switched off and serves it itself, so
+it tests the artifact that ships and is unaffected by whatever is in your
+`.env.local`. First run needs the browser once: `npx playwright install chromium`.
