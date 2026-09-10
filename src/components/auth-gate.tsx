@@ -9,6 +9,31 @@ import { forgetUser } from "@/lib/data/supabase-adapter";
 type Phase = "checking" | "signed-out" | "sent" | "preparing" | "ready";
 
 /**
+ * Whether this browser has already resolved the "is the cloud empty?"
+ * question. Kept per-browser rather than per-account: a different account
+ * signing in here should not have this browser's leftovers uploaded into it.
+ */
+const FIRST_RUN_KEY = "deep-field:cloud-first-run";
+
+function firstRunDone(): boolean {
+  try {
+    return localStorage.getItem(FIRST_RUN_KEY) === "1";
+  } catch {
+    // Private mode: treat as not done. The check is idempotent, so the cost of
+    // being wrong here is one extra round-trip, not a wrong answer.
+    return false;
+  }
+}
+
+function markFirstRunDone(): void {
+  try {
+    localStorage.setItem(FIRST_RUN_KEY, "1");
+  } catch {
+    /* nothing to do */
+  }
+}
+
+/**
  * Sign-in, only when there is a project to sign in to.
  *
  * With no Supabase env vars this component is a pass-through and the app has
@@ -27,20 +52,47 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!cloudConfigured) return;
 
-    async function adopt(session: unknown) {
-      if (!session) {
+    // Two things here exist to keep a refresh instant.
+    //
+    // `handled` deduplicates: `getSession()` resolving and the
+    // `INITIAL_SESSION` event that `onAuthStateChange` fires the moment you
+    // subscribe both describe the same session, so without this every load
+    // did the work twice.
+    //
+    // `firstRunDone()` is the bigger one. The first-run upload has to ask the
+    // server whether the cloud is empty, which is a network round-trip with
+    // the whole app blocked behind it — and the answer can only change once,
+    // on the very first sign-in in a given browser. Asking again on every
+    // page load bought nothing and cost a visible pause every time.
+    let handled: string | null | undefined;
+
+    async function adopt(session: { user?: { id?: string } } | null) {
+      const uid = session?.user?.id ?? null;
+      if (handled !== undefined && handled === uid) return;
+      handled = uid;
+
+      if (!uid) {
         setSignedIn(false);
         forgetUser();
         setPhase("signed-out");
         return;
       }
+
       setSignedIn(true);
+
+      if (firstRunDone()) {
+        setPhase("ready");
+        return;
+      }
+
       setPhase("preparing");
       try {
         await uploadLocalIfCloudEmpty();
+        markFirstRunDone();
       } catch (e) {
         // A failed first upload must not lock anyone out of their own app;
-        // surface it and carry on, the local copy is still intact.
+        // surface it and carry on, the local copy is still intact. Not marked
+        // done, so it is retried on the next load rather than skipped forever.
         console.error("first-run upload failed", e);
         setError(e instanceof Error ? e.message : String(e));
       }
@@ -86,8 +138,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         {phase === "signed-out" && (
           <>
             <p className="text-muted text-body mt-2">
-              Sign in to sync this term across your devices. No password — you get a
-              link by email.
+              Sign in to sync this term across your devices. No password — you get a link
+              by email.
             </p>
             <form
               className="mt-4 flex flex-col gap-2.5"
