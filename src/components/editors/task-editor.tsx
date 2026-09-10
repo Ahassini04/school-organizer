@@ -1,12 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { Button, Field, Input, Row, Select, TextArea } from "@/components/ui/form";
-import { usePut, useRemove } from "@/hooks/use-data";
+import { usePut, usePutMany, useRemove, useRemoveMany } from "@/hooks/use-data";
+import { useSemester } from "@/hooks/use-semester";
 import { newId, positionAfter } from "@/lib/id";
 import { PRIORITY_LABEL, STATUS_LABEL, STATUS_ORDER } from "@/lib/ui";
-import { atTime, toISODate } from "@/lib/calendar/time";
+import { addDaysISO, atTime, daysUntil, toISODate } from "@/lib/calendar/time";
+import {
+  REPEAT_OPTIONS,
+  describeRepeat,
+  planRepeat,
+  type RepeatFreq,
+} from "@/lib/calendar/repeat";
 import type { Course, Label, Priority, Task, TaskStatus } from "@/lib/types";
 
 export interface TaskDraft {
@@ -42,7 +49,10 @@ function TaskForm({
   allTasks,
 }: TaskEditorProps & { draft: TaskDraft }) {
   const putTask = usePut("tasks");
+  const putTasks = usePutMany("tasks");
   const removeTask = useRemove("tasks");
+  const removeTasks = useRemoveMany("tasks");
+  const { closedDays } = useSemester();
   const editing = draft?.task;
 
   const t = draft.task;
@@ -57,26 +67,74 @@ function TaskForm({
   const [start, setStart] = useState(iso(t?.startAt ?? d.startAt));
   const [due, setDue] = useState(iso(t?.dueAt ?? d.dueAt));
   const [labelIds, setLabelIds] = useState<string[]>(t?.labelIds ?? []);
+  const [freq, setFreq] = useState<RepeatFreq>("none");
+  const [until, setUntil] = useState("");
+
+  /**
+   * Repeating is offered on creation only. Turning it on while editing would
+   * have to mean either "copy this one forward" or "reschedule the series",
+   * and a control that could plausibly mean either is a control that will
+   * eventually do the wrong one silently.
+   */
+  const repeats = !editing && freq !== "none" && Boolean(due) && Boolean(until);
+  const plan = useMemo(
+    () =>
+      repeats
+        ? planRepeat({ first: due, until, freq, skip: closedDays })
+        : { dates: due ? [due] : [], skipped: [], capped: false },
+    [repeats, due, until, freq, closedDays],
+  );
+  const series = editing?.seriesId
+    ? allTasks.filter((x) => x.seriesId === editing.seriesId)
+    : [];
 
   function save() {
     if (!title.trim()) return;
-    const next: Task = {
-      id: editing?.id ?? newId("task"),
+    const base = {
       semesterId,
       courseId: courseId || undefined,
       title: title.trim(),
       notes: notes.trim() || undefined,
       status,
       priority,
-      startAt: start ? atTime(start, "09:00").toISOString() : undefined,
-      dueAt: due ? atTime(due, "23:59").toISOString() : undefined,
       actualMinutes: editing?.actualMinutes ?? 0,
       labelIds,
-      position: editing?.position ?? positionAfter(allTasks.map((t) => t.position)),
       completedAt:
         status === "done"
           ? (editing?.completedAt ?? new Date().toISOString())
           : undefined,
+    };
+
+    if (plan.dates.length > 1) {
+      // The working window travels with each copy: a task you start three days
+      // before it is due keeps that three-day run every week.
+      const lead = start && due ? daysUntil(due, start) : null;
+      const first = positionAfter(allTasks.map((x) => x.position));
+      const seriesId = newId("series");
+      putTasks.mutate(
+        plan.dates.map((date, i) => ({
+          ...base,
+          id: newId("task"),
+          seriesId,
+          startAt:
+            lead === null
+              ? undefined
+              : atTime(addDaysISO(date, -lead), "09:00").toISOString(),
+          dueAt: atTime(date, "23:59").toISOString(),
+          position: first + i * 1000,
+        })),
+      );
+      onClose();
+      return;
+    }
+
+    const next: Task = {
+      ...base,
+      id: editing?.id ?? newId("task"),
+      seriesId: editing?.seriesId,
+      startAt: start ? atTime(start, "09:00").toISOString() : undefined,
+      dueAt: due ? atTime(due, "23:59").toISOString() : undefined,
+      position: editing?.position ?? positionAfter(allTasks.map((t) => t.position)),
     };
     putTask.mutate(next);
     onClose();
@@ -88,21 +146,37 @@ function TaskForm({
       onOpenChange={(v) => !v && onClose()}
       title={editing ? "Edit task" : "New task"}
       description={
-        start && due && start > due ? "Start is after the due date." : undefined
+        start && due && start > due
+          ? "Start is after the due date."
+          : describeRepeat(plan, "task")
       }
       footer={
         <>
+          {/* Kept together on the left: a button that deletes seven rows must
+              not end up sitting next to Cancel. */}
           {editing && (
-            <Button
-              variant="danger"
-              className="mr-auto"
-              onClick={() => {
-                removeTask.mutate(editing.id);
-                onClose();
-              }}
-            >
-              Delete
-            </Button>
+            <div className="mr-auto flex gap-2">
+              <Button
+                variant="danger"
+                onClick={() => {
+                  removeTask.mutate(editing.id);
+                  onClose();
+                }}
+              >
+                Delete
+              </Button>
+              {series.length > 1 && (
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    removeTasks.mutate(series.map((x) => x.id));
+                    onClose();
+                  }}
+                >
+                  Delete all {series.length}
+                </Button>
+              )}
+            </div>
           )}
           <Button onClick={onClose}>Cancel</Button>
           <Button variant="primary" onClick={save} disabled={!title.trim()}>
@@ -149,6 +223,38 @@ function TaskForm({
           <Input type="date" value={due} onChange={(e) => setDue(e.target.value)} />
         </Field>
       </Row>
+
+      {editing ? (
+        series.length > 1 && (
+          <p className="text-faint text-micro">
+            One of {series.length} repeats. Editing changes only this one.
+          </p>
+        )
+      ) : (
+        <Row>
+          <Field
+            label="Repeats"
+            hint={due ? undefined : "Needs a due date — that is the first one"}
+          >
+            <Select
+              value={freq}
+              disabled={!due}
+              onChange={(e) => setFreq(e.target.value as RepeatFreq)}
+              options={REPEAT_OPTIONS}
+            />
+          </Field>
+          {freq !== "none" && (
+            <Field label="Repeat until" hint="Reading week is skipped">
+              <Input
+                type="date"
+                value={until}
+                min={due}
+                onChange={(e) => setUntil(e.target.value)}
+              />
+            </Field>
+          )}
+        </Row>
+      )}
 
       <Field label="Priority">
         <Select

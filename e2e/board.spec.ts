@@ -168,3 +168,51 @@ test("board columns lead with the soonest deadline", async ({ page }) => {
   expect(present.length).toBeGreaterThan(1);
   expect(present).toEqual([...present].sort((a, b) => a - b));
 });
+
+test("a weekly task writes one card per week and skips reading week", async ({
+  page,
+}) => {
+  await gotoBoard(page);
+  const todo = column(page, "To do");
+  const before = await todo.locator(".card").count();
+  await todo.getByRole("button", { name: /task/ }).click();
+
+  const dialog = page.getByRole("dialog");
+  const title = `Weekly ${Date.now()}`;
+  await dialog.getByLabel("Title").fill(title);
+  // exact: the "Repeats" hint says "Needs a due date", and label matching is
+  // substring and case-insensitive.
+  await dialog.getByLabel("Due", { exact: true }).fill("2026-10-12");
+  await dialog.getByLabel("Repeats").selectOption("weekly");
+  await dialog.getByLabel("Repeat until").fill("2026-11-09");
+
+  // The count is what the user is agreeing to, so it is stated before saving:
+  // Oct 12, 19, [26 is reading week], Nov 2, 9.
+  await expect(dialog).toContainText("Creates 4 tasks");
+  await expect(dialog).toContainText("1 skipped for reading week");
+  await dialog.getByRole("button", { name: "Add task" }).click();
+  await expect(dialog).toBeHidden();
+
+  // The column you added to opens fully, so all four are on screen at once.
+  // Waiting for them here is also what lets the write land before the reload.
+  await expect(todo.getByText(title, { exact: true })).toHaveCount(4);
+
+  await page.reload();
+  const after = column(page, "To do");
+  await expect(after.locator(".card").first()).toBeVisible();
+  await expandFully(after);
+  await expect(after.getByText(title, { exact: true })).toHaveCount(4);
+
+  // And the whole series comes back out in one action.
+  await after.getByText(title, { exact: true }).first().click();
+  const edit = page.getByRole("dialog");
+  await expect(edit).toContainText("One of 4 repeats");
+  await edit.getByRole("button", { name: "Delete all 4" }).click();
+  await expect(edit).toBeHidden();
+
+  await page.reload();
+  const cleared = column(page, "To do");
+  await expandFully(cleared);
+  await expect(cleared.getByText(title, { exact: true })).toHaveCount(0);
+  await expect(cleared.locator(".card")).toHaveCount(before);
+});

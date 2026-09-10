@@ -5,14 +5,14 @@
 ## Non-negotiables
 
 - **Course accents are a measured set of six.** `--c1`..`--c6` in globals.css.
-  The last three were chosen by search, not by eye: maximise the *minimum*
+  The last three were chosen by search, not by eye: maximise the _minimum_
   pairwise CIE ΔE across normal, protanopic and deuteranopic vision
   (Viénot–Brettel–Mollon), holding the first three fixed. Nothing in the
   palette is closer than **ΔE 22** for any of those. Re-run
   `scratchpad/palette.mjs` before adding a seventh — hand-picking fails here in
   ways that are invisible to normal vision: violet was the obvious sixth until
   measurement showed it sits **ΔE 7** from `--c1`, because to a red-blind eye
-  violet *is* blue. Two things it does not fix, both pre-existing: tritanopia
+  violet _is_ blue. Two things it does not fix, both pre-existing: tritanopia
   (ember/citrus were already ΔE 1.6 apart there) and accent-as-text contrast on
   a bright panel (2.3–3.1:1; the newer three are ~4.1:1). Both are tolerable
   only because the course code is drawn beside the colour everywhere it is
@@ -22,9 +22,9 @@
 - **A surface is a flat fill, a hairline border, and the blur behind it.**
   That is the whole recipe and there is nothing else in it — no sheen band, no
   inset ring, no lit bevel. Those were all tried: stacked up they read as
-  glossy moulded plastic, and thinning the *fill* never fixed it, because the
+  glossy moulded plastic, and thinning the _fill_ never fixed it, because the
   weight was coming from the highlights, not the tint. Removing them also
-  *raised* measured contrast on every surface (panel 6.25 → 7.66:1, card
+  _raised_ measured contrast on every surface (panel 6.25 → 7.66:1, card
   5.95 → 7.35:1), since what came off was light being added to the surface.
   If a surface starts needing a gradient to look like a surface, the fill or
   the border is wrong.
@@ -33,16 +33,16 @@
   `.panel`, `.card`, `.glass` — is tuned to sit in that family; if a surface
   starts looking heavier than one of those lists, it has drifted. Note the
   gaps: a list is filled rows separated by slots of the page showing through,
-  which is *not* the same as one filled pane with rules drawn on it. That
+  which is _not_ the same as one filled pane with rules drawn on it. That
   substitution was tried and it changed the look enough to be wrong.
 - **Only the bar casts a shadow.** It genuinely floats over a scrolling page.
-  Panels and cards sit *in* the page, so they get none.
+  Panels and cards sit _in_ the page, so they get none.
 - **Refraction is not worth it here, and this is measured.** `feDisplacementMap`
   does run inside a `backdrop-filter` in Chrome. It changes nothing: A/B'd on
   the panel it moved the mean pixel by **0.08/255 at scale 18 and 0.28/255 at
   scale 90** (stronger than the reference article's 77). Displacement can only
-  reveal structure that is already there, and behind our panels is a *blurred,
-  near-black, low-contrast* sky — the demos that sell this effect bend
+  reveal structure that is already there, and behind our panels is a _blurred,
+  near-black, low-contrast_ sky — the demos that sell this effect bend
   colourful photographs. Don't re-add it without changing what is behind the
   glass first.
 - **Never hand-write `-webkit-backdrop-filter`.** Lightning CSS (Tailwind v4's
@@ -63,26 +63,26 @@
   not separation on its own: over a bright patch of star field, pure
   translucency drops below 4.5:1 and you cannot predict when. `.card` had no
   barrier of its own for a while — it was pure veil, so it could only ever
-  *lighten* what was behind it, and over the lit corner of a panel that put
+  _lighten_ what was behind it, and over the lit corner of a panel that put
   `--faint` at 3.96:1. A surface with a barrier pulls toward its own tint
   instead: lighter over dark sky, darker over a bright patch.
 - **To make the glass more transparent, thin the veil, not the barrier.**
   The barrier is close in colour to the sky behind it, so it barely moves the
   composite — 0.30 to 0.14 shifts the surface by two units. The veil is what
-  makes a panel look like a slab. Thinning it makes the panel *both* more
+  makes a panel look like a slab. Thinning it makes the panel _both_ more
   transparent and higher contrast, because the surface gets darker under light
   text; the two goals pull the same way. Re-run the numbers before shipping a
   change to any fill: the floor is `--faint` over the brightest patch a
   blurred star cluster produces, not over a typical one.
 - **Blur is what buys legibility, and there is a window.** Measured against the
   real star field (`scratchpad/blurprobe`, sampling peak luminance over
-  glyph-sized windows): with *no fill at all* `--faint` sits at 1.88:1 unblurred,
+  glyph-sized windows): with _no fill at all_ `--faint` sits at 1.88:1 unblurred,
   2.41:1 at 4px, 3.54:1 at 8px and first clears 4.5:1 at **12px**. Those are
   worst-case-on-worst-case (brightest star window assumed to sit on the
   brightest gradient), so they read pessimistic; measured on the real page,
   panels at 5px blur with a thin fill sit at 5.7:1. Panels run 5px. When the
   fill has to get lighter and the blur lower at the same time, the lever that
-  serves both is the *text ramp* — lighter type on a dark surface gains
+  serves both is the _text ramp_ — lighter type on a dark surface gains
   contrast, so it pays for transparency elsewhere.
   There is a ceiling too: past ~20px the backdrop is so flat that transparent
   and opaque look identical, and the material stops reading as glass at all.
@@ -106,7 +106,7 @@
   load-bearing work either way: it does not paint under a software renderer.
 - **Elevation, not glow.** Panels are raised off the sky with a lit top edge,
   a hairline border and a dark downward shadow. That is depth. What stays
-  banned is *bloom*: coloured light leaking outward from an element,
+  banned is _bloom_: coloured light leaking outward from an element,
   text-shadow, and neon. A shadow that is dark and falls down is fine; a halo
   that is bright and spreads out is not.
 - **No diffraction spikes in the star field.** The four-point cross is a
@@ -141,7 +141,7 @@
 - `src/lib/data/` — the `DataAdapter` interface plus implementations. Views must
   go through `src/hooks/use-data.ts`, never touch an adapter directly.
 - **Cloud storage is one JSONB table, deliberately.** `records(user_id, store,
-  id, data)` maps 1:1 onto `DataAdapter`. The plan wanted a table per entity
+id, data)` maps 1:1 onto `DataAdapter`. The plan wanted a table per entity
   with typed columns, and that would be right if anything queried this
   server-side — nothing does; the app is a static export and every read is
   "give me the whole collection". Eleven relational mappers would have been
@@ -168,10 +168,34 @@
 - `src/lib/calendar/occurrences.ts` — recurrence expansion. Any change here needs
   a test; the reading-week and DST cases already exist.
 - `src/lib/grades/projection.ts` — weighted standing and the UofT 4.0 scale.
+- **Repeats are rows, not a rule.** A weekly quiz becomes ten `assessments`
+  sharing a `seriesId`; a weekly reading becomes ten `tasks`. Meetings go the
+  other way — `expandMeetings` generates them at render time — and that is
+  right there, because a meeting carries no state: it is the same fact every
+  week. A task is not. Each week's copy has its own status, board position and
+  completion, and each quiz has its own mark; a virtual occurrence has nowhere
+  to put any of that, and the board, the grade projection and the calendar
+  would all have to learn about series to work around it. Two rules inside
+  `planRepeat`: a date that lands in reading week or on a closure is _dropped,
+  not moved_, so the cadence keeps its phase instead of walking forward a week;
+  and the first date is kept even when it is closed, because the user typed it.
+  `MAX_OCCURRENCES` is 60 — a term holds ~14, so anything near it is a
+  mistyped year, and the cost of that mistake is rows deleted by hand.
+- **A repeating assessment's weight is per occurrence.** Ten quizzes at 2% is
+  20% of the course, so the dialog multiplies before reporting the running
+  total; without that it would say "weights total 100%" while writing 1000%.
+  The mark goes on the first occurrence only — copying it forward would invent
+  grades for quizzes not yet written. Repeat controls are offered on creation
+  only: on an edit, "repeat this" could plausibly mean copy-forward or
+  reschedule-the-series, and a control that might mean either will eventually
+  do the wrong one silently.
+- **Assessments list in due order everywhere** — course page, grades page,
+  calendar. The grades page shipped sorting by insertion order, which put a
+  term of quizzes in whatever sequence they were typed.
 - The calendar and the board are two renderings of **one** `tasks` table.
   Don't fork them. (A timeline view was a third; it was removed.)
 - **The board moves a card with one animation, not two.** dnd-kit's default
-  `dropAnimation` flies the overlay back to where the *original* node still
+  `dropAnimation` flies the overlay back to where the _original_ node still
   is — the old column — and only then does React put the card in its new one,
   so you see the move happen twice. `dropAnimation={null}` plus a shared
   `layoutId` on the card hands the whole movement to Motion, and the cards

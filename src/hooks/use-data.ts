@@ -61,3 +61,64 @@ export function useRemove<K extends StoreName>(store: K) {
     onSettled: () => qc.invalidateQueries({ queryKey: [store] }),
   });
 }
+
+/**
+ * Write a batch as one mutation.
+ *
+ * A repeating task is a dozen rows, and a dozen separate `put`s would be a
+ * dozen round-trips and a dozen renders. The adapter already batches
+ * underneath (the cloud one chunks); this just stops the UI from doing the
+ * work twelve times.
+ */
+export function usePutMany<K extends StoreName>(store: K) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (values: Db[K][]) => {
+      markUserTouched();
+      return getAdapter().putMany(store, values);
+    },
+    onMutate: async (values) => {
+      await qc.cancelQueries({ queryKey: [store] });
+      const prev = qc.getQueryData<Db[K][]>([store]) ?? [];
+      const incoming = new Set(values.map((v) => (v as { id: string }).id));
+      qc.setQueryData(
+        [store],
+        [...prev.filter((r) => !incoming.has((r as { id: string }).id)), ...values],
+      );
+      return { prev };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.prev) qc.setQueryData([store], ctx.prev);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: [store] }),
+  });
+}
+
+/**
+ * Delete a batch as one mutation — deleting a repeat you regret is the only
+ * reason this exists, and doing it row by row leaves the list flickering
+ * through every intermediate state.
+ */
+export function useRemoveMany<K extends StoreName>(store: K) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (ids: string[]) => {
+      markUserTouched();
+      for (const id of ids) await getAdapter().remove(store, id);
+    },
+    onMutate: async (ids) => {
+      await qc.cancelQueries({ queryKey: [store] });
+      const prev = qc.getQueryData<Db[K][]>([store]) ?? [];
+      const gone = new Set(ids);
+      qc.setQueryData(
+        [store],
+        prev.filter((r) => !gone.has((r as { id: string }).id)),
+      );
+      return { prev };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.prev) qc.setQueryData([store], ctx.prev);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: [store] }),
+  });
+}

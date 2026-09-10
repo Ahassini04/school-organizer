@@ -8,7 +8,7 @@ import { AddButton } from "@/components/ui/form";
 import { AssessmentEditor } from "@/components/editors/assessment-editor";
 import { AssessmentCompletion, WorkCompletion } from "@/components/charts";
 import { completionByCourse } from "@/lib/completion";
-import { ACCENT_VAR, cn } from "@/lib/ui";
+import { ACCENT_VAR, byDueDate, cn } from "@/lib/ui";
 import type { Assessment } from "@/lib/types";
 import { gpaFrom, neededOnRemaining, standing, toLetter } from "@/lib/grades/projection";
 
@@ -25,7 +25,9 @@ export default function GradesPage() {
   if (s.loading) return <p className="label">Loading…</p>;
 
   const perCourse = s.courses.map((c) => {
-    const mine = s.assessments.filter((a) => a.courseId === c.id);
+    // Due order, like the course page and the board. Insertion order here
+    // meant a term's worth of quizzes listed in whatever order they were typed.
+    const mine = s.assessments.filter((a) => a.courseId === c.id).sort(byDueDate);
     return { course: c, assessments: mine, standing: standing(mine) };
   });
 

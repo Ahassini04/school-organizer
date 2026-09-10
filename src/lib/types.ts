@@ -97,6 +97,12 @@ export interface Task {
   /** Sparse float so reordering never rewrites siblings. */
   position: number;
   completedAt?: ISOInstant;
+  /**
+   * Shared by every copy a repeat created, so a series can be deleted whole.
+   * Each copy is otherwise an ordinary, independent task -- see
+   * src/lib/calendar/repeat.ts for why these are rows and not a rule.
+   */
+  seriesId?: string;
 }
 
 export interface Label {
@@ -119,6 +125,8 @@ export interface Assessment {
   gradeEarned?: number;
   gradeMax?: number;
   dueAt?: ISOInstant;
+  /** Shared by every copy a repeat created. See Task.seriesId. */
+  seriesId?: string;
 }
 
 export interface FocusSession {
