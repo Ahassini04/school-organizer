@@ -37,8 +37,8 @@ export function SyncPanel() {
     return (
       <Panel className="flex flex-col gap-2 p-4">
         <p className="text-ink-dim text-meta">
-          <strong className="text-ink">This device only.</strong> Everything is stored
-          in this browser. Another browser, another laptop, or your phone each keep a
+          <strong className="text-ink">This device only.</strong> Everything is stored in
+          this browser. Another browser, another laptop, or your phone each keep a
           separate copy — moving data between them means Export and Import below.
         </p>
         <p className="text-faint text-meta">
@@ -60,8 +60,8 @@ export function SyncPanel() {
             </>
           ) : (
             <>
-              <strong className="text-warn">Not signed in.</strong> Working against
-              this browser only until you sign in.
+              <strong className="text-warn">Not signed in.</strong> Working against this
+              browser only until you sign in.
             </>
           )}
         </p>

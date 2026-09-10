@@ -121,31 +121,6 @@ export interface Assessment {
   dueAt?: ISOInstant;
 }
 
-export interface CourseWeek {
-  id: string;
-  courseId: string;
-  weekNumber: number;
-  startDate: ISODate;
-  topic?: string;
-}
-
-export type ResourceKind = "slides" | "tutorial" | "reading" | "recording" | "link";
-
-export interface Resource {
-  id: string;
-  courseId: string;
-  /**
-   * The Monday of the teaching week this belongs to, as `YYYY-MM-DD`.
-   * A date rather than a synthetic id, so a resource stays attached to the
-   * right week even if the term dates are edited afterwards.
-   */
-  weekId?: ISODate;
-  kind: ResourceKind;
-  title: string;
-  url?: string;
-  isDone: boolean;
-}
-
 export interface FocusSession {
   id: string;
   taskId?: string;

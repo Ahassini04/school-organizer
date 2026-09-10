@@ -7,14 +7,11 @@ import { useSemester, courseProgress } from "@/hooks/use-semester";
 import { AddButton, Button } from "@/components/ui/form";
 import { CourseEditor } from "@/components/editors/course-editor";
 import { AssessmentEditor } from "@/components/editors/assessment-editor";
-import { ResourceEditor } from "@/components/editors/resource-editor";
-import { CourseWeeks } from "@/components/course-weeks";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
-import type { Assessment, ISODate, ResourceKind } from "@/lib/types";
+import type { Assessment } from "@/lib/types";
 import { Chip, Dot, Empty, Meter, SectionLabel } from "@/components/ui/bits";
 import { ACCENT_VAR, MEETING_LABEL, byDueDate, urgency } from "@/lib/ui";
 import { daysUntil, fmt, toISODate } from "@/lib/calendar/time";
-import type { Resource } from "@/lib/types";
 
 export default function CoursesPage() {
   return (
@@ -86,11 +83,6 @@ function CourseDetail({ id }: { id: string }) {
   const router = useRouter();
   const [editCourse, setEditCourse] = useState(false);
   const [assessment, setAssessment] = useState<{ item?: Assessment } | null>(null);
-  const [resource, setResource] = useState<{
-    item?: Resource;
-    weekId?: ISODate;
-    kind?: ResourceKind;
-  } | null>(null);
   const [draft, setDraft] = useState<TaskDraft | null>(null);
   const course = s.courses.find((c) => c.id === id);
   if (!course) return <Empty>Course not found.</Empty>;
@@ -100,13 +92,6 @@ function CourseDetail({ id }: { id: string }) {
   const mine = s.assessments.filter((a) => a.courseId === id).sort(byDueDate);
   const tasks = s.tasks.filter((t) => t.courseId === id);
   const meetings = s.meetings.filter((m) => m.courseId === id);
-  const resources = s.resources.filter((r) => r.courseId === id);
-
-  const weeks = s.weeks.filter((w) => w.start <= s.semester.endDate);
-  // Materials belong to the teaching term. Exam and closure weeks after the
-  // last day of classes were rendering as empty rows with a misleading label.
-  const lastTeaching = weeks.reduce((n, w, i) => (w.weekNumber > 0 ? i : n), -1);
-  const materialWeeks = weeks.slice(0, lastTeaching + 1);
 
   return (
     <div className="flex flex-col gap-8">
@@ -205,34 +190,6 @@ function CourseDetail({ id }: { id: string }) {
       <section>
         <SectionLabel
           right={
-            <div className="flex items-center gap-3">
-              <span className="num text-muted text-meta">
-                {resources.filter((r) => r.isDone).length}/{resources.length} done
-              </span>
-              <AddButton onClick={() => setResource({})}>material</AddButton>
-            </div>
-          }
-        >
-          Weekly materials
-        </SectionLabel>
-        <CourseWeeks
-          weeks={materialWeeks}
-          events={s.events}
-          resources={resources}
-          color={color}
-          today={s.today}
-          onAdd={(weekId, kind) => setResource({ weekId, kind })}
-          onEdit={(item) => setResource({ item })}
-        />
-        <p className="text-faint text-meta mt-2">
-          A cell can hold a link, an uploaded file, or both. Files are kept in this
-          browser, so they work offline — and are not part of the JSON backup.
-        </p>
-      </section>
-
-      <section>
-        <SectionLabel
-          right={
             <AddButton onClick={() => setDraft({ defaults: { courseId: id } })}>
               task
             </AddButton>
@@ -275,7 +232,7 @@ function CourseDetail({ id }: { id: string }) {
       </section>
 
       <p className="text-faint text-meta">
-        {weeks.filter((w) => !w.isBreak && w.weekNumber > 0).length} teaching weeks in
+        {s.weeks.filter((w) => !w.isBreak && w.weekNumber > 0).length} teaching weeks in
         this term; reading week 26–30 Oct is excluded from the schedule above.
       </p>
 
@@ -292,14 +249,6 @@ function CourseDetail({ id }: { id: string }) {
         open={assessment !== null}
         onClose={() => setAssessment(null)}
         totalWeight={mine.reduce((n, a) => n + a.weight, 0)}
-      />
-      <ResourceEditor
-        resource={resource?.item}
-        courseId={id}
-        weekId={resource?.weekId}
-        kind={resource?.kind}
-        open={resource !== null}
-        onClose={() => setResource(null)}
       />
       <TaskEditor
         draft={draft}

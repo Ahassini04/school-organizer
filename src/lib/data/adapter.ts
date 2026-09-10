@@ -3,10 +3,8 @@ import type {
   Assessment,
   Course,
   CourseMeeting,
-  CourseWeek,
   FocusSession,
   Label,
-  Resource,
   Semester,
   Task,
 } from "@/lib/types";
@@ -21,8 +19,6 @@ export interface Db {
   courses: Course;
   courseMeetings: CourseMeeting;
   academicEvents: AcademicEvent;
-  courseWeeks: CourseWeek;
-  resources: Resource;
   tasks: Task;
   labels: Label;
   assessments: Assessment;
@@ -47,8 +43,6 @@ export const STORES: StoreName[] = [
   "courses",
   "courseMeetings",
   "academicEvents",
-  "courseWeeks",
-  "resources",
   "tasks",
   "labels",
   "assessments",

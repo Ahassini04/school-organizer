@@ -8,7 +8,6 @@ import {
   SEED_FOCUS,
   SEED_LABELS,
   SEED_MEETINGS,
-  SEED_RESOURCES,
   SEED_TASKS,
 } from "@/lib/seed/seed";
 
@@ -78,7 +77,6 @@ async function writeSampleContent(): Promise<void> {
   await db.putMany("courseMeetings", SEED_MEETINGS);
   await db.putMany("assessments", SEED_ASSESSMENTS);
   await db.putMany("tasks", SEED_TASKS);
-  await db.putMany("resources", SEED_RESOURCES);
   await db.putMany("focusSessions", SEED_FOCUS);
 }
 
@@ -97,8 +95,6 @@ async function clearAll(): Promise<void> {
 const CONTENT_STORES: StoreName[] = [
   "courses",
   "courseMeetings",
-  "courseWeeks",
-  "resources",
   "tasks",
   "assessments",
   "focusSessions",

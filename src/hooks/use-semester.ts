@@ -44,7 +44,6 @@ export function useSemester() {
   const meetings = useCollection("courseMeetings");
   const assessments = useCollection("assessments");
   const labels = useCollection("labels");
-  const resources = useCollection("resources");
   const focusSessions = useCollection("focusSessions");
 
   const today = toISODate(nowInToronto());
@@ -59,7 +58,7 @@ export function useSemester() {
 
   return useMemo(() => {
     // Everything below is scoped to the active semester. Rows carry a
-    // semesterId; meetings and resources hang off a course, so they are
+    // semesterId; meetings hang off a course, so they are
     // scoped by which courses survived the filter.
     const courseList = (courses.data ?? []).filter((c) => c.semesterId === semester.id);
     const courseIds = new Set(courseList.map((c) => c.id));
@@ -107,7 +106,6 @@ export function useSemester() {
       return d <= 3 && t.status === "todo";
     });
 
-
     return {
       loading:
         courses.isLoading || tasks.isLoading || events.isLoading || meetings.isLoading,
@@ -121,7 +119,6 @@ export function useSemester() {
       meetings: meetingList,
       assessments: (assessments.data ?? []).filter((a) => courseIds.has(a.courseId)),
       labels: (labels.data ?? []).filter((l) => l.semesterId === semester.id),
-      resources: (resources.data ?? []).filter((r) => courseIds.has(r.courseId)),
       focusSessions: focusSessions.data ?? [],
       closedDays: cancelledDays(eventList),
       weeks,
@@ -147,7 +144,6 @@ export function useSemester() {
     meetings.isLoading,
     assessments.data,
     labels.data,
-    resources.data,
     focusSessions.data,
     today,
     semester,

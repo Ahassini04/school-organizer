@@ -148,13 +148,13 @@
   eleven things to get wrong with no way to test them until a project exists.
   Swapping to relational later is a migration, not a rewrite, because the app
   never sees the storage shape.
-- **Course materials are links, never uploads.** There is no `files` store and
-  no binary anywhere in the model, which is what lets every collection sync
-  and a JSON export be genuinely complete. A page served over https cannot
-  open a `file://` URL — browsers block it outright — so the resource editor
-  rejects those rather than saving a link that renders fine and does nothing.
-  If binaries are ever wanted, they belong in Supabase Storage, not in a JSONB
-  column and not in IndexedDB.
+- **There is no materials feature.** The weekly slides/readings matrix, the
+  `resources` and `courseWeeks` stores, `Resource`, `CourseWeek` and
+  `ResourceKind` are all gone. A course is meetings, assessments and tasks.
+  Nothing in the model holds a binary either, which is what lets every
+  collection sync and a JSON export be genuinely complete — if files are ever
+  wanted they belong in Supabase Storage, not a JSONB column and not
+  IndexedDB.
 - **The cloud adapter is written against a gateway, not against supabase-js.**
   `makeCloudAdapter` takes a `RecordsGateway`, so the routing, the replace
   semantics of `restore`, and the write batching are unit-tested with a fake.
