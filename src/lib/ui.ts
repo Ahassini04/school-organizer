@@ -7,18 +7,32 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Courses are colour-coded from a three-slot palette validated for
- * colourblind separation against Deep Field's navy. A fourth course would
- * need the palette re-checked rather than a new hue invented.
+ * Six course colours, separated by measurement rather than by eye — see the
+ * note on `--c1`..`--c6` in globals.css. `magenta` and `moss` are legacy keys
+ * that used to alias onto c2/c3; they now point at real distinct hues, so a
+ * course stored under one is no longer a duplicate of another course.
  */
 export const ACCENT_VAR: Record<AccentKey, string> = {
   cobalt: "var(--c1)",
   ember: "var(--c2)",
   citrus: "var(--c3)",
-  magenta: "var(--c2)",
-  moss: "var(--c3)",
+  teal: "var(--c4)",
+  cyan: "var(--c5)",
+  coral: "var(--c6)",
+  magenta: "var(--c6)",
+  moss: "var(--c4)",
   slate: "var(--muted)",
 };
+
+/** The colours offered when creating a course, in palette order. */
+export const COURSE_ACCENTS: AccentKey[] = [
+  "cobalt",
+  "ember",
+  "citrus",
+  "teal",
+  "cyan",
+  "coral",
+];
 
 export const STATUS_ORDER: TaskStatus[] = ["todo", "in_progress", "blocked", "done"];
 

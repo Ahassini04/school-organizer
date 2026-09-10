@@ -5,10 +5,10 @@ import { Dialog } from "@/components/ui/dialog";
 import { AddButton, Button, Field, Input, Row, Select } from "@/components/ui/form";
 import { usePut, useRemove } from "@/hooks/use-data";
 import { newId } from "@/lib/id";
-import { ACCENT_VAR, MEETING_LABEL } from "@/lib/ui";
+import { ACCENT_VAR, COURSE_ACCENTS, MEETING_LABEL } from "@/lib/ui";
 import type { AccentKey, Course, CourseMeeting, MeetingKind } from "@/lib/types";
 
-const ACCENTS: AccentKey[] = ["cobalt", "ember", "citrus"];
+const ACCENTS: AccentKey[] = COURSE_ACCENTS;
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const KINDS: MeetingKind[] = ["lecture", "tutorial", "lab", "ta_hours", "office_hours"];
 

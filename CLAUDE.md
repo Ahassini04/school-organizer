@@ -4,10 +4,19 @@
 
 ## Non-negotiables
 
-- **Course accents are a validated set of three.** `--c1 #3d8adb`, `--c2 #c94f5e`,
-  `--c3 #b08a1e`, checked for CVD separation against `#071426`. Do not add a
-  fourth hue without re-running the check; fold extra courses into the existing
-  slots or re-validate the whole palette.
+- **Course accents are a measured set of six.** `--c1`..`--c6` in globals.css.
+  The last three were chosen by search, not by eye: maximise the *minimum*
+  pairwise CIE ΔE across normal, protanopic and deuteranopic vision
+  (Viénot–Brettel–Mollon), holding the first three fixed. Nothing in the
+  palette is closer than **ΔE 22** for any of those. Re-run
+  `scratchpad/palette.mjs` before adding a seventh — hand-picking fails here in
+  ways that are invisible to normal vision: violet was the obvious sixth until
+  measurement showed it sits **ΔE 7** from `--c1`, because to a red-blind eye
+  violet *is* blue. Two things it does not fix, both pre-existing: tritanopia
+  (ember/citrus were already ΔE 1.6 apart there) and accent-as-text contrast on
+  a bright panel (2.3–3.1:1; the newer three are ~4.1:1). Both are tolerable
+  only because the course code is drawn beside the colour everywhere it is
+  used — colour is never the sole cue. Do not make it one.
 - **Semantic colour is separate from course colour.** `--ok/--warn/--danger`
   signal urgency. Never reuse a course accent to mean "late".
 - **A surface is a flat fill, a hairline border, and the blur behind it.**

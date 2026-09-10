@@ -23,7 +23,17 @@ export interface Semester {
 }
 
 /** Accent keys resolve to CSS custom properties, so themes can restyle them. */
-export type AccentKey = "citrus" | "cobalt" | "magenta" | "moss" | "ember" | "slate";
+export type AccentKey =
+  | "cobalt"
+  | "ember"
+  | "citrus"
+  | "teal"
+  | "cyan"
+  | "coral"
+  /** Legacy keys from when the palette was three hues with two aliases. */
+  | "magenta"
+  | "moss"
+  | "slate";
 
 export interface Course {
   id: string;

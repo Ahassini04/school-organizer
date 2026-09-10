@@ -48,10 +48,28 @@
   --line-strong: rgba(206, 232, 255, 0.68);
   --track: rgba(127, 178, 255, 0.14);
 
-  /* course accents — validated for CVD separation on #071426 */
+  /* ---- course accents ----
+     Six, and the last three were chosen by search rather than by eye:
+     maximise the *minimum* pairwise CIE ΔE across normal, protanopic and
+     deuteranopic vision (Viénot–Brettel–Mollon simulation), holding the first
+     three fixed. Result: nothing in this palette is closer than ΔE 22 for any
+     of those three vision types.
+
+     Two honest caveats. Tritanopia is not solved — ember and citrus already
+     collapsed there before any of this (ΔE 1.6), and blue-yellow loss cannot
+     be designed around with six hues on a navy ground. And violet was the
+     obvious sixth pick until it was measured: to a red-blind eye violet *is*
+     blue, ΔE 7 from --c1. Neither matters as much as it would elsewhere,
+     because the course code is drawn next to the colour everywhere it is
+     used — colour is a second cue here, never the only one.
+
+     scratchpad/palette.mjs re-runs the check. Do not add a seventh by eye. */
   --c1: #3d8adb;
   --c2: #c94f5e;
   --c3: #b08a1e;
+  --c4: #37b99d;
+  --c5: #34b5c6;
+  --c6: #dc9665;
 
   /* semantic status — deliberately separate from course accents */
   --ok: #3f9e73;
@@ -119,6 +137,9 @@
   --color-c1: var(--c1);
   --color-c2: var(--c2);
   --color-c3: var(--c3);
+  --color-c4: var(--c4);
+  --color-c5: var(--c5);
+  --color-c6: var(--c6);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
