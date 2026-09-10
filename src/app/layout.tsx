@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
+import { AuthGate } from "@/components/auth-gate";
 import { Sky } from "@/components/sky";
 import { Providers } from "@/components/providers";
 import { CommandPalette } from "@/components/palette";
@@ -18,12 +19,12 @@ const sans = Geist({ variable: "--font-sans-face", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-mono-face", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Deep Field",
+  title: "Uni Planner",
   description: "Fall 2026 — courses, deadlines and where the weeks actually go.",
-  applicationName: "Deep Field",
+  applicationName: "Uni Planner",
   appleWebApp: {
     capable: true,
-    title: "Deep Field",
+    title: "Uni Planner",
     statusBarStyle: "black-translucent",
   },
   icons: { apple: "/apple-touch-icon.png" },
@@ -41,11 +42,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full">
         <Sky />
-        <Providers>
-          <AppShell>{children}</AppShell>
-          <CommandPalette />
-          <FocusTimer />
-        </Providers>
+        {/* Outside Providers on purpose: the data adapter has to be chosen
+            before the bootstrap runs, or a signed-in user gets seeded into
+            IndexedDB and then switched to an empty cloud. */}
+        <AuthGate>
+          <Providers>
+            <AppShell>{children}</AppShell>
+            <CommandPalette />
+            <FocusTimer />
+          </Providers>
+        </AuthGate>
       </body>
     </html>
   );

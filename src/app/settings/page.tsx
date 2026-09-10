@@ -7,6 +7,7 @@ import { usePut, useRemove } from "@/hooks/use-data";
 import { Chip, Empty, Panel, SectionLabel } from "@/components/ui/bits";
 import { AddButton, Button, Field, Input } from "@/components/ui/form";
 import { EventEditor } from "@/components/editors/event-editor";
+import { SyncPanel } from "@/components/sync-panel";
 import { CourseEditor } from "@/components/editors/course-editor";
 import { getAdapter, STORES } from "@/lib/data";
 import { reseed } from "@/lib/data/bootstrap";
@@ -45,7 +46,7 @@ export default function SettingsPage() {
     });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `deep-field-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `uni-planner-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -57,7 +58,7 @@ export default function SettingsPage() {
       await getAdapter().restore(parsed);
       await refreshAll();
     } catch {
-      setBusy("That file could not be read as a Deep Field backup.");
+      setBusy("That file could not be read as a Uni Planner backup.");
       setTimeout(() => setBusy(null), 4000);
       return;
     }
@@ -201,15 +202,20 @@ export default function SettingsPage() {
         </div>
       </section>
 
+      {/* ---- sync ---- */}
+      <section>
+        <SectionLabel>Sync</SectionLabel>
+        <SyncPanel />
+      </section>
+
       {/* ---- data ---- */}
       <section>
         <SectionLabel>Your data</SectionLabel>
         <Panel className="flex flex-col gap-3">
           <p className="text-ink-dim text-meta">
-            Everything lives in this browser. Export regularly, or connect Supabase to
-            sync across devices. Uploaded course files are not part of the JSON backup — a
-            Blob cannot survive a round trip through JSON — so keep your own copies of
-            anything you have not also stored elsewhere.
+            Export regularly whatever else is set up. Uploaded course files are not part
+            of the JSON backup — a Blob cannot survive a round trip through JSON — so
+            keep your own copies of anything you have not also stored elsewhere.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={exportJson}>Export JSON</Button>

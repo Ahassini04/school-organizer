@@ -131,6 +131,28 @@
   empty instead of quietly sharing Fall 2026's data.
 - `src/lib/data/` — the `DataAdapter` interface plus implementations. Views must
   go through `src/hooks/use-data.ts`, never touch an adapter directly.
+- **Cloud storage is one JSONB table, deliberately.** `records(user_id, store,
+  id, data)` maps 1:1 onto `DataAdapter`. The plan wanted a table per entity
+  with typed columns, and that would be right if anything queried this
+  server-side — nothing does; the app is a static export and every read is
+  "give me the whole collection". Eleven relational mappers would have been
+  eleven things to get wrong with no way to test them until a project exists.
+  Swapping to relational later is a migration, not a rewrite, because the app
+  never sees the storage shape.
+- **`files` never leaves the device.** `StoredFile` carries a `Blob`, which
+  cannot be JSON. The cloud adapter delegates that one store to the local
+  adapter, so a signed-in user is on both at once. Anything added to `Db` that
+  holds binary belongs in `LOCAL_ONLY_STORES` too.
+- **The cloud adapter is written against a gateway, not against supabase-js.**
+  `makeCloudAdapter` takes a `RecordsGateway`, so the routing, the replace
+  semantics of `restore`, and the write batching are unit-tested with a fake.
+  `supabase-adapter.ts` is the boring implementation; keep logic out of it.
+- **`AuthGate` wraps `Providers`, not the other way round.** The adapter has to
+  be chosen before `bootstrap()` runs, or a signed-in user gets seeded into
+  IndexedDB and then switched to an empty cloud.
+- **First sign-in uploads only into an empty cloud.** That is what makes it
+  one-way and one-time by construction rather than by a flag — signing in on a
+  second device pulls down instead of clobbering.
 - `src/lib/calendar/occurrences.ts` — recurrence expansion. Any change here needs
   a test; the reading-week and DST cases already exist.
 - `src/lib/grades/projection.ts` — weighted standing and the UofT 4.0 scale.

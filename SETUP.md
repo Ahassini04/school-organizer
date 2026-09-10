@@ -47,52 +47,64 @@ app with the right icon and no browser chrome.
 
 ---
 
-## 2. Supabase — not wired up yet
+## 2. Supabase — built, needs a project
 
-**Do not create a project expecting sync to work.** `@supabase/supabase-js`
-is installed and `src/lib/data/adapter.ts` defines the interface a cloud
-adapter would satisfy, but the adapter itself does not exist. Setting
-`NEXT_PUBLIC_SUPABASE_*` today does nothing at all.
+Sync is implemented. Until you give it a project the app has **no accounts at
+all** and everything stays in IndexedDB — which is the point of the local
+adapter, and why none of this is required to start using the app.
 
-Right now all data lives in **IndexedDB in one browser**. Your laptop and
-your phone each have their own separate copy. Use *Settings → Your data →
-Export* to move between them, and keep a backup regardless.
+### What you do
 
-Making sync real needs, roughly in order:
+1. **supabase.com** → **New project**. Region: pick the one closest to
+   Toronto (`East US (North Virginia)`). Save the database password
+   somewhere; you won't need it for this, but you can't see it again.
+2. **SQL Editor** → **New query** → paste the whole of
+   [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql)
+   → **Run**. It creates one `records` table with row-level security. It's
+   idempotent, so running it twice is harmless.
+3. **Project Settings → API** (or *API Keys*): copy the **Project URL** and
+   the **anon / public** key. The anon key is public by design — it ships in
+   the JavaScript bundle. RLS is what actually protects your rows, which is
+   why step 2 is not optional.
+4. **Authentication → URL Configuration**: set *Site URL* to your
+   `pages.dev` address, and add **both** of these under *Redirect URLs*:
+   - `http://localhost:3000/**`
+   - `https://your-app.pages.dev/**`
 
-- `supabase/migrations/0001_init.sql` — the eleven tables, each with a
-  `user_id` column and a row-level-security policy of `user_id = auth.uid()`.
-- `src/lib/data/supabase-adapter.ts` — the same seven methods as
-  `localAdapter`, so no view has to learn which one is in use.
-- Magic-link auth plus a sign-in gate, since RLS needs a real `auth.uid()`.
-- A one-time "push this browser's data up" migration, or the first sign-in
-  silently starts from an empty cloud.
-- Turning `getAdapter()` back into a real choice, and `isCloudBacked` back
-  into a real check.
+   Miss this and the magic link lands on an error page instead of the app.
+5. Add the two values in **two** places:
+   - Locally, in `.env.local` (copy `.env.example`)
+   - In Cloudflare, under *Settings → Environment variables → Production*
 
-It is a genuine chunk of work and it cannot be tested without a project. Say
-the word and I'll build it; then the steps below become live.
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+   ```
 
-<details>
-<summary>What you'll do once it exists</summary>
+   These are inlined **at build time**, so after adding them in Cloudflare you
+   must trigger a new deploy — an existing deploy will not pick them up.
+6. Reload. You'll get a sign-in screen; enter your email, click the link that
+   arrives, and you're in.
 
-1. **supabase.com** → New project. Pick the region closest to Toronto
-   (`us-east-1`). Save the database password somewhere.
-2. **Settings → API**: copy the *Project URL* and the *anon public* key. The
-   anon key is public by design — it is safe in the client, because RLS is
-   what actually protects the rows.
-3. **SQL Editor**: paste and run `supabase/migrations/0001_init.sql`.
-4. **Authentication → URL Configuration**: add both
-   `http://localhost:3000` and your `pages.dev` URL as redirect URLs, or the
-   magic link will bounce.
-5. Put the two values in `.env.local` locally, and in Cloudflare under
-   *Environment variables → Production*:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-6. Redeploy, sign in on both devices, confirm a task made on one shows up on
-   the other.
+### What happens to the data you already have
 
-</details>
+On your **first** sign-in, if the cloud is empty and this browser has data,
+the app uploads that browser's contents wholesale and then works from the
+cloud. It only ever does this when the cloud is genuinely empty, so signing
+in on a second device pulls down rather than overwriting.
+
+**So: sign in first on the device that has your real data.** If you sign in
+on a fresh phone first, that empty-ish browser becomes the seed. If that
+happens, it's recoverable — Export from the good browser, sign in, Import.
+
+### What does not sync
+
+Uploaded course files. `StoredFile` holds a real `Blob`, which cannot be a
+JSON row; they stay in IndexedDB on whichever device you uploaded them from.
+Everything else — courses, meetings, tasks, assessments, grades, labels,
+term dates, focus sessions — syncs.
+
+*Settings → Sync* always states which of the two is actually happening.
 
 ---
 
