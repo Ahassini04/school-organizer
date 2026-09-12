@@ -57,6 +57,13 @@ export const localAdapter: DataAdapter = {
   async remove(store, id) {
     await (await db()).delete(store, id);
   },
+  async removeMany(store, ids) {
+    if (ids.length === 0) return;
+    const database = await db();
+    const tx = database.transaction(store, "readwrite");
+    await Promise.all(ids.map((id) => tx.store.delete(id)));
+    await tx.done;
+  },
   async dump() {
     const database = await db();
     const out = {} as Record<StoreName, unknown[]>;

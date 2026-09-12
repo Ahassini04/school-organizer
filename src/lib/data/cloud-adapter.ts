@@ -21,6 +21,7 @@ export interface RecordsGateway {
   selectOne(store: string, id: string): Promise<RecordRow | undefined>;
   upsert(rows: RecordRow[]): Promise<void>;
   deleteOne(store: string, id: string): Promise<void>;
+  deleteMany(store: string, ids: string[]): Promise<void>;
   /** Remove every row in these stores for the current user. */
   clearStores(stores: string[]): Promise<void>;
 }
@@ -64,6 +65,11 @@ export function makeCloudAdapter(gateway: RecordsGateway): DataAdapter {
 
     async remove(store, id) {
       await gateway.deleteOne(store, id);
+    },
+
+    async removeMany(store, ids) {
+      if (ids.length === 0) return;
+      for (const batch of chunk(ids)) await gateway.deleteMany(store, batch);
     },
 
     async dump() {

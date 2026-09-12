@@ -79,6 +79,16 @@ const gateway: RecordsGateway = {
     fail(`deleting ${store}/${id}`, error);
   },
 
+  async deleteMany(store, ids) {
+    if (ids.length === 0) return;
+    const { error } = await supabase()
+      .from(TABLE)
+      .delete()
+      .eq("store", store)
+      .in("id", ids);
+    fail(`deleting ${ids.length} from ${store}`, error);
+  },
+
   async clearStores(stores) {
     if (stores.length === 0) return;
     // RLS already scopes this to the signed-in user; there is no filter here

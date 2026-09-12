@@ -98,13 +98,18 @@ export function usePutMany<K extends StoreName>(store: K) {
  * Delete a batch as one mutation — deleting a repeat you regret is the only
  * reason this exists, and doing it row by row leaves the list flickering
  * through every intermediate state.
+ *
+ * It goes down to `removeMany` rather than looping `remove` for a second
+ * reason: a loop is one transaction per row, so closing or reloading the tab
+ * while it runs deletes the first task of a series and strands the rest.
+ * That is a partial delete the user never asked for and cannot see.
  */
 export function useRemoveMany<K extends StoreName>(store: K) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (ids: string[]) => {
       markUserTouched();
-      for (const id of ids) await getAdapter().remove(store, id);
+      return getAdapter().removeMany(store, ids);
     },
     onMutate: async (ids) => {
       await qc.cancelQueries({ queryKey: [store] });

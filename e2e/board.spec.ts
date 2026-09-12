@@ -51,8 +51,16 @@ async function dragCard(page: Page, card: ReturnType<Page["locator"]>, toColumn:
   await page.mouse.up();
 }
 
-/** Click "N more" until the column is showing everything. */
+/**
+ * Click "N more" until the column is showing everything.
+ *
+ * The wait matters: on a page that has not hydrated there is no "N more"
+ * button yet, so without it this returns straight away and every count taken
+ * afterwards is of a column that was never expanded. That is how the final
+ * assertions of the repeat test came to pass against six cards.
+ */
 async function expandFully(col: ReturnType<Page["locator"]>) {
+  await expect(col.locator(".card").first()).toBeVisible();
   for (let i = 0; i < 10; i++) {
     const more = col.getByRole("button", { name: /\d+ more/ });
     if ((await more.count()) === 0) return;
@@ -174,6 +182,10 @@ test("a weekly task writes one card per week and skips reading week", async ({
 }) => {
   await gotoBoard(page);
   const todo = column(page, "To do");
+  // Expanded, because the count at the end of the test is an expanded one —
+  // the column pages at six, so an unexpanded reading is six whatever the
+  // board holds.
+  await expandFully(todo);
   const before = await todo.locator(".card").count();
   await todo.getByRole("button", { name: /task/ }).click();
 
@@ -204,6 +216,15 @@ test("a weekly task writes one card per week and skips reading week", async ({
   await expect(after.getByText(title, { exact: true })).toHaveCount(4);
 
   // And the whole series comes back out in one action.
+  //
+  // Slow the main thread to a loaded CI runner's speed for the delete and the
+  // reload that follows it. That is what caught the series delete running as
+  // four separate IndexedDB transactions: the reload landed between them, the
+  // first task went and the other three came back. At full speed the window is
+  // too narrow to see, and it failed only on CI.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 20 });
+
   await after.getByText(title, { exact: true }).first().click();
   const edit = page.getByRole("dialog");
   await expect(edit).toContainText("One of 4 repeats");
@@ -211,6 +232,7 @@ test("a weekly task writes one card per week and skips reading week", async ({
   await expect(edit).toBeHidden();
 
   await page.reload();
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   const cleared = column(page, "To do");
   await expandFully(cleared);
   await expect(cleared.getByText(title, { exact: true })).toHaveCount(0);

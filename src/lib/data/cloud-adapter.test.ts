@@ -12,6 +12,7 @@ function fakeGateway() {
   const rows = new Map<string, RecordRow>();
   const key = (store: string, id: string) => `${store}/${id}`;
   const upsertCalls: number[] = [];
+  const deleteCalls: number[] = [];
 
   const gateway: RecordsGateway = {
     async selectStore(store) {
@@ -27,11 +28,15 @@ function fakeGateway() {
     async deleteOne(store, id) {
       rows.delete(key(store, id));
     },
+    async deleteMany(store, ids) {
+      deleteCalls.push(ids.length);
+      for (const id of ids) rows.delete(key(store, id));
+    },
     async clearStores(stores) {
       for (const [k, r] of rows) if (stores.includes(r.store)) rows.delete(k);
     },
   };
-  return { gateway, rows, upsertCalls };
+  return { gateway, rows, upsertCalls, deleteCalls };
 }
 
 const task = (id: string) => ({ id, title: id }) as unknown as Db["tasks"];
@@ -66,6 +71,29 @@ describe("cloud adapter", () => {
     await adapter.put("tasks", task("t1"));
     await adapter.remove("tasks", "t1");
     expect(await adapter.list("tasks")).toEqual([]);
+  });
+
+  it("removes a whole series in one request", async () => {
+    await adapter.putMany("tasks", [task("t1"), task("t2"), task("t3")]);
+    await adapter.removeMany("tasks", ["t1", "t3"]);
+    expect(fixture.deleteCalls).toEqual([2]);
+    expect(await adapter.list("tasks")).toEqual([task("t2")]);
+  });
+
+  it("batches a large removeMany the same way it batches writes", async () => {
+    const many = Array.from({ length: 1200 }, (_, i) => task(`t${i}`));
+    await adapter.putMany("tasks", many);
+    await adapter.removeMany(
+      "tasks",
+      many.map((t) => t.id),
+    );
+    expect(fixture.deleteCalls).toEqual([500, 500, 200]);
+    expect(await adapter.list("tasks")).toEqual([]);
+  });
+
+  it("sends nothing at all for an empty removeMany", async () => {
+    await adapter.removeMany("tasks", []);
+    expect(fixture.deleteCalls).toEqual([]);
   });
 
   it("batches large writes rather than sending one huge payload", async () => {
