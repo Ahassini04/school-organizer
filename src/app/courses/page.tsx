@@ -90,7 +90,9 @@ function CourseDetail({ id }: { id: string }) {
   const color = ACCENT_VAR[course.accent];
   const pct = courseProgress(course, s.assessments);
   const mine = s.assessments.filter((a) => a.courseId === id).sort(byDueDate);
-  const tasks = s.tasks.filter((t) => t.courseId === id);
+  const tasks = s.tasks
+    .filter((t) => t.courseId === id)
+    .sort((a, b) => byDueDate(a, b) || a.position - b.position);
   const meetings = s.meetings.filter((m) => m.courseId === id);
 
   return (
