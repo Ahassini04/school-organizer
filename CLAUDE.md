@@ -194,6 +194,21 @@ id, data)` maps 1:1 onto `DataAdapter`. The plan wanted a table per entity
   term of quizzes in whatever sequence they were typed.
 - The calendar and the board are two renderings of **one** `tasks` table.
   Don't fork them. (A timeline view was a third; it was removed.)
+- **A task with a start date is a window, and both views say so.** `startAt`
+  and `dueAt` more than a day apart is time set aside, not a second date to
+  file away: `src/lib/calendar/spans.ts` turns the pair into a bar the
+  calendar draws across those days and a phrase the board prints ("day 3 of
+  7"). A windowed task leaves the day list on the calendar — drawing the bar
+  *and* the due pill says the same thing twice on the deadline. Two things
+  about the bars. They are laid out one week row at a time, because a month
+  row wraps and a three-week window is therefore three bars that each have to
+  know whether they carry the start cap, the deadline, or neither. And they
+  live in an overlay over the week rather than inside a day cell, which is
+  what makes one bar a single element spanning real days — so every cell
+  reserves the same lane height at the same offset (the four constants at the
+  top of `calendar-grid.tsx`), and every bar is pinned to `grid-row: 1`, or
+  auto-placement drops an overlapping pair into a second implicit row and the
+  lanes stack on a row height nobody asked for.
 - **The board moves a card with one animation, not two.** dnd-kit's default
   `dropAnimation` flies the overlay back to where the _original_ node still
   is — the old column — and only then does React put the card in its new one,

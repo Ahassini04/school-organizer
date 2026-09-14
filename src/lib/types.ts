@@ -88,9 +88,13 @@ export interface Task {
   notes?: string;
   status: TaskStatus;
   priority: Priority;
-  /** Start of the working window. Drives the timeline bar's left edge. */
+  /**
+   * Start of the working window. With `dueAt` more than a day later this is
+   * drawn as a bar across those days on the calendar and stated in words on
+   * the board -- see src/lib/calendar/spans.ts.
+   */
   startAt?: ISOInstant;
-  /** Due date. Drives the timeline bar's right edge and calendar placement. */
+  /** Due date: the calendar placement, and the closing edge of the window. */
   dueAt?: ISOInstant;
   actualMinutes: number;
   labelIds: string[];

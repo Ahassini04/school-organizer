@@ -72,6 +72,8 @@ export const fmt = {
   monthShort: (d: ISODate) => format(fromISODate(d), "MMM"),
   monthYear: (d: ISODate) => format(fromISODate(d), "MMMM yyyy"),
   full: (d: ISODate) => format(fromISODate(d), "EEE d MMM"),
+  /** No weekday — for a pair of dates that has to fit on one card line. */
+  dayMonth: (d: ISODate) => format(fromISODate(d), "d MMM"),
   longDate: (d: ISODate) => format(fromISODate(d), "EEEE d MMMM yyyy"),
   time: (iso: ISOInstant) => format(new TZDate(parseISO(iso), TZ), "HH:mm"),
   timeOfDay: (t: string) => t,

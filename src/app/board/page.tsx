@@ -18,9 +18,10 @@ import { useSemester } from "@/hooks/use-semester";
 import { usePut } from "@/hooks/use-data";
 import { TaskEditor, type TaskDraft } from "@/components/editors/task-editor";
 import { AddButton } from "@/components/ui/form";
-import { Dot, SectionLabel } from "@/components/ui/bits";
+import { Dot, Meter, SectionLabel } from "@/components/ui/bits";
 import { ACCENT_VAR, STATUS_LABEL, STATUS_ORDER, byDueDate, cn, urgency } from "@/lib/ui";
-import { daysUntil, toISODate } from "@/lib/calendar/time";
+import { describeWindow, taskWindow } from "@/lib/calendar/spans";
+import { daysUntil, fmt, toISODate } from "@/lib/calendar/time";
 import type { Task, TaskStatus } from "@/lib/types";
 
 /** How many cards a column shows before you ask for more. */
@@ -273,6 +274,11 @@ function Card({
   const u = urgency(d);
   const done = task.status === "done";
   const tone = u.tone === "none" ? "muted" : u.tone;
+  // A board column has no date axis to draw a window along, so the card says
+  // it instead: the run of days it covers, and where today sits inside it.
+  // Without this a week-long essay and an evening's reading are the same card.
+  const workWindow = done ? null : taskWindow(task);
+  const progress = workWindow ? describeWindow(workWindow, semester.today) : null;
 
   const body = (
     <>
@@ -307,6 +313,28 @@ function Card({
             <span className="num text-micro ml-auto" style={{ color: `var(--${tone})` }}>
               {u.text}
             </span>
+          )}
+        </div>
+      )}
+      {workWindow && progress && (
+        <div className="mt-2 flex flex-col gap-1 pl-[18px]">
+          <div className="flex items-baseline gap-2 whitespace-nowrap">
+            <span className="num text-faint text-micro truncate">
+              {fmt.dayMonth(workWindow.start)} → {fmt.dayMonth(workWindow.end)}
+            </span>
+            <span
+              className="num text-micro ml-auto shrink-0"
+              style={{ color: `var(--${tone})` }}
+            >
+              {progress.text}
+            </span>
+          </div>
+          {/* The same hairline meter the term progress uses — the calendar's
+              bar reduced to the one thing a card has room for. Only once the
+              window has opened: an empty track on every card ahead of its
+              start is a rule drawn to say nothing. */}
+          {progress.progress > 0 && (
+            <Meter value={progress.progress} color={`var(--${tone})`} height={2} />
           )}
         </div>
       )}
