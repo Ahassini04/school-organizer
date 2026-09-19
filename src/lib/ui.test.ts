@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byDueDate, urgency } from "./ui";
+import { byDueDate, byStartDate, urgency } from "./ui";
 
 describe("urgency", () => {
   it("escalates from ok through warn to danger as a date approaches", () => {
@@ -48,5 +48,28 @@ describe("byDueDate", () => {
     expect(
       byDueDate(at("2027-01-05T00:00:00.000Z"), at("2026-12-22T00:00:00.000Z")),
     ).toBe(1);
+  });
+});
+
+describe("byStartDate", () => {
+  const t = (startAt?: string, dueAt?: string) => ({ startAt, dueAt });
+
+  it("puts the earliest start first, even with a later deadline", () => {
+    const long = t("2026-09-21T04:00:00.000Z", "2026-10-15T03:59:00.000Z");
+    const short = t("2026-09-28T04:00:00.000Z", "2026-09-30T03:59:00.000Z");
+    expect([short, long].sort(byStartDate)).toEqual([long, short]);
+  });
+
+  it("slots a task with no start in at its deadline", () => {
+    const dueOnly = t(undefined, "2026-09-25T03:59:00.000Z");
+    const later = t("2026-09-27T04:00:00.000Z", "2026-10-01T03:59:00.000Z");
+    expect([later, dueOnly].sort(byStartDate)).toEqual([dueOnly, later]);
+  });
+
+  it("breaks a tied start on the sooner deadline, and sinks undated work", () => {
+    const a = t("2026-09-21T04:00:00.000Z", "2026-10-01T03:59:00.000Z");
+    const b = t("2026-09-21T04:00:00.000Z", "2026-09-24T03:59:00.000Z");
+    const none = t();
+    expect([none, a, b].sort(byStartDate)).toEqual([b, a, none]);
   });
 });

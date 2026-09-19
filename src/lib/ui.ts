@@ -91,3 +91,18 @@ export function byDueDate(a: { dueAt?: string }, b: { dueAt?: string }): number 
   if (!b.dueAt) return -1;
   return a.dueAt < b.dueAt ? -1 : a.dueAt > b.dueAt ? 1 : 0;
 }
+
+/**
+ * Earliest start first, undated last. A task with no `startAt` starts no later
+ * than its deadline, so it slots in at `dueAt`; equal starts fall back to the
+ * sooner deadline.
+ */
+export function byStartDate(
+  a: { startAt?: string; dueAt?: string },
+  b: { startAt?: string; dueAt?: string },
+): number {
+  return (
+    byDueDate({ dueAt: a.startAt ?? a.dueAt }, { dueAt: b.startAt ?? b.dueAt }) ||
+    byDueDate(a, b)
+  );
+}
