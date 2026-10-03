@@ -1,6 +1,6 @@
 "use client";
 
-import { getAdapter, localAdapter, STORES, type StoreName } from "./index";
+import { getAdapter, isCloudBacked, localAdapter, STORES, type StoreName } from "./index";
 import { FALL_2026_EVENTS, FALL_2026_SEMESTER } from "@/lib/seed/uoft-fall-2026";
 import {
   SEED_ASSESSMENTS,
@@ -147,7 +147,11 @@ export async function bootstrap(): Promise<void> {
     return;
   }
 
-  if (storedVersion() < SEED_VERSION && !hasUserTouched()) {
+  // Never against the cloud. Both flags live in this browser's localStorage,
+  // so on a device that has just signed in they read "version 0, untouched"
+  // whatever the account holds — and this branch wiped a real term that way,
+  // the first time the same account was opened on a phone.
+  if (!isCloudBacked() && storedVersion() < SEED_VERSION && !hasUserTouched()) {
     await clearAll();
     await writeScaffolding();
     return;
