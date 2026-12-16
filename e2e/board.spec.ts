@@ -158,6 +158,9 @@ test("a first run starts empty — term dates, but nobody else's courses", async
 });
 
 test("board columns lead with the soonest deadline", async ({ page }) => {
+  // The seeded deadlines are fixed Fall 2026 dates. Pin the clock before the
+  // first of them so the badges read "Nd left" no matter when CI runs.
+  await page.clock.install({ time: new Date("2026-09-20T12:00:00-04:00") });
   await gotoBoard(page);
 
   // Read the due badge element, not the card's text. The card concatenates to
