@@ -14,8 +14,8 @@ the loop, which is why none of the OpenNext/vinext churn can break it.
 
 1. **dash.cloudflare.com** → **Compute (Workers & Pages)** → **Create** →
    **Pages** → **Connect to Git**.
-2. Authorise the Cloudflare GitHub app. The repo is private, so grant it
-   access to `school-organizer` specifically (or all repos, your call).
+2. Authorise the Cloudflare GitHub app and grant it access to
+   `school-organizer`.
 3. Pick `school-organizer`, production branch `main`.
 4. Build settings:
 
